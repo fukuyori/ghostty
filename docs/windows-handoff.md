@@ -130,7 +130,22 @@ them run an old build (see #69).
   with `git checkout` to rewrite its line endings.
 - **Fetching upstream tags.** `git fetch upstream --tags` cannot update the
   local `tip` tag (`would clobber existing tag`) and adds upstream tags such
-  as `v1.4.0` locally. Never push upstream tags to `origin`.
+  as `v1.4.0` locally. Fetch with `git fetch upstream --no-tags` and read tags
+  with `git ls-remote --tags upstream`. Never push upstream tags to `origin`.
+- **`vt-*` tags are not application releases.** Upstream tags
+  `libghostty-vt`, the terminal library, as `vt-1.0.0` and later. Gooztty
+  compiles the same sources but does not use the library, so these tags say
+  nothing about the application; the application's tags are `vX.Y.Z`.
+- **Clipboard filled by a click inside Claude Code.** Claude Code's
+  fullscreen rendering captures the mouse and copies the selection when the
+  button is released. Locally on Windows it writes with `Set-Clipboard`, not
+  OSC 52, so Gooztty's `clipboard-write` cannot block it, and a
+  `clipboard-write = ask` test shows no dialog. Turn off "Copy on select" in
+  Claude Code's `/config`, or set `CLAUDE_CODE_DISABLE_MOUSE_CLICKS=1`. This
+  follows Claude Code's documentation as read on 2026-12-05; the owner's case
+  (box-drawing rules copied by a click) was attributed to it but not
+  confirmed by a test. Gooztty writes the clipboard on a click only when
+  `copy-on-select` is set, and its Windows default is `none`.
 
 ## 5. Open Work
 
@@ -176,6 +191,16 @@ Open issues outside this plan (#11, #13, #14, #18, #26, #28, #29, #44, #54,
 #58, #59, #64, #66, #69, #72, #75) are tracked on GitHub only, not in tque.
 The scope decisions for #25, #51, #56, #62, #64, #72 and #75 are recorded as
 comments on those issues.
+
+### Next step
+
+Start with N48 (tque #1618) on `windows`: fetch the dependencies of
+`ef85c9cad`, check their licenses against the previous set, and build with
+Zig 0.17.0. Fetching the dependencies reaches outside the repository
+(`deps.files.ghostty.org` and the package hosts in `build.zig.zon`), so get
+the owner's approval first. Nothing has been merged yet; `main` is still at
+`fbed180a5`.
+
 Notes for the first steps, from reading only (nothing was run or changed):
 
 - **N22 (#73).** `src/cli/validate_config.zig` ends with
