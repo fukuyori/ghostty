@@ -214,16 +214,17 @@ comments on those issues.
 ### Next step
 
 D1, D2 and D3 are merged: `main` is at `d898337d1`, `windows` at
-`32465aaba` and `gooztty` at merge `5dab56cdb`. The port-log entries of
+`09ac9f963` and `gooztty` at merge `16cb7261f`. The port-log entries of
 2026-12-23 and [the preflight record](windows-december-preflight.md) hold the
 evidence. Real SSH authentication prompts, real GPU faults, sleep and the
 180-minute soak are checked on the release candidate (N57, N58).
 
-N68 is done, including the owner's check with a real keyboard and the
-Japanese IME. N69 (#3656) is done: `test-windows-window-state.ps1` failed
-intermittently because one test window covered another, and the script is
-fixed. Next is P3 (N53, N54, N55), on `windows`. N70 (#3660), the scrollbar check on OpenGL builds,
-comes after the first release.
+N68 (D3, including the owner's keyboard and IME check), N69 (the
+intermittent window-state test) and P3 (N53, N54, N55) are done. Next is N56
+(tque #1629): audit and fix the first release candidate, `1.4.1-windows.2`,
+on `gooztty`. N70 (#3660), the scrollbar check on OpenGL builds, comes after
+the first release. The scope of the Kitty drag and drop protocol awaits the
+owner's decision (Section 6 of the plan) and blocks nothing.
 What D2 taught:
 
 - The Windows executable has no stdin handle and no console when a shell
