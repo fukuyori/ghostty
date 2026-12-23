@@ -5,6 +5,19 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-23: +list-themes was silent without themes (N56)
+
+- Found while auditing the first release candidate. `src/cli/list_themes.zig`
+  wrote "No themes found" and "Could not find the ... resources directory" to
+  a buffered stderr and returned without flushing, so the action printed
+  nothing and exited 1. The defect is upstream's; it matters here because
+  themes are no longer bundled.
+- Both messages are flushed. On the debug build, without themes the message
+  appears with exit code 1; with one user theme the theme is listed with exit
+  code 0.
+- A program started from an installed copy inherits its resources directory
+  variable. Clear the `GHOSTTY_*` / `GOOZTTY_*`, `TERM*` variables before
+  checking the resources of another build.
 ## 2026-12-23: Second cause of the window-state test failures (N69)
 
 - The scrollbar history check failed once more in the Gooztty stage run after
