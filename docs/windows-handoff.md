@@ -24,7 +24,7 @@ repository and GitHub before relying on any of it.
 | `windows` | Windows port in step with upstream; merged into `gooztty` after every change |
 | `main` | Mirror of upstream `ghostty-org/ghostty`; advanced on 2026-12-23 from `fbed180a5` (stage C of the 2026-11 plan) to `d898337d1`, stage D3 and the last of the 2026-12 plan (Section 5) |
 | Toolchain | Zig 0.17.0 (`minimum_zig_version` in `build.zig.zon`). The migration, #50, closed on 2026-10-31. Builds use `zig-out/toolchains/zig-x86_64-windows-0.17.0\zig.exe`; on 2026-12-23 the `zig` on `PATH` (WinGet `zig.zig`) reported 0.17.1, so put the toolchain directory first on `PATH` |
-| Version | `dist/windows/version.txt` holds `1.4.1-windows.1` on `gooztty`; `windows` keeps the value it had at the cutover |
+| Version | `dist/windows/version.txt` holds `1.4.1-windows.2` on `gooztty`; `windows` keeps the value it had at the cutover |
 | Themes | Not bundled after `1.4.1-windows.1`, following upstream; the release scripts no longer require a `themes` directory. The [user guide](windows.md#themes) tells users where to put theme files |
 | Artifacts | `gooztty-<version>-x64-setup.exe` (Inno Setup) and `gooztty-<version>-x64-portable.zip`, both signed by the owner |
 | Rename | Complete; #31 is closed. `windows..gooztty` differs in code only in `src/brand.zig` |

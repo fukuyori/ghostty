@@ -38,9 +38,9 @@ Windows ネイティブの端末アプリケーションです。Ghostty を日�
 Windows へ移植するフォークとして始まり、Ghostty プロジェクトの求めに応じて
 独自の名前を付けました。端末そのものは Ghostty のものです。
 
-`1.4.1-windows.1` は、upstream の Ghostty をコミット
-[`fbed180a5`](https://github.com/ghostty-org/ghostty/commit/fbed180a5f181915c92a8f2f561903a6e4645b5a)
-(2026-10-30、版は `1.4.1-dev`)まで取り込み、Zig 0.17.0 でビルドしています。
+`1.4.1-windows.2` は、upstream の Ghostty をコミット
+[`d898337d1`](https://github.com/ghostty-org/ghostty/commit/d898337d17433100ae042a47a91934160f80c758)
+(2026-12-22、版は `1.4.1-dev`)まで取り込み、Zig 0.17.0 でビルドしています。
 それ以降の upstream の変更は、次の同期で取り込みます。各版のもとになった
 upstream の地点は[リリースノート](docs/windows-release-notes.md)(英語)を参照してください。
 
@@ -187,13 +187,13 @@ Gooztty は、Ghostty for Windows のプレビュー版(`1.3.2-windows.16` 以�
 
 Gooztty は upstream の Ghostty と同じ形式の設定ファイルを
 `%LOCALAPPDATA%\gooztty\config.gooztty` から読みますが、すべての設定項目が
-Windows で効くわけではありません。`1.4.1-windows.1` 時点で、upstream の
-全 213 項目のうち Windows で使えるのは 138 項目(65%、◎ と ○)です。
-一部だけ使えるものを含めると 145 項目(68%)です。
+Windows で効くわけではありません。`1.4.1-windows.2` 時点で、upstream の
+全 214 項目のうち Windows で使えるのは 139 項目(65%、◎ と ○)です。
+一部だけ使えるものを含めると 146 項目(68%)です。
 
 | 状態 | 項目数 | 意味 |
 |---|---:|---|
-| ◎ | 43 | Windows で使える。動作確認済み |
+| ◎ | 44 | Windows で使える。動作確認済み |
 | ○ | 95 | Windows で使える(コードから判断) |
 | △ | 7 | 一部だけ使える |
 | ✕ | 23 | Windows では未実装 |
