@@ -57,9 +57,9 @@ function Get-PackagePath([string]$UrlPattern) {
 function Read-Text([string]$Path, [string]$From, [string]$To) {
     $lines = @([IO.File]::ReadAllLines($Path))
     if ($From) {
-        $start = [Array]::FindIndex($lines, [Predicate[string]]{ param($l) $l -match $From })
+        $start = [Array]::FindIndex($lines, [Predicate[string]]{ param($l) $l -cmatch $From })
         if ($start -lt 0) { throw "'$From' not found in $Path" }
-        $end = [Array]::FindIndex($lines, $start, [Predicate[string]]{ param($l) $l -match $To })
+        $end = [Array]::FindIndex($lines, $start, [Predicate[string]]{ param($l) $l -cmatch $To })
         if ($end -lt 0) { throw "'$To' not found in $Path" }
         $lines = $lines[$start..$end]
     }
@@ -208,7 +208,7 @@ $unknown = @(Get-ChildItem -LiteralPath $PackageDirectory -Directory | ForEach-O
 })
 if ($unknown) { throw "Packages without a notice: $($unknown -join ', ')" }
 
-$text = $out.ToString()
+$text = $out.ToString() -replace "`r", ''
 if ($Check) {
     if (([IO.File]::ReadAllText($output) -replace "`r", '') -cne $text) { throw 'THIRD-PARTY-NOTICES.md is out of date.' }
     'THIRD-PARTY-NOTICES.md is up to date.'
