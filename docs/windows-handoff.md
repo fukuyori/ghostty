@@ -2,7 +2,7 @@
 
 - Written: 2026-10-25, after `1.3.2-windows.17`
 - Updated: 2026-12-05, with the plan started in 2026-12; 2026-12-23, with
-  the third synchronization stage (Section 5)
+  the third synchronization stage and the D1 synchronization (Section 5)
 - Audience: whoever continues this work, people or coding agents
 - Read with: [`AGENTS.md`](../AGENTS.md) (rules and commands), the
   [roadmap](windows-roadmap.md) (status and open work), the
@@ -21,9 +21,10 @@ repository and GitHub before relying on any of it.
 | Product | Gooztty, a native Windows terminal built from Ghostty. `1.3.2-windows.17` is the first version under this name; `1.3.2-windows.16` and earlier used the name Ghostty. The latest version is `1.4.1-windows.1` (tag `v1.4.1-windows.1`, `a993a4ef8`) |
 | Default branch | `gooztty` |
 | `windows` | Windows port in step with upstream; merged into `gooztty` after every change |
-| `main` | Mirror of upstream `ghostty-org/ghostty`; local and `origin/main` at `fbed180a5`, stage C of the 2026-11 plan. On 2026-12-05 upstream was 557 commits ahead, and on 2026-12-23 it was 694 ahead at `d898337d1` (Section 5) |
-| Toolchain | Zig 0.17.0 (`minimum_zig_version` in `build.zig.zon`). The migration, #50, closed on 2026-10-31. The system Zig (WinGet `zig.zig`) is 0.17.0 since 2026-11-01, the same binary as `zig-out/toolchains/zig-x86_64-windows-0.17.0` |
+| `main` | Mirror of upstream `ghostty-org/ghostty`; advanced on 2026-12-23 from `fbed180a5` (stage C of the 2026-11 plan) to `ef85c9cad`, stage D1 of the 2026-12 plan. Upstream was at `d898337d1` that day, 261 commits further (Section 5) |
+| Toolchain | Zig 0.17.0 (`minimum_zig_version` in `build.zig.zon`). The migration, #50, closed on 2026-10-31. Builds use `zig-out/toolchains/zig-x86_64-windows-0.17.0\zig.exe`; on 2026-12-23 the `zig` on `PATH` (WinGet `zig.zig`) reported 0.17.1, so put the toolchain directory first on `PATH` |
 | Version | `dist/windows/version.txt` holds `1.4.1-windows.1` on `gooztty`; `windows` keeps the value it had at the cutover |
+| Themes | Not bundled after `1.4.1-windows.1`, following upstream; the release scripts no longer require a `themes` directory. The [user guide](windows.md#themes) tells users where to put theme files |
 | Artifacts | `gooztty-<version>-x64-setup.exe` (Inno Setup) and `gooztty-<version>-x64-portable.zip`, both signed by the owner |
 | Rename | Complete; #31 is closed. `windows..gooztty` differs in code only in `src/brand.zig` |
 
@@ -155,7 +156,7 @@ The [plan started in 2026-12](windows-plan-2026-12.md) (in
 Japanese) sets the scope, phases and order; tque holds it under
 `Gooztty > 2026-12` (#1616). The `Next` and `Current` groups from the 2026-11 plan were
 deleted by the owner on 2026-12-05. The stage and task added on 2026-12-23
-(P2b, N68) are not in tque yet.
+are P2b (#3624) and N68 (#3625).
 
 ### Upstream synchronization
 
@@ -216,19 +217,35 @@ comments on those issues.
 
 ### Next step
 
-Start with N48 (tque #1618) on `windows`: fetch the dependencies of
-`ef85c9cad` and `d898337d1` (D3 made the `aro` dependency eager in
-`d5f983e2e`), check their licenses against the previous set, and build with
-Zig. Fetching the dependencies reaches outside the repository
-(`deps.files.ghostty.org` and the package hosts in `build.zig.zon`), so get
-the owner's approval first. Nothing has been merged yet; `main` is still at
-`fbed180a5`.
+D1 is merged: `main` is at `ef85c9cad`, `windows` at `500e73182` (merge
+`d72f48f57`) and `gooztty` at merge `446b8cb34`. N48 and N50 are recorded in
+[the preflight record](windows-december-preflight.md) and in the port-log
+entries of 2026-12-23; the stage checks passed on both branches. Physical
+IME, real SSH authentication prompts, real GPU faults, sleep and the soak
+were not run at D1; they belong to the candidate checks (N57, N58).
 
-On 2026-12-23 `zig version` reported `0.17.1` on the development machine,
-not the `0.17.0` that Section 1 records. Upstream still requires `0.17.0` at
-D3. Whether to continue with `0.17.1` is undecided (Section 6 of the plan).
+Continue with N51 (tque #1623) on `windows`: merge `980756549`, fix the
+`App.tick` call and resolve `src/cli/ssh.zig` and `src/os/main.zig`. Before
+N68, the owner decides when win32-input-mode is enabled on Windows (Section
+6 of the plan).
 
-Notes for the first steps, from reading only (nothing was run or changed):
+What D1 taught:
+
+- Let `zig build` fetch dependencies into an unused cache
+  (`ZIG_GLOBAL_CACHE_DIR`, `ZIG_LOCAL_PKG_DIR`). A cache filled by
+  `zig fetch <url>` on Windows was rejected by `zig build` with a hash
+  mismatch.
+- The fork's reflow drops unstyled trailing blanks (`677ccc239`), so the
+  expectation of one upstream test in `src/terminal/Terminal.zig` ("resize
+  prompt redraw keeps the previous prompt when reflow joins rows") differs
+  from upstream by a trailing space. Expect the same in later merges.
+- The stage driver is `zig-out\n50-run.ps1` (untracked); it writes
+  `zig-out/logs/<stage>-<timestamp>/summary.json`.
+- `scripts\test-windows-window-state.ps1` clicks and captures the screen.
+  When another window covers the test window it times out or captures that
+  window, and can still exit 0. Keep the desktop free and look at every
+  capture.
+Notes for later tasks, from reading only (nothing was run or changed):
 
 - **N22 (#73).** `src/cli/validate_config.zig` ends with
   `stdout_writer.end()`. Zig 0.17's `File.Writer.end` calls `setLength` while
@@ -266,7 +283,8 @@ Worktrees under `.worktrees` (do not reset or clean them without the owner):
 | Worktree | Use |
 |---|---|
 | `windows-nov` | `windows` branch; work for `windows` happens here |
-| `main-nov` | `main` branch, at `fbed180a5`; the next synchronization starts here |
+| `main-nov` | `main` branch, at `ef85c9cad` (D1); the next synchronization starts here |
+| `upstream-preflight-d1/d2/d3` | Detached at the three fixed points of the 2026-12 plan; N48 evidence only |
 | `n17-candidate-dfe142a` | Released candidate `dfe142a76`; holds the N06, N11 and N13 evidence under `zig-out/logs` and an earlier, unused signed artifact set |
 | `n17-candidate-0a7cba0` | The first candidate, superseded |
 | `n04-gooztty`, `n05-gooztty`, `n15-gooztty`, `n16-gooztty`, `p0-a`, `upstream-preflight-a/b/c` | 2026-11 plan stage snapshots and fixed points; evidence only |

@@ -85,7 +85,7 @@ the executable's version differs from `dist/windows/version.txt`.
 
 The installer has the following contents.
 
-- Places `bin\gooztty.exe`, `share\gooztty` (themes, shell integration), and
+- Places `bin\gooztty.exe`, `share\gooztty` (shell integration), and
   `share\terminfo\gooztty.terminfo`. The executable looks for
   `share\terminfo\gooztty.terminfo` relative to its own location to determine
   the resource directory, so this layout cannot be changed.
@@ -150,8 +150,9 @@ refuses any other non-empty directory, so no file of an earlier build ends up
 in the installer or the archive. It places the executable and resources but
 does not create an archive or installer. After building, it verifies and displays the PE format,
 CPU architecture, Windows GUI subsystem, CLI and Windows version information,
-the embedded icon group with large and small icons, shell integration, themes,
-file size, and SHA-256.
+the embedded icon group with large and small icons, shell integration,
+file size, and SHA-256. The release contains no themes (see
+[Themes](#themes)).
 
 ## Creating the Portable Archive
 
@@ -218,6 +219,41 @@ The configuration can also be checked from the command line.
 ./zig-out/bin/gooztty.exe +show-config
 ./zig-out/bin/gooztty.exe +list-keybinds
 ```
+
+### Themes
+
+Gooztty ships no color themes from `1.4.1-windows.2` on. Versions up to
+`1.4.1-windows.1` installed the iTerm2-Color-Schemes collection under
+`share\gooztty\themes`. Upstream Ghostty stopped installing the collection
+on Windows, because the package no longer unpacks there, and Gooztty follows.
+
+`theme = <name>` looks for a file of that name in these directories, in this
+order:
+
+```text
+%LOCALAPPDATA%\gooztty\themes
+<install directory>\share\gooztty\themes
+```
+
+`%XDG_CONFIG_HOME%\gooztty\themes` replaces the first one when
+`XDG_CONFIG_HOME` is set. The second directory does not exist in a new
+installation.
+
+To keep using a theme by name, put its file in the first directory. The
+files of the collection are in the `ghostty` directory of
+[iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes);
+each file is named after its theme and has no extension. Any file with
+color settings in the configuration syntax works as a theme. An absolute
+path also works:
+
+```ini
+theme = C:\Users\me\themes\MyTheme
+```
+
+`gooztty +list-themes --plain` lists the themes Gooztty can find. When the
+named theme is missing, Gooztty reports
+`theme "<name>" not found, tried path "..."` for each directory as a
+configuration error and uses the default colors.
 
 ## Terminal Type and terminfo
 

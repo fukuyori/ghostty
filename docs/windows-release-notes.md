@@ -12,6 +12,27 @@ Publication status is maintained in
 [GitHub Releases](https://github.com/fukuyori/ghostty/releases). These notes
 record each version's changes, verification results and limitations.
 
+## 1.4.1-windows.2
+
+- Base version: upstream Ghostty 1.4.1 series (`1.4.1-dev`), built with
+  Zig 0.17.0. The source, the upstream commit and the verification results
+  are added when the candidate is fixed.
+
+### Changes Since 1.4.1-windows.1
+
+- **Themes are no longer bundled.** Earlier versions installed the
+  iTerm2-Color-Schemes collection under `share\gooztty\themes`; upstream
+  Ghostty stopped installing it on Windows and Gooztty follows. A
+  configuration with `theme = <name>` that relied on a bundled theme now
+  reports `theme "<name>" not found` and uses the default colors. To keep
+  the theme, put its file in `%LOCALAPPDATA%\gooztty\themes`
+  (`%XDG_CONFIG_HOME%\gooztty\themes` when that variable is set), or give
+  an absolute path. The files are in the `ghostty` directory of
+  [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes).
+  See [Themes](windows.md#themes).
+- Upstream changes through `ef85c9cad` (2026-11-28) are included so far;
+  the [Changelog](windows-changelog.md#141-windows2) lists them.
+
 ## 1.4.1-windows.1
 
 - Source: tag `v1.4.1-windows.1` (`a993a4ef8`) on `gooztty`. The release

@@ -7,6 +7,25 @@ known issues, and known limitations of each version; the
 [version update checklist](version-update-checklist.md) describes the
 `X.Y.Z-windows.N` numbering.
 
+## 1.4.1-windows.2
+
+Changes after `1.4.1-windows.1` on `windows` and `gooztty`.
+
+### Changed
+
+- Integrate upstream through fixed point D1 `ef85c9cad` (2026-11-28), 433
+  commits after `fbed180a5` (`d72f48f57`, merged into `gooztty` at
+  `446b8cb34`): terminal core speedups, the libghostty-vt C ABI cleanup,
+  Kitty image and reflow fixes, the `+ssh` terminfo install check, and
+  width 2 for emoji with skin tone modifiers.
+- Themes are no longer bundled, following upstream. `theme = <name>` reads
+  from `%LOCALAPPDATA%\gooztty\themes`; see
+  [Themes](windows.md#themes) in the user guide.
+- The terminfo description is `Gooztty terminal emulator`, following
+  upstream's multi-word description.
+- The release, installer and zip scripts no longer require a `themes`
+  directory in the release tree (`500e73182`).
+
 ## 1.4.1-windows.1
 
 Includes the changes after `1.3.2-windows.17` on `windows` and `gooztty`,

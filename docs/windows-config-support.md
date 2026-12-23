@@ -53,7 +53,7 @@ recorded. △ and ✕ are also judged from the code.
 | `adjust-icon-height` | Font | ○ | Adjusts the maximum height of Nerd Font icons. |
 | `grapheme-width-method` | Terminal | ○ | Method for calculating the cell width of grapheme clusters: `unicode` or `legacy`. |
 | `freetype-load-flags` | Font | ○ | FreeType glyph loading flags, such as hinting, autohint, and monochrome rendering. |
-| `theme` | Colors | ◎ | Color theme to load by name or path, optionally with separate themes for light and dark mode. |
+| `theme` | Colors | ◎ | Color theme to load by name or path, optionally with separate themes for light and dark mode. No themes are bundled from `1.4.1-windows.2` on; see [Themes](windows.md#themes). |
 | `background` | Colors | ◎ | Background color of the window. |
 | `foreground` | Colors | ○ | Foreground (text) color of the window. |
 | `background-image` | Background | ○ | Path to a PNG or JPEG image shown as the terminal background. |

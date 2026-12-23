@@ -53,7 +53,7 @@ order, or status changes.
 
 | Branch | Purpose | Status |
 |---|---|---|
-| `main` | Mirror upstream `main` without Windows-specific changes | Local and `origin/main` are at `fbed180a5` (2026-10-30, `1.4.1-dev`), the fixed point C of the November plan, merged into `windows` and `gooztty` with the Zig 0.17 migration ([#50](https://github.com/fukuyori/ghostty/issues/50), closed); `origin/main` was pushed there on 2026-11-01. `1.4.1-windows.1` is based on `fbed180a5`; later upstream commits wait for the next synchronization |
+| `main` | Mirror upstream `main` without Windows-specific changes | At `ef85c9cad` (2026-11-28, `1.4.1-dev`), fixed point D1 of the [2026-12 plan](windows-plan-2026-12.md), merged into `windows` (`d72f48f57`) and `gooztty` (`446b8cb34`) on 2026-12-23. `1.4.1-windows.1` is based on `fbed180a5`, the fixed point C of the November plan (Zig 0.17 migration, [#50](https://github.com/fukuyori/ghostty/issues/50), closed). Fixed points D2 `980756549` and D3 `d898337d1` follow (N51, N68) |
 | `windows` | Track upstream via `main`, implement upstream Ghostty features on Windows (including F4-F8), and fix port defects. This responsibility continues after `gooztty` is created. Publishes nothing and edits only the port log among the documentation | Merged into `gooztty` after each change |
 | `gooztty` | Long-lived branch created from `windows`: the rename, features or behavior extensions not provided by upstream Ghostty, product distribution, and user-facing documentation | Created on 2026-10-25 from `842825597`; GitHub default branch and current working branch. The rename is complete (`1.3.2-windows.17`) |
 | `rebrand/gozitty` | Provisional rename branch, superseded by `gooztty` | Local branch from `windows` at `d440594ab`; not pushed; deleted only on request |
@@ -2980,3 +2980,10 @@ P3A (2026-11-01) brought N08, N09, N10 and N12 into November; all four are done.
 - N08 documented `+ssh`'s separate console and plain `ssh` use in the user guide; N12 recorded the real GPU fault procedure. N13 needs an owner decision on running it on this machine.
 - The candidate is rebuilt to include these changes: N17 and N06 are repeated before N11 and N18.
 
+2026-12 plan, D1 (2026-12-23): N48 and N50 are done and N49 is documented. Upstream through `ef85c9cad` is merged at Windows `500e73182` (merge `d72f48f57`) and Gooztty `446b8cb34`. From the port-log entries of 2026-12-23 and the Gooztty stage ledger:
+
+- Windows: full Zig tests 4,373 passed with 91 skipped, `test-lib-vt` 7,285 passed with 68 skipped, Win32 tests normal and hook, GUI, parity (both settings), config diagnostics 8 of 8, controlled GPU/power, lifecycle and automated IME all passed. Focused checks passed for the `+ssh` terminfo install (4 of 4 cases with a stand-in `ssh`), Kitty images and the width of emoji with skin tone modifiers (same alignment as the `1.4.1-windows.1` candidate).
+- Gooztty: all 18 stage steps exited 0; full Zig tests 4,388 passed with 91 skipped, `test-lib-vt` 7,288 passed with 68 skipped, Win32 tests 200 (normal) and 199 (hook) passed with one skipped each. The renderer, split scrollbar, command palette and lifecycle captures were inspected; the first renderer and split scrollbar captures showed another application's window and were retaken in two passing runs, after three runs that timed out while another window covered the test window.
+- Themes are not bundled; `build-release.ps1` completes without a `themes` directory. The installer and zip scripts were changed the same way and not run.
+- Not run at D1: physical IME, real SSH authentication prompts, real GPU faults, sleep, soak. They belong to N57 and N58.
+- Next: N51 (D2 `980756549`), then N68 (D3 `d898337d1`), which needs the owner's decision on enabling win32-input-mode.
