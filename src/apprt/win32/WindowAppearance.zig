@@ -4,6 +4,7 @@
 const std = @import("std");
 const win32 = @import("win32").everything;
 const build_config = @import("../../build_config.zig");
+const apprt = @import("../../apprt.zig");
 const Config = @import("../../config/Config.zig");
 const App = @import("App.zig");
 const WndProc = @import("WndProc.zig");
@@ -12,7 +13,6 @@ const WindowLayout = @import("WindowLayout.zig");
 const Backdrop = @import("Backdrop.zig");
 const Surface = @import("Surface.zig");
 const SplitDivider = @import("SplitDivider.zig");
-const Titlebar = @import("Titlebar.zig");
 const Window = @import("Window.zig");
 
 const log = std.log.scoped(.win32);
@@ -41,7 +41,7 @@ pub fn refreshTheme(hwnd: win32.HWND) win32.LRESULT {
                 // Every top-level window receives the broadcast; only the
                 // first one that sees a new mode reloads the configuration.
                 app.refreshColorScheme();
-                Titlebar.apply(hwnd, app.config, app.high_contrast, app.color_scheme == .dark);
+                app.applyTitlebar(hwnd, app.config);
                 var bars = window.surfaceIterator();
                 while (bars.next()) |candidate| {
                     if (candidate.scrollbar) |bar| bar.setAppearance(app.config.background, app.high_contrast);
@@ -53,6 +53,20 @@ pub fn refreshTheme(hwnd: win32.HWND) win32.LRESULT {
         }
     }
     return 0;
+}
+
+/// Override the window theme for this session. The override applies to the
+/// titlebars and, as on GTK and macOS, to the light/dark mode that selects a
+/// conditional `theme`.
+pub fn setTheme(app: *App, theme: apprt.action.WindowTheme) bool {
+    app.window_theme_override = theme;
+    app.refreshColorScheme();
+    // The titlebar can change without a change of mode.
+    for (app.windows.items) |window| {
+        // The quick terminal has no caption.
+        if (!window.quick) app.applyTitlebar(window.hwnd, app.config);
+    }
+    return true;
 }
 
 /// Keep the native backdrop synchronized with the renderer's background

@@ -14,6 +14,7 @@ const Recovery = @import("Recovery.zig");
 const SearchBar = @import("SearchBar.zig");
 const ShellOpen = @import("ShellOpen.zig");
 const TabTitles = @import("TabTitles.zig");
+const WindowAppearance = @import("WindowAppearance.zig");
 const WindowCommands = @import("WindowCommands.zig");
 const WindowLifecycle = @import("WindowLifecycle.zig");
 const WindowState = @import("WindowState.zig");
@@ -84,6 +85,7 @@ pub fn perform(
         .toggle_maximize => return WindowState.toggleMaximize(target),
         .toggle_fullscreen => return WindowState.toggleFullscreen(target, value),
         .toggle_window_decorations => return WindowState.toggleWindowDecorations(target),
+        .set_window_theme => return WindowAppearance.setTheme(self, value),
         .float_window => return WindowState.floatWindow(target, value),
         .initial_size => return WindowState.setInitialSize(target, value),
         .reset_window_size => return WindowState.resetWindowSize(target),

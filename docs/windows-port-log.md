@@ -5,6 +5,24 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-23: window-close-tab-focus and set_window_theme (N53, #76)
+
+- `window-close-tab-focus` (upstream `3e189128c`): `Window.removeTabAt`
+  selects the right or left neighbor of a closed active tab and falls back to
+  the only one at the edge. Every way of closing a tab uses it.
+- `set_window_theme` (upstream `bbccbb546`): `App.window_theme_override`
+  holds the session theme. As on GTK and macOS, `light` and `dark` also set
+  the light/dark mode reported to the core, so a conditional `theme` follows.
+  It survives reloads, applies to new windows, and drops the caption colors of
+  `window-theme = ghostty` while it is active.
+- Unchanged: the `window-theme` setting itself still affects only the title
+  bar on Windows; the conditional `theme` follows the Windows mode. On GTK
+  the setting changes both.
+- Debug build: full tests 4,562 passed with 94 skipped, two of them new.
+  Real windows: 28 of 28 checks of title bar, terminal background, reload,
+  tab close by `close_tab` and by shell exit, and 5 of 5 with two windows
+  (`zig-out/logs/n53-check-*` in the main checkout; light and dark captures
+  inspected). The window-state test exited 0. The Windows mode was dark.
 ## 2026-12-23: Intermittent failures of the window-state test (N69)
 
 - `scripts/test-windows-window-state.ps1` failed intermittently on D1, D2 and

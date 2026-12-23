@@ -19,7 +19,6 @@ const SplitDivider = @import("SplitDivider.zig");
 const Surface = @import("Surface.zig");
 const TabBarAccessibility = @import("TabBarAccessibility.zig");
 const TabBarController = @import("TabBarController.zig");
-const Titlebar = @import("Titlebar.zig");
 const Window = @import("Window.zig");
 const WindowCommands = @import("WindowCommands.zig");
 const WindowAppearance = @import("WindowAppearance.zig");
@@ -126,7 +125,7 @@ fn initCoreSurface(
         )) {
             log.warn("failed to apply initial window-decoration setting", .{});
         }
-        Titlebar.apply(surface.windowHwnd(), &config, self.high_contrast, self.color_scheme == .dark);
+        self.applyTitlebar(surface.windowHwnd(), &config);
     }
     try TestHooks.fail(.core_init);
     core_surface.init(
@@ -295,7 +294,7 @@ pub fn newTabWithOptions(self: *App, target: apprt.Target, opts: Options) !bool 
         const index = window.tabIndexForSurface(surface) orelse unreachable;
         // addTab succeeded and the original tab still exists. Removal cannot
         // allocate and can fail only for a missing index or the last tab.
-        _ = window.removeTabAt(self.alloc, index) catch unreachable;
+        _ = window.removeTabAt(self.alloc, index, .right) catch unreachable;
     }
 
     try TestHooks.fail(.tab_owned);
@@ -529,7 +528,11 @@ fn destroyTabAt(self: *App, window: *Window, index: usize) bool {
         if (surface == old_state) state_will_close = true;
     }
 
-    const focus = window.removeTabAt(self.alloc, index) catch |err| {
+    const focus = window.removeTabAt(
+        self.alloc,
+        index,
+        self.config.@"window-close-tab-focus",
+    ) catch |err| {
         log.warn("failed to remove tab: {}", .{err});
         return false;
     };

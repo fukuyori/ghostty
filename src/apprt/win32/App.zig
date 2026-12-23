@@ -42,6 +42,7 @@ const FileDrop = @import("FileDrop.zig");
 const GlobalHotkeys = @import("GlobalHotkeys.zig");
 const Bell = @import("Bell.zig");
 const ColorScheme = @import("ColorScheme.zig");
+const Titlebar = @import("Titlebar.zig");
 const Notifications = @import("Notifications.zig");
 const QuickTerminal = @import("QuickTerminal.zig");
 const Keyboard = @import("Keyboard.zig");
@@ -106,8 +107,12 @@ windows: WindowList = .empty,
 backdrop_runtime: Backdrop.Runtime = .{},
 taskbar_progress_runtime: TaskbarProgress.Runtime = .{},
 high_contrast: bool = false,
-/// The Windows app light/dark mode last reported to the core.
+/// The light/dark mode last reported to the core: the Windows app mode
+/// unless `window_theme_override` forces one.
 color_scheme: apprt.ColorScheme = .light,
+/// Session theme from the `set_window_theme` action. It survives
+/// configuration reloads and is never written to the configuration.
+window_theme_override: apprt.action.WindowTheme = .config,
 test_device_recovery: bool = false,
 test_device_recovery_failures: u32 = 0,
 power_suspended: bool = false,
@@ -233,14 +238,18 @@ pub fn init(
     ConfigActions.showConfigDiagnostics(self, .app, self.config);
 }
 
-/// Read the Windows app mode and, when it changed, report it to the core app
+/// Read the light/dark mode and, when it changed, report it to the core app
 /// and every surface as the GTK runtime does: the app and surfaces reload
 /// their conditional configuration, and surfaces with mode 2031 enabled
 /// report the change. Repeated setting-change broadcasts are no-ops.
 pub fn refreshColorScheme(self: *App) void {
-    const scheme = ColorScheme.current();
+    const scheme: apprt.ColorScheme = switch (self.window_theme_override) {
+        .light => .light,
+        .dark => .dark,
+        .config, .system => ColorScheme.current(),
+    };
     if (scheme == self.color_scheme) return;
-    log.info("system color scheme changed scheme={s}", .{@tagName(scheme)});
+    log.info("color scheme changed scheme={s}", .{@tagName(scheme)});
     self.color_scheme = scheme;
     self.core_app.colorSchemeEvent(self, scheme) catch |err| {
         log.warn("error updating app color scheme: {}", .{err});
@@ -250,6 +259,17 @@ pub fn refreshColorScheme(self: *App) void {
             log.warn("unable to tell surface about color scheme change: {}", .{err});
         };
     }
+}
+
+/// Apply the configured or session theme to a window's native titlebar.
+pub fn applyTitlebar(self: *const App, hwnd: win32.HWND, config: *const Config) void {
+    Titlebar.apply(
+        hwnd,
+        config,
+        self.window_theme_override,
+        self.high_contrast,
+        self.color_scheme == .dark,
+    );
 }
 
 /// Register the `global:` keybindings again after a keyboard layout change.
