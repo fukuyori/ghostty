@@ -49,6 +49,7 @@
 | N53 | 完了。`windows`=`e1a334414`、`gooztty`=マージ`cd42a431b`。Issue #76 |
 | N54 | 完了。D3D11にも上流と同じ誤りがあり、直した。`windows`=`e9be166af`、`gooztty`=マージ`cd42a431b` |
 | N55 | 調査は完了。範囲と着手時期の提案は第6節の未決に書いた |
+| N56 | 完了。候補は`391ad3016`（`1.4.1-windows.2`）。監査で見つけた`+list-themes`の無表示を`windows`=`8c1dadec4`で直した。台帳は`docs/windows-december-candidate-391ad30.json` |
 
 N51で追加したタスク:
 

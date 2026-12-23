@@ -1,0 +1,105 @@
+{
+  "Recorded": "2026-12-23T17:46:24+09:00",
+  "Task": "N56 (tque #1629)",
+  "Status": "Candidate Release builds fixed; audit complete",
+  "Candidate": {
+    "Product": "Gooztty",
+    "Branch": "gooztty",
+    "Commit": "391ad301685a0cdfefb243276b3e392b6e4ae9ab",
+    "CleanSourceAfterBuild": true,
+    "WindowsMergedAt": "8c1dadec4",
+    "UpstreamFixedPoint": "d898337d1"
+  },
+  "VersionDecision": {
+    "CoreVersion": "1.4.1-dev",
+    "WindowsPreview": "1.4.1-windows.2",
+    "NumericBaseMatches": true,
+    "Sequence": 2,
+    "ExistingPreviewTags": [
+      "v1.4.1-windows.1"
+    ],
+    "CheckedWith": "gh release list -R fukuyori/ghostty; git ls-remote --tags origin 'v1.4.1-windows.*' (2026-12-23)"
+  },
+  "Toolchain": {
+    "ZigVersion": "0.17.0",
+    "ZigSha256": "F54B14F02A4D7D8AC62A94A0663486EB166BBA3745D85B466238C1B93E723D46",
+    "ZIG_GLOBAL_CACHE_DIR": "zig-out/n50-cache",
+    "ZIG_LOCAL_PKG_DIR": "zig-out/n50-pkg-gooztty",
+    "CPU": "baseline",
+    "Optimize": "fast"
+  },
+  "Dependencies": {
+    "BuildZonSha256": "647C7669864FE50EF6047DBF29223000FD2A3EAD81C6DC24031CFCB6D60ADAAD",
+    "ConPtySha256": "39FBA2713E2495117B1591AE8C32A3B904BEA7AA66069CF7815E2844C76D75D8",
+    "OpenConsoleSha256": "B7FD936C2668B87B9ECF7B3366DC6568AFC1C6F981874CBA3E955A1C35CF8160"
+  },
+  "Builds": [
+    {
+      "Variant": "normal Release",
+      "Command": "scripts/build-release.ps1 -OutputDirectory zig-out/n56-candidate-normal",
+      "Result": "131/131 build steps succeeded",
+      "Log": "zig-out/logs/n56-normal.log",
+      "LogSha256": "2FFA9C75AF84633E03FD0CD57C32ACF3494B8CFB6D29EE4B0631DB3013AC03A8",
+      "Prefix": "zig-out/n56-candidate-normal",
+      "ExecutableBytes": 27169792,
+      "ExecutableSha256": "FD35A45F16B315204FA6B6BA148CF29FD145594C2FB4E8E05CBDFF72C4247CFA",
+      "BinFiles": [
+        "conpty.dll",
+        "gooztty.exe",
+        "OpenConsole.exe"
+      ],
+      "FileVersion": "1.4.1-windows.2",
+      "NumericVersion": "1.4.1.2",
+      "PE": "x64 WindowsGui; Debug=false; large and small icons present",
+      "ShellIntegrationFiles": 8,
+      "ThemeFiles": 0,
+      "CompiledTerminfo": true,
+      "TreeFileCount": 28,
+      "Signature": "NotSigned",
+      "TestHooks": false
+    },
+    {
+      "Variant": "hook Release",
+      "Command": "scripts/build-release.ps1 -TestHooks -OutputDirectory zig-out/n56-candidate-hooks",
+      "Result": "131/131 build steps succeeded",
+      "Log": "zig-out/logs/n56-hooks.log",
+      "LogSha256": "34F0C8694D44C480859C9C5A6DF8658B4B80DBF112C5EA6175B3450D56288CE6",
+      "Prefix": "zig-out/n56-candidate-hooks",
+      "ExecutableBytes": 27189760,
+      "ExecutableSha256": "79BB1D38C963E8FA6D1DF4C8418B6275F7AACEE236303E94ADA49089239042A5",
+      "BinFiles": [
+        "conpty.dll",
+        "gooztty.exe",
+        "OpenConsole.exe"
+      ],
+      "FileVersion": "1.4.1-windows.2",
+      "NumericVersion": "1.4.1.2",
+      "PE": "x64 WindowsGui; Debug=false; large and small icons present",
+      "ShellIntegrationFiles": 8,
+      "ThemeFiles": 0,
+      "CompiledTerminfo": true,
+      "TreeFileCount": 28,
+      "Signature": "NotSigned",
+      "TestHooks": true
+    }
+  ],
+  "Audit": [
+    "Install tree: the only difference in file names from candidate dfe142a76 is the 819 theme files, which are gone",
+    "Executable strings: compared at fe532e779, before the +list-themes fix; none containing ghostty were added since dfe142a76",
+    "Shell environment (compared at fe532e779): GOOZTTY_* names only, TERM=xterm-gooztty, TERM_PROGRAM_VERSION=1.4.1-windows.2",
+    "Terminfo: gooztty and xterm-gooztty compiled entries present",
+    "+version, +list-keybinds --default and +validate-config exit 0 on both variants; +list-themes reports that no themes were found and exits 1"
+  ],
+  "SourceDiffFromWindows": [
+    "src/brand.zig",
+    "dist/windows icon files and version.txt"
+  ],
+  "NotIncluded": [
+    "Common matrix, physical input, IME, DPI and display acceptance: N57",
+    "180-minute soak: N58",
+    "Signed installer and ZIP made by the owner: N59"
+  ],
+  "Notes": [
+    "A quoted path in command, such as cmd.exe /k \"C:\\x.cmd\", did not run its script; the same happens on dfe142a76"
+  ]
+}

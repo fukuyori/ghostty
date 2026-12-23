@@ -214,15 +214,16 @@ comments on those issues.
 ### Next step
 
 D1, D2 and D3 are merged: `main` is at `d898337d1`, `windows` at
-`09ac9f963` and `gooztty` at merge `16cb7261f`. The port-log entries of
+`8c1dadec4` and `gooztty` at the candidate named below. The port-log entries of
 2026-12-23 and [the preflight record](windows-december-preflight.md) hold the
 evidence. Real SSH authentication prompts, real GPU faults, sleep and the
 180-minute soak are checked on the release candidate (N57, N58).
 
 N68 (D3, including the owner's keyboard and IME check), N69 (the
-intermittent window-state test) and P3 (N53, N54, N55) are done. Next is N56
-(tque #1629): audit and fix the first release candidate, `1.4.1-windows.2`,
-on `gooztty`. N70 (#3660), the scrollbar check on OpenGL builds, comes after
+intermittent window-state test) and P3 (N53, N54, N55) are done. The first
+release candidate, `1.4.1-windows.2`, is fixed at `391ad3016` (N56; ledger
+[windows-december-candidate-391ad30.json](windows-december-candidate-391ad30.json)).
+Next is N57 (tque #1630): the common matrix and physical checks on it. N70 (#3660), the scrollbar check on OpenGL builds, comes after
 the first release. The scope of the Kitty drag and drop protocol awaits the
 owner's decision (Section 6 of the plan) and blocks nothing.
 What D2 taught:
