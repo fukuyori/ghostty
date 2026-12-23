@@ -50,12 +50,6 @@ fn keyAction(lparam: win32.LPARAM) input.Action {
     return if ((bits & (@as(usize, 1) << 30)) != 0) .repeat else .press;
 }
 
-fn keyRepeatCount(lparam: win32.LPARAM) u16 {
-    const bits: usize = @bitCast(lparam);
-    const count: u16 = @truncate(bits);
-    return if (count == 0) 1 else count;
-}
-
 fn isExtendedKey(lparam: win32.LPARAM) bool {
     const bits: usize = @bitCast(lparam);
     return (bits & (@as(usize, 1) << 24)) != 0;
@@ -287,39 +281,10 @@ fn shouldDispatchKeyPress(vk: win32.WPARAM, mods: input.Mods) bool {
     return false;
 }
 
-fn win32ControlKeyState(mods: input.Mods, lparam: win32.LPARAM) u16 {
-    var state: u16 = 0;
-    if (mods.alt) state |= if (mods.sides.alt == .right) 0x0001 else 0x0002;
-    if (mods.ctrl) state |= if (mods.sides.ctrl == .right) 0x0004 else 0x0008;
-    if (mods.shift) state |= 0x0010;
-    if (mods.num_lock) state |= 0x0020;
-    if ((win32.GetKeyState(0x91) & 1) != 0) state |= 0x0040;
-    if (mods.caps_lock) state |= 0x0080;
-    if (isExtendedKey(lparam)) state |= 0x0100;
-    return state;
-}
-
-const Win32Unicode = struct {
-    units: [2]u16 = .{ 0, 0 },
-    len: u2 = 1,
-};
-
-fn unicodeFromCodepoint(codepoint: u21) Win32Unicode {
-    if (codepoint <= 0xFFFF) return .{ .units = .{ @intCast(codepoint), 0 } };
-    const value: u21 = codepoint - 0x10000;
-    return .{
-        .units = .{
-            @intCast(0xD800 + (value >> 10)),
-            @intCast(0xDC00 + (value & 0x3FF)),
-        },
-        .len = 2,
-    };
-}
-
 /// Translate a physical key with its actual modifier state without changing
 /// the thread's dead-key state. This mirrors the character value that conhost
 /// places in a KEY_EVENT_RECORD for Ctrl/Alt-modified key events.
-fn modifiedUnicode(vk: win32.WPARAM, lparam: win32.LPARAM, mods: input.Mods) Win32Unicode {
+fn modifiedUnicode(vk: win32.WPARAM, lparam: win32.LPARAM, mods: input.Mods) u16 {
     var key_state = @as([256]u8, @splat(0));
     if (mods.shift) {
         key_state[0x10] = 0x80;
@@ -347,47 +312,42 @@ fn modifiedUnicode(vk: win32.WPARAM, lparam: win32.LPARAM, mods: input.Mods) Win
         0x4,
         win32.GetKeyboardLayout(0),
     );
-    if (written <= 0) return .{};
-    return .{
-        .units = .{ buffer[0], if (written > 1) buffer[1] else 0 },
-        .len = if (written > 1) 2 else 1,
-    };
+    return if (written <= 0) 0 else buffer[0];
 }
 
 fn win32KeyMetadata(
     vk: win32.WPARAM,
     lparam: win32.LPARAM,
     mods: input.Mods,
-    action: input.Action,
 ) input.KeyEvent.Win32 {
-    const unicode = modifiedUnicode(vk, lparam, mods);
     return .{
         .virtual_key = @truncate(vk),
         .scan_code = @intCast(scanCode(lparam)),
-        .unicode = unicode.units,
-        .unicode_len = unicode.len,
-        .key_down = action != .release,
-        .control_key_state = win32ControlKeyState(mods, lparam),
-        .repeat_count = keyRepeatCount(lparam),
+        .extended = isExtendedKey(lparam),
+        .has_unicode_char = true,
+        .unicode_char = modifiedUnicode(vk, lparam, mods),
     };
 }
 
-/// Key metadata for a character message, or null for text without a
-/// physical keystroke, such as IME-committed text. Such text is sent as
-/// plain characters: as press-only key records with a guessed virtual key,
-/// PowerShell under win32-input-mode repeated some of them ("112233円"
-/// became "11222333円").
+/// Key metadata for a character message. Text without a physical keystroke,
+/// such as IME-committed text, gets none and is sent as plain characters:
+/// as press-only key records with a guessed virtual key, PowerShell under
+/// win32-input-mode repeated some of them ("112233円" became
+/// "11222333円").
 fn win32TextMetadata(
     pending: ?Surface.PendingTextKey,
     codepoint: u21,
-) ?input.KeyEvent.Win32 {
-    var native = (pending orelse return null).win32;
-    const unicode = unicodeFromCodepoint(codepoint);
-    native.unicode = unicode.units;
-    native.unicode_len = unicode.len;
+) input.KeyEvent.Win32 {
+    var native = (pending orelse return .{}).win32;
+    native.has_unicode_char = true;
+    // The encoder takes a character outside the Basic Multilingual Plane
+    // from the event's text when it sees one of its surrogates here.
+    native.unicode_char = if (codepoint <= 0xFFFF)
+        @intCast(codepoint)
+    else
+        @intCast(0xD800 + ((codepoint - 0x10000) >> 10));
     return native;
 }
-
 /// Codepoint the key produces with no modifier held in the active keyboard
 /// layout. Bindings written as `ctrl+;` must match the key that types `;`
 /// on the user's layout, not the US position of VK_OEM_1.
@@ -660,7 +620,7 @@ pub fn keyDown(
                 const mods = getModifiers();
                 const key = mapKey(wparam, lparam);
                 const action = keyAction(lparam);
-                const native = win32KeyMetadata(wparam, lparam, mods, action);
+                const native = win32KeyMetadata(wparam, lparam, mods);
 
                 if (!shouldDispatchKeyPress(wparam, mods)) {
                     surface.pending_text_key = .{
@@ -725,7 +685,7 @@ pub fn keyUp(
                     .key = key,
                     .mods = mods,
                     .unshifted_codepoint = unshiftedCodepoint(wparam, lparam),
-                    .win32 = win32KeyMetadata(wparam, lparam, mods, .release),
+                    .win32 = win32KeyMetadata(wparam, lparam, mods),
                 }) catch |err| {
                     log.err("key release callback error: {}", .{err});
                 };
@@ -856,30 +816,47 @@ test "classify Win32 text keys" {
     try std.testing.expect(shouldDispatchKeyPress(0x41, left_alt));
 }
 
-test "Win32 input metadata for Ctrl+Space" {
+/// Encode an event the way a surface does while ConPTY has mode 9001 set.
+fn testEncodeWin32(buf: []u8, event: input.KeyEvent) ![]const u8 {
+    var writer: std.Io.Writer = .fixed(buf);
+    try input.key_encode.encode(&writer, event, .{ .win32_input = true });
+    return writer.buffered();
+}
+
+test "Win32 input record for Ctrl+Space" {
     const lparam: win32.LPARAM = @bitCast(
         @as(usize, 1) |
             (@as(usize, 0x39) << 16),
     );
-    const mods: input.Mods = .{ .ctrl = true };
-    const native = win32KeyMetadata(0x20, lparam, mods, .press);
-    try std.testing.expectEqual(@as(u16, 0x20), native.virtual_key);
-    try std.testing.expectEqual(@as(u16, 0x39), native.scan_code);
-    try std.testing.expectEqual(@as(u16, 0x20), native.unicode[0]);
-    try std.testing.expectEqual(@as(u2, 1), native.unicode_len);
-    try std.testing.expect(native.key_down);
-    try std.testing.expectEqual(@as(u16, 0x08), native.control_key_state & ~@as(u16, 0x40));
-    try std.testing.expectEqual(@as(u16, 1), native.repeat_count);
+    var buf: [128]u8 = undefined;
+    var event: input.KeyEvent = .{
+        .key = .space,
+        .mods = .{ .ctrl = true },
+        .win32 = win32KeyMetadata(0x20, lparam, .{ .ctrl = true }),
+    };
+    try std.testing.expectEqualStrings(
+        "\x1b[32;57;32;1;8;1_",
+        try testEncodeWin32(&buf, event),
+    );
+    event.action = .release;
+    try std.testing.expectEqualStrings(
+        "\x1b[32;57;32;0;8;1_",
+        try testEncodeWin32(&buf, event),
+    );
 }
 
-test "Win32 input metadata preserves supplementary Unicode" {
-    const native = unicodeFromCodepoint(0x1F600);
-    try std.testing.expectEqual(@as(u2, 2), native.len);
-    try std.testing.expectEqual(@as(u16, 0xD83D), native.units[0]);
-    try std.testing.expectEqual(@as(u16, 0xDE00), native.units[1]);
+test "Win32 input record for an unidentified key" {
+    var buf: [128]u8 = undefined;
+    try std.testing.expectEqualStrings(
+        "\x1b[255;0;0;1;0;1_",
+        try testEncodeWin32(&buf, .{
+            .key = .unidentified,
+            .win32 = .{ .virtual_key = 0xFF, .has_unicode_char = true },
+        }),
+    );
 }
 
-test "Win32 text metadata uses the WM_CHAR Unicode value" {
+test "Win32 text records use the WM_CHAR value" {
     const pending: Surface.PendingTextKey = .{
         .action = .press,
         .key = .key_a,
@@ -888,21 +865,41 @@ test "Win32 text metadata uses the WM_CHAR Unicode value" {
         .win32 = .{
             .virtual_key = 0x41,
             .scan_code = 0x1E,
-            .unicode = .{ 'a', 0 },
-            .control_key_state = 0x10,
+            .has_unicode_char = true,
+            .unicode_char = 'a',
         },
     };
-    const text = win32TextMetadata(pending, 'A') orelse return error.TestUnexpectedResult;
-    try std.testing.expectEqual(@as(u16, 0x41), text.virtual_key);
-    try std.testing.expectEqual(@as(u16, 0x1E), text.scan_code);
-    try std.testing.expectEqual(@as(u16, 'A'), text.unicode[0]);
-    try std.testing.expectEqual(@as(u16, 0x10), text.control_key_state);
+    var buf: [128]u8 = undefined;
+    try std.testing.expectEqualStrings(
+        "\x1b[65;30;65;1;16;1_",
+        try testEncodeWin32(&buf, .{
+            .key = .key_a,
+            .mods = pending.mods,
+            .utf8 = "A",
+            .win32 = win32TextMetadata(pending, 'A'),
+        }),
+    );
+    try std.testing.expectEqualStrings(
+        "\x1b[65;30;55357;1;16;1_\x1b[65;30;56832;1;16;1_",
+        try testEncodeWin32(&buf, .{
+            .key = .key_a,
+            .mods = pending.mods,
+            .utf8 = "\u{1F600}",
+            .win32 = win32TextMetadata(pending, 0x1F600),
+        }),
+    );
 
     // A committed character without a pending physical key, such as IME
     // output, carries no key record and is sent as plain text.
-    try std.testing.expect(win32TextMetadata(null, ' ') == null);
+    for ([_][]const u8{ " ", "1", "あ" }) |text| {
+        const codepoint = try std.unicode.utf8Decode(text);
+        try std.testing.expectEqualStrings(text, try testEncodeWin32(&buf, .{
+            .key = .unidentified,
+            .utf8 = text,
+            .win32 = win32TextMetadata(null, codepoint),
+        }));
+    }
 }
-
 test "match Win32 character messages to consumed physical keys" {
     const scan = struct {
         fn lparam(code: usize, extended: bool, repeat: usize) win32.LPARAM {

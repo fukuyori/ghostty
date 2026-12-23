@@ -47,18 +47,32 @@ pub const KeyEvent = struct {
     /// shift+a is "A" in UTF-8 but unshifted would provide 'a'.
     unshifted_codepoint: u21 = 0,
 
-    /// Native Win32 KEY_EVENT_RECORD data. This is optional so non-Windows
-    /// apprts and synthetic events retain the existing encoding behavior.
-    win32: ?Win32 = null,
+    /// Win32 key event metadata. This is used by win32 input encoding
+    /// for Layout-dependent fields. This is optional, if it isn't specified
+    /// the win32 encoder still works, but may get some fields wrong for
+    /// some keyboard layouts.
+    win32: Win32 = .{},
 
-    pub const Win32 = struct {
+    /// This is GhosttyKeyEventWin32 in the C API, so its layout must never
+    /// change.
+    pub const Win32 = extern struct {
+        /// The virtual key code, the wParam of WM_KEYDOWN. Zero if unknown.
         virtual_key: u16 = 0,
+
+        /// The scan code, bits 16 to 23 of the lParam of WM_KEYDOWN, without
+        /// the 0xE0 prefix of an extended key. Zero if unknown.
         scan_code: u16 = 0,
-        unicode: [2]u16 = .{ 0, 0 },
-        unicode_len: u2 = 1,
-        key_down: bool = true,
-        control_key_state: u16 = 0,
-        repeat_count: u16 = 1,
+
+        /// Whether the key is an extended key, bit 24 of the lParam of
+        /// WM_KEYDOWN. Only read when `scan_code` is set.
+        extended: bool = false,
+
+        /// Whether `unicode_char` is known.
+        has_unicode_char: bool = false,
+
+        /// The character the key typed, from WM_CHAR, as one UTF-16 code
+        /// unit. Zero if the key typed no character.
+        unicode_char: u16 = 0,
     };
 
     /// Returns the effective modifiers for this event. The effective

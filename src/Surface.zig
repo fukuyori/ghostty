@@ -1639,6 +1639,31 @@ fn modsChanged(self: *Surface, mods: input.Mods) void {
     }
 }
 
+/// Call this with the mods a mouse event carries. They only differ from
+/// ours if we missed the key event that changed them: a release can go to
+/// another app after a global hotkey takes focus, or be held back while an
+/// input method is composing. A mouse shape that a modifier key set would
+/// then be stale, so set it again from the mods.
+///
+/// The renderer state mutex MUST NOT be held.
+fn mouseModsChanged(self: *Surface, mods: input.Mods) !void {
+    if (self.mouse.mods.equal(mods.binding())) return;
+    self.modsChanged(mods);
+
+    if ((SurfaceMouse{
+        .physical_key = .unidentified,
+        .mouse_event = self.io.terminal.flags.mouse_event,
+        .mouse_shape = self.io.terminal.mouse_shape,
+        .mods = self.mouse.mods,
+        .over_link = self.mouse.over_link,
+        .hidden = self.mouse.hidden,
+    }).modsToMouseShape()) |shape| _ = try self.rt_app.performAction(
+        .{ .surface = self },
+        .mouse_shape,
+        shape,
+    );
+}
+
 /// Call this whenever the mouse moves or mods changed. The time
 /// at which this is called may matter for the correctness of other
 /// mouse events (see cursorPosCallback) but this is shared logic
@@ -1967,8 +1992,8 @@ fn recomputeInitialSize(
     ) catch return error.AppActionFailed;
 }
 
-/// Handle a request from the running program (CSI 8 t) to resize the
-/// window to the given grid size.
+/// Handle a request from the running program (CSI 8 t or DECCOLM) to
+/// resize the window to the given grid size.
 fn resizeWindow(
     self: *Surface,
     size: terminal.StreamAction.ResizeWindow,
@@ -2853,7 +2878,7 @@ pub fn keyCallback(
     // the previous apprt behavior and ignore them before binding processing;
     // otherwise they can flush an in-progress leader sequence. Text events
     // such as an IME commit may also have an unidentified key and must remain.
-    if (event.key == .unidentified and event.utf8.len == 0 and event.win32 != null and
+    if (event.key == .unidentified and event.utf8.len == 0 and event.win32.virtual_key != 0 and
         ignoreUnidentifiedPhysicalKey(event, self.encodeKeyOpts()))
     {
         return .ignored;
@@ -3285,8 +3310,8 @@ fn ignoreUnidentifiedPhysicalKey(
     if (event.key != .unidentified or event.utf8.len != 0) return false;
     // Only events from the Win32 apprt are subject to this compatibility
     // rule. Other apprts keep their existing unidentified-key behavior.
-    if (event.win32 == null) return false;
-    return opts.kitty_flags.int() != 0 or !opts.win32_input_mode;
+    if (event.win32.virtual_key == 0) return false;
+    return opts.kitty_flags.int() != 0 or !opts.win32_input;
 }
 
 test "unidentified physical keys reach only the Win32 encoder" {
@@ -3297,17 +3322,17 @@ test "unidentified physical keys reach only the Win32 encoder" {
     try std.testing.expect(ignoreUnidentifiedPhysicalKey(native_event, .{}));
     try std.testing.expect(ignoreUnidentifiedPhysicalKey(
         native_event,
-        .{ .win32_input_mode = true, .kitty_flags = .{ .disambiguate = true } },
+        .{ .win32_input = true, .kitty_flags = .{ .disambiguate = true } },
     ));
     try std.testing.expect(!ignoreUnidentifiedPhysicalKey(
         native_event,
-        .{ .win32_input_mode = true },
+        .{ .win32_input = true },
     ));
 
     const no_metadata: input.KeyEvent = .{ .key = .unidentified };
     try std.testing.expect(!ignoreUnidentifiedPhysicalKey(
         no_metadata,
-        .{ .win32_input_mode = true },
+        .{ .win32_input = true },
     ));
 
     const committed_text: input.KeyEvent = .{
@@ -3516,6 +3541,14 @@ fn encodeKeyOpts(self: *const Surface) input.key_encode.Options {
     const t = &self.io.terminal;
 
     var opts: input.key_encode.Options = .fromTerminal(t);
+
+    // ConPTY sets mode 9001 to ask for native key records. The console host
+    // translates the records itself for a program that reads VT input, so
+    // the mode alone decides here. Upstream leaves this to the caller.
+    if (comptime builtin.target.os.tag == .windows) {
+        opts.win32_input = t.modes.get(.win32_input);
+    }
+
     if (comptime builtin.target.os.tag != .macos) return opts;
 
     opts.macos_option_as_alt = self.config.macos_option_as_alt orelse detect: {
@@ -3688,7 +3721,64 @@ const ScrollAmount = struct {
     pub fn magnitude(self: ScrollAmount) usize {
         return @abs(self.delta);
     }
+
+    /// Adds `offset` to `pending` and returns the whole cells to scroll,
+    /// rounded towards zero. The fraction of a cell left over stays in
+    /// `pending` for the next event.
+    fn accumulate(pending: *f64, offset: f64, cell_size: f64) ScrollAmount {
+        // The signs of the pending and offset should match so that we move
+        // further away from zero, but we don't assert this because in
+        // theory a user could scroll in the opposite direction and undo a
+        // pending scroll.
+        const total = pending.* + offset;
+        const cells = @trunc(total / cell_size);
+        pending.* = total - cells * cell_size;
+        return .{ .delta = @intFromFloat(cells) };
+    }
 };
+
+test "ScrollAmount.accumulate keeps the fraction of a cell left over" {
+    const testing = std.testing;
+    var pending: f64 = 0;
+
+    // Less than a cell scrolls nothing and is kept.
+    try testing.expectEqual(0, ScrollAmount.accumulate(&pending, 6, 10).delta);
+    try testing.expectApproxEqAbs(6, pending, 0.0001);
+
+    // Crossing a cell scrolls one and keeps what's past it.
+    try testing.expectEqual(1, ScrollAmount.accumulate(&pending, 6, 10).delta);
+    try testing.expectApproxEqAbs(2, pending, 0.0001);
+
+    // Several cells at once, rounded towards zero.
+    try testing.expectEqual(2, ScrollAmount.accumulate(&pending, 25, 10).delta);
+    try testing.expectApproxEqAbs(7, pending, 0.0001);
+}
+
+test "ScrollAmount.accumulate scrolls steadily in small steps" {
+    const testing = std.testing;
+
+    // 3.5 px steps on 10 px cells: 35 px in all is 3 cells, whatever the
+    // order the remainders fall in.
+    var pending: f64 = 0;
+    var total: isize = 0;
+    for (0..10) |_| total += ScrollAmount.accumulate(&pending, 3.5, 10).delta;
+    try testing.expectEqual(3, total);
+    try testing.expectApproxEqAbs(5, pending, 0.0001);
+
+    // And the same in the other direction.
+    pending = 0;
+    total = 0;
+    for (0..10) |_| total += ScrollAmount.accumulate(&pending, -3.5, 10).delta;
+    try testing.expectEqual(-3, total);
+    try testing.expectApproxEqAbs(-5, pending, 0.0001);
+}
+
+test "ScrollAmount.accumulate lets the opposite direction undo pending" {
+    const testing = std.testing;
+    var pending: f64 = 8;
+    try testing.expectEqual(0, ScrollAmount.accumulate(&pending, -5, 10).delta);
+    try testing.expectApproxEqAbs(3, pending, 0.0001);
+}
 
 /// Mouse scroll event. Negative is down, left. Positive is up, right.
 ///
@@ -3741,52 +3831,19 @@ pub fn scrollCallback(
             }
         };
 
-        // Add our previously saved pending amount to the offset to get the
-        // new offset value. The signs of the pending and yoff should match
-        // so that we move further away from zero, but we don't assert
-        // this because in theory a user could scroll in the opposite
-        // direction and undo a pending scroll.
-        const poff: f64 = self.mouse.pending_scroll_y + yoff_adjusted;
-
-        // If the new offset is less than a single unit of scroll, we save
-        // the new pending value and do not scroll yet.
-        if (@abs(poff) < cell_size) {
-            self.mouse.pending_scroll_y = poff;
-            break :y .{};
-        }
-
-        // We scroll by the number of rows in the offset and save the remainder
-        const amount = poff / cell_size;
-        assert(@abs(amount) >= 1);
-        self.mouse.pending_scroll_y = poff - (amount * cell_size);
-
-        // Round towards zero.
-        const delta: isize = @intFromFloat(@trunc(amount));
-        assert(@abs(delta) >= 1);
-
-        break :y .{ .delta = delta };
+        break :y .accumulate(&self.mouse.pending_scroll_y, yoff_adjusted, cell_size);
     };
 
-    // For detailed comments see the y calculation above.
+    // Non-precision horizontal scrolls are whole ticks, so only precision
+    // scrolls accumulate.
     const x: ScrollAmount = if (xoff == 0) .{} else x: {
         if (!scroll_mods.precision) {
             const x_delta_isize: isize = @intFromFloat(@round(xoff));
             break :x .{ .delta = x_delta_isize };
         }
 
-        const poff: f64 = self.mouse.pending_scroll_x + xoff;
         const cell_size: f64 = @floatFromInt(self.size.cell.width);
-        if (@abs(poff) < cell_size) {
-            self.mouse.pending_scroll_x = poff;
-            break :x .{};
-        }
-
-        const amount = poff / cell_size;
-        assert(@abs(amount) >= 1);
-        self.mouse.pending_scroll_x = poff - (amount * cell_size);
-        const delta: isize = @intFromFloat(@trunc(amount));
-        assert(@abs(delta) >= 1);
-        break :x .{ .delta = delta };
+        break :x .accumulate(&self.mouse.pending_scroll_x, xoff, cell_size);
     };
 
     // log.info("SCROLL: delta_y={} delta_x={}", .{ y.delta, x.delta });
@@ -4053,7 +4110,7 @@ pub fn mouseButtonCallback(
     if (self.mouse.hidden) self.showMouse();
 
     // Update our modifiers if they changed
-    self.modsChanged(mods);
+    try self.mouseModsChanged(mods);
 
     // This is set to true if the terminal is allowed to capture the shift
     // modifier. Note we can do this more efficiently probably with less
@@ -4842,7 +4899,7 @@ pub fn cursorPosCallback(
     if (self.mouse.hidden) self.showMouse();
 
     // Update our modifiers if they changed
-    if (mods) |v| self.modsChanged(v);
+    if (mods) |v| try self.mouseModsChanged(v);
 
     // The mouse position in the viewport
     const pos_vp = self.posToViewport(pos.x, pos.y);
