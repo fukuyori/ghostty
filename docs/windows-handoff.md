@@ -2,8 +2,8 @@
 
 - Written: 2026-10-25, after `1.3.2-windows.17`
 - Updated: 2026-12-05, with the plan started in 2026-12; 2026-12-23, with
-  the third synchronization stage and the D1, D2 and D3 synchronizations
-  (Section 5)
+  the three synchronizations, the fixed candidate of `1.4.1-windows.2` and
+  the work waiting on `windows` (Section 5)
 - Audience: whoever continues this work, people or coding agents
 - Read with: [`AGENTS.md`](../AGENTS.md) (rules and commands), the
   [roadmap](windows-roadmap.md) (status and open work), the
@@ -17,11 +17,11 @@ repository and GitHub before relying on any of it.
 
 ## 1. Current State
 
-| Item | State on 2026-12-05 |
+| Item | State on 2026-12-23 |
 |---|---|
 | Product | Gooztty, a native Windows terminal built from Ghostty. `1.3.2-windows.17` is the first version under this name; `1.3.2-windows.16` and earlier used the name Ghostty. The latest version is `1.4.1-windows.1` (tag `v1.4.1-windows.1`, `a993a4ef8`) |
 | Default branch | `gooztty` |
-| `windows` | Windows port in step with upstream; merged into `gooztty` after every change |
+| `windows` | Windows port in step with upstream; normally merged into `gooztty` after every change. On 2026-12-23 it is two commits ahead on purpose (Section 5) |
 | `main` | Mirror of upstream `ghostty-org/ghostty`; advanced on 2026-12-23 from `fbed180a5` (stage C of the 2026-11 plan) to `d898337d1`, stage D3 and the last of the 2026-12 plan (Section 5) |
 | Toolchain | Zig 0.17.0 (`minimum_zig_version` in `build.zig.zon`). The migration, #50, closed on 2026-10-31. Builds use `zig-out/toolchains/zig-x86_64-windows-0.17.0\zig.exe`; on 2026-12-23 the `zig` on `PATH` (WinGet `zig.zig`) reported 0.17.1, so put the toolchain directory first on `PATH` |
 | Version | `dist/windows/version.txt` holds `1.4.1-windows.2` on `gooztty`; `windows` keeps the value it had at the cutover |
@@ -50,9 +50,11 @@ Publication status lives in GitHub Releases, not in these documents.
   reflect new port-log entries in the roadmap.
 - **No pull requests.** Commit directly to the owning branch.
 - **Owner decisions.** Commits, pushes, tags and releases happen only when
-  the owner asks. Installers and archives are built and signed by the owner,
-  never by an agent. Never post issues or pull requests to
-  `ghostty-org/ghostty`; use `gh -R fukuyori/ghostty`.
+  the owner asks. For the session of 2026-12-23 the owner allowed a commit
+  and push after each verified task; a new session needs that permission
+  again. Tags and releases always need their own request. Installers and
+  archives are built and signed by the owner, never by an agent. Never post
+  issues or pull requests to `ghostty-org/ghostty`; use `gh -R fukuyori/ghostty`.
 
 ## 3. Build, Verify, Distribute
 
@@ -152,7 +154,7 @@ them run an old build (see #69).
 
 ## 5. Open Work
 
-State on 2026-12-05, with the synchronization target revised on 2026-12-23.
+State on 2026-12-23. Start with "Next step" below.
 The [plan started in 2026-12](windows-plan-2026-12.md) (in
 Japanese) sets the scope, phases and order; tque holds it under
 `Gooztty > 2026-12` (#1616). The `Next` and `Current` groups from the 2026-11 plan were
@@ -189,6 +191,7 @@ and others). It also brought upstream's win32-input-mode encoder
 `Surface.encodeKeyOpts` sets it from mode 9001, as the owner decided, and
 the Kitty keyboard protocol takes priority. ConPTY turns the records into VT
 sequences for a program that reads VT input.
+
 ### Phases and releases
 
 | Phase | Work |
@@ -213,21 +216,80 @@ comments on those issues.
 
 ### Next step
 
-D1, D2 and D3 are merged: `main` is at `d898337d1`, `windows` at
-`b46d8357e` and `gooztty` at the candidate named below. The port-log entries of
-2026-12-23 and [the preflight record](windows-december-preflight.md) hold the
-evidence. Real SSH authentication prompts, real GPU faults, sleep and the
-180-minute soak are checked on the release candidate (N57, N58).
+Done: P0 to P3, N56 and N57. `main` is at `d898337d1` (D3), `windows` at
+`152d52497`. The first release candidate, `1.4.1-windows.2`, is fixed at
+`391ad3016`; later commits on `gooztty` change documentation, the third-party
+notices and their script, but no source of the executable.
 
-N68 (D3, including the owner's keyboard and IME check), N69 (the
-intermittent window-state test) and P3 (N53, N54, N55) are done. The first
-release candidate, `1.4.1-windows.2`, is fixed at `391ad3016` (N56; ledger
-[windows-december-candidate-391ad30.json](windows-december-candidate-391ad30.json)).
-N57, the common matrix and the owner's physical checks, passed on it.
-Next is N58 (tque #1631): the 180-minute soak. N70 (#3660), the scrollbar check on OpenGL builds, comes after
-the first release. The Kitty drag and drop
-protocol starts after upstream connects it to the shared application layer
-(Section 6 of the plan).
+| Candidate build (unsigned, main checkout) | SHA-256 |
+|---|---|
+| `zig-out\n56-candidate-normal\bin\gooztty.exe` | `FD35A45F16B315204FA6B6BA148CF29FD145594C2FB4E8E05CBDFF72C4247CFA` |
+| `zig-out\n56-candidate-hooks\bin\gooztty.exe` | `79BB1D38C963E8FA6D1DF4C8418B6275F7AACEE236303E94ADA49089239042A5` |
+
+The [ledger](windows-december-candidate-391ad30.json) has the rest. Do not
+rebuild into these directories.
+
+1. **N58 (tque #1631), the 180-minute soak.** Waits for the owner to give
+   the machine for three hours; start it only when the owner says so. The
+   screen is in use throughout, and the machine must not lock or sleep. The
+   run stops at the first failure. Check the hash, then run in the main
+   checkout:
+
+   ```powershell
+   .\scripts\test-windows-soak.ps1 -Executable zig-out\n56-candidate-normal\bin\gooztty.exe -DurationMinutes 180
+   ```
+
+   Passing means exit code 0, `Completed` true in the JSON summary, every
+   iteration passed and no candidate process left.
+2. **N59 (#1632), acceptance.** The owner builds the installer and archive
+   with `-Sign`; then check the artifacts and the release documents against
+   the [checklist](version-update-checklist.md).
+3. **After the acceptance of N59,** merge `windows` into `gooztty`. Until
+   then do not merge it, so that the candidate stays as verified.
+
+Two fixes wait on `windows` for that merge:
+
+| Commit | Change | Left to do on `gooztty` |
+|---|---|---|
+| `12ebf8358` | N22 (#73): `+validate-config` no longer fails when its output is a pipe | N22-2 (tque #3751): recheck, documents, close #73 |
+| `152d52497` | N27 (#27): `+edit-config` works on Windows and waits for the editor | N27-2 (tque #3753): recheck, correct `docs/windows.md`, which lists it as unsupported, close #27 |
+
+Recheck both with `scripts\test-windows-cli-output.ps1 -Executable <exe>`
+(14 checks, no Gooztty window).
+
+**N71 (tque #3754) needs an owner decision.** Appending the output of a
+command line action to a file replaces the existing text:
+`gooztty +version >> file` did so from `cmd` and Git Bash, on the published
+`1.4.1-windows.1` and on the candidate. The actions in `src/cli`, and
+`src/main_ghostty.zig`, create their output with `File.writer`, which is
+positional and starts at offset 0; `writerStreaming` is the likely fix. Only
+`+version` was measured. The options are to fix it in `1.4.1-windows.3` and
+list it as a known issue of `1.4.1-windows.2` (recommended), or to fix it in
+`1.4.1-windows.2`, which needs a new candidate and N57 again. Nothing has
+been changed for it.
+
+N70 (#3660), the scrollbar check on OpenGL builds, comes after the first
+release. P4 and later follow the plan; most of it needs the real screen. The
+Kitty drag and drop protocol starts after upstream connects it to the shared
+application layer (Section 6 of the plan). The owner has not decided whether
+the `zig` on `PATH` (0.17.1) should return to 0.17.0.
+
+What N56 and N57 taught:
+
+- The lifecycle script fails its four IPC cases (33 of 37 pass) while the
+  owner's Gooztty runs, because that process holds the IPC pipe. A debug
+  build of the same source passed all 38.
+- `zig-out\n57-auto.ps1` (untracked) runs all automated candidate checks and
+  writes `zig-out\logs\n57-<timestamp>\summary.json`.
+- After an upstream synchronization run
+  `scripts\update-third-party-notices.ps1`; it fails on a package it does
+  not know.
+- The executable uses the GUI subsystem: `cmd` and PowerShell prompts do not
+  wait for it, batch files and Git Bash do.
+- Builds of this plan set `ZIG_GLOBAL_CACHE_DIR` to the main checkout's
+  `zig-out\n50-cache` and `ZIG_LOCAL_PKG_DIR` to `zig-out\n50-pkg-gooztty`
+  (`n50-pkg-windows` for `windows`).
+
 What D2 taught:
 
 - The Windows executable has no stdin handle and no console when a shell
@@ -256,16 +318,6 @@ What D1 taught:
 
 Notes for later tasks, from reading only (nothing was run or changed):
 
-- **N22 (#73).** `src/cli/validate_config.zig` ends with
-  `stdout_writer.end()`. Zig 0.17's `File.Writer.end` calls `setLength` while
-  the writer is still positional, which it stays when nothing was written; on
-  Windows `NtSetInformationFile` returns `INVALID_PARAMETER` for a pipe and
-  `std/Io/Threaded.zig` maps it to `error.FileTooBig`. When diagnostics are
-  printed, the first write finds the pipe unseekable and switches to
-  streaming, so `end` does not resize. `src/cli/explain_config.zig` and
-  `src/main_build_data.zig` use the same pattern. Reproduce with a valid and
-  an invalid config piped before changing anything, and recheck after the
-  next upstream synchronization.
 - **N26 (#74).** First check whether the controlled recovery of a hook build
   (`-TestGpuRecovery`) shows the same missing redraw; if not, a real
   `dxcap -forcetdr` needs the owner's elevated prompt (see the
@@ -291,7 +343,7 @@ Worktrees under `.worktrees` (do not reset or clean them without the owner):
 
 | Worktree | Use |
 |---|---|
-| `windows-nov` | `windows` branch; work for `windows` happens here |
+| `windows-nov` | `windows` branch, at `152d52497`; work for `windows` happens here |
 | `n51-d1-opengl` | Detached at `500e73182`; the D1 OpenGL build used for comparison in N51, evidence only |
 | `main-nov` | `main` branch, at `d898337d1` (D3); the next synchronization starts here |
 | `upstream-preflight-d1/d2/d3` | Detached at the three fixed points of the 2026-12 plan; N48 evidence only |
