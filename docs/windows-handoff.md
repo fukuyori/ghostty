@@ -219,8 +219,8 @@ D1, D2 and D3 are merged: `main` is at `d898337d1`, `windows` at
 evidence. Real SSH authentication prompts, real GPU faults, sleep and the
 180-minute soak are checked on the release candidate (N57, N58).
 
-N68 still needs the owner to operate a real keyboard and the Japanese IME
-(N68-6, tque #3682). Next is N69 (#3656), on `windows`: find why
+N68 is done, including the owner's check with a real keyboard and the
+Japanese IME. Next is N69 (#3656), on `windows`: find why
 `test-windows-window-state.ps1` fails intermittently (2 of 4 runs with all
 options, at D1 and D3 alike); the candidate checks depend on that script.
 Then P3 (N53, N54, N55). N70 (#3660), the scrollbar check on OpenGL builds,
