@@ -35,6 +35,7 @@ record each version's changes, verification results and limitations.
 - The `set_window_theme` action switches between light and dark for the
   session, from the command palette or a keybinding (#76).
 - Emoji edges are no longer too dark.
+- `+list-themes` says so when it finds no themes instead of printing nothing.
 - Upstream changes through `d898337d1` (2026-12-22) are included;
   the [Changelog](windows-changelog.md#141-windows2) lists them.
 

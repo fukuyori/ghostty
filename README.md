@@ -214,9 +214,9 @@ Notable gaps:
   selection clipboard for `copy-on-select = primary` or middle-click paste,
   the automatic PowerShell integration reports only the working directory,
   and `bell-features` supports `system`, `attention` and `title`.
-- Not applicable (44 options): 22 macOS-only options (`macos-*`, automatic
+- Not applicable (45 options): 22 macOS-only options (`macos-*`, automatic
   updates, CoreText font thickening, quick terminal behavior across Spaces),
-  17 GTK, X11 or Wayland options (`gtk-*`, `class`, `window-subtitle`,
+  18 GTK, X11 or Wayland options (`gtk-*`, `class`, `window-subtitle`,
   in-app notifications, the UI language and others), and 5 Linux-only
   options (`linux-cgroup*`, `async-backend`).
 

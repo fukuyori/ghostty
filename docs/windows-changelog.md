@@ -23,6 +23,7 @@ Changes after `1.4.1-windows.1` on `windows` and `gooztty`.
 
 - The partly transparent edges of emoji and other color glyphs were too
   dark in D3D11 (`e9be166af`, a port of upstream `6956bc6a0`).
+- `+list-themes` printed nothing when there were no themes (`8c1dadec4`).
 
 ### Changed
 

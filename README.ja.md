@@ -209,9 +209,9 @@ Windows で効くわけではありません。`1.4.1-windows.2` 時点で、ups
   と中クリックの貼り付けに使う選択範囲用のクリップボードがない、PowerShell の
   自動統合は作業ディレクトリだけを通知する、`bell-features` は `system`、
   `attention`、`title` に対応。
-- 対象外(44 項目): macOS 専用の 22 項目(`macos-*`、自動更新、CoreText の
+- 対象外(45 項目): macOS 専用の 22 項目(`macos-*`、自動更新、CoreText の
   フォントの太さ調整、Spaces での Quick terminal の動作)、GTK・X11・Wayland
-  専用の 17 項目(`gtk-*`、`class`、`window-subtitle`、アプリ内通知、UI の
+  専用の 18 項目(`gtk-*`、`class`、`window-subtitle`、アプリ内通知、UI の
   言語など)、Linux 専用の 5 項目(`linux-cgroup*`、`async-backend`)。
 
 全項目の状態と内容は
