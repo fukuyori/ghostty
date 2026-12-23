@@ -1,7 +1,8 @@
 # Gooztty Handoff
 
 - Written: 2026-10-25, after `1.3.2-windows.17`
-- Updated: 2026-12-05, with the plan started in 2026-12
+- Updated: 2026-12-05, with the plan started in 2026-12; 2026-12-23, with
+  the third synchronization stage (Section 5)
 - Audience: whoever continues this work, people or coding agents
 - Read with: [`AGENTS.md`](../AGENTS.md) (rules and commands), the
   [roadmap](windows-roadmap.md) (status and open work), the
@@ -20,7 +21,7 @@ repository and GitHub before relying on any of it.
 | Product | Gooztty, a native Windows terminal built from Ghostty. `1.3.2-windows.17` is the first version under this name; `1.3.2-windows.16` and earlier used the name Ghostty. The latest version is `1.4.1-windows.1` (tag `v1.4.1-windows.1`, `a993a4ef8`) |
 | Default branch | `gooztty` |
 | `windows` | Windows port in step with upstream; merged into `gooztty` after every change |
-| `main` | Mirror of upstream `ghostty-org/ghostty`; local and `origin/main` at `fbed180a5`, stage C of the 2026-11 plan. On 2026-12-05 upstream was 557 commits ahead (Section 5) |
+| `main` | Mirror of upstream `ghostty-org/ghostty`; local and `origin/main` at `fbed180a5`, stage C of the 2026-11 plan. On 2026-12-05 upstream was 557 commits ahead, and on 2026-12-23 it was 694 ahead at `d898337d1` (Section 5) |
 | Toolchain | Zig 0.17.0 (`minimum_zig_version` in `build.zig.zon`). The migration, #50, closed on 2026-10-31. The system Zig (WinGet `zig.zig`) is 0.17.0 since 2026-11-01, the same binary as `zig-out/toolchains/zig-x86_64-windows-0.17.0` |
 | Version | `dist/windows/version.txt` holds `1.4.1-windows.1` on `gooztty`; `windows` keeps the value it had at the cutover |
 | Artifacts | `gooztty-<version>-x64-setup.exe` (Inno Setup) and `gooztty-<version>-x64-portable.zip`, both signed by the owner |
@@ -149,21 +150,28 @@ them run an old build (see #69).
 
 ## 5. Open Work
 
-State on 2026-12-05. The [plan started in 2026-12](windows-plan-2026-12.md) (in
+State on 2026-12-05, with the synchronization target revised on 2026-12-23.
+The [plan started in 2026-12](windows-plan-2026-12.md) (in
 Japanese) sets the scope, phases and order; tque holds it under
 `Gooztty > 2026-12` (#1616). The `Next` and `Current` groups from the 2026-11 plan were
-deleted by the owner on 2026-12-05.
+deleted by the owner on 2026-12-05. The stage and task added on 2026-12-23
+(P2b, N68) are not in tque yet.
 
 ### Upstream synchronization
 
 Upstream has no new application release (`v1.4.0` is the latest tag), so the
 owner fixed the target at the upstream head on 2026-12-05, `980756549`
-(2026-12-04), 557 commits after `fbed180a5`. It is merged in two stages:
+(2026-12-04), 557 commits after `fbed180a5`. On 2026-12-23 upstream had moved
+137 commits further, still without a release tag, and the owner added the
+head of that day, `d898337d1` (2026-12-22), as a third stage; D1 and D2 are
+unchanged. Upstream changes after D3 belong to the next plan. The target is
+merged in three stages:
 
 | Stage | Fixed SHA | Commits | Content conflicts in a trial merge into `origin/windows` |
 |---|---|---:|---|
 | D1 | `ef85c9cad` (2026-11-28) | 433 | `README.md`, `build.zig`, `src/build/Config.zig`, `src/terminfo/ghostty.zig`, `src/termio/stream_handler.zig`, `include/ghostty/vt/modes.h` |
 | D2 | `980756549` (2026-12-04) | 124 | `src/cli/ssh.zig`, `src/os/main.zig` |
+| D3 | `d898337d1` (2026-12-22) | 137 | `src/input/key.zig`, `src/input/key_encode.zig`, `src/terminal/modes.zig`, `src/font/discovery.zig` |
 
 D1 ends just before upstream changed how the app and surfaces exchange
 messages; D2 needs Win32 changes (`App.tick` lost its argument in
@@ -171,12 +179,26 @@ messages; D2 needs Win32 changes (`App.tick` lost its argument in
 Windows (`32d1c698b`), and support upstream's `window-close-tab-focus`,
 `set_window_theme` and the color glyph decode fix (`6956bc6a0`) in D3D11.
 
+D3 was added because fixes for a D2 change come after D2 (the blocking queue
+timeout, `5a4fa5eb3`), as do fixes for crashes during resize (`cc975a401`
+and others). Its main cost is the win32-input-mode encoder. Upstream added
+its own (`b295cbfc5`, `src/input/win32.zig`) where the fork already had one
+(`e31ffe00d`), with a different `KeyEvent.win32` type, and upstream never
+enables it from mode 9001 while the fork does. N68 takes the upstream
+encoder, removes the fork's, and adapts `src/apprt/win32/Keyboard.zig` and
+`ignoreUnidentifiedPhysicalKey` in `src/Surface.zig`. Without a
+Windows-specific condition that enables it, ConPTY would stop receiving
+native key records. When to enable it is undecided (Section 6 of the plan)
+and must be settled before N68 starts. Only the conflict lists come from the
+trial merge; nothing of D3 was built or run.
+
 ### Phases and releases
 
 | Phase | Work |
 |---|---|
 | P0 | Dependencies, licenses and the Zig 0.17.0 build (N48) |
 | P1, P2 | D1 and D2 synchronization (N50, N49, N51) |
+| P2b | D3 synchronization and the switch to upstream's win32-input-mode encoder (N68) |
 | P3 | Upstream features on Windows (N53, N54, N55) |
 | R1 | First release, `1.4.1-windows.2` (N56-N59) |
 | P4 | Panes: #55 (N31), #61 (N61) |
@@ -195,11 +217,16 @@ comments on those issues.
 ### Next step
 
 Start with N48 (tque #1618) on `windows`: fetch the dependencies of
-`ef85c9cad`, check their licenses against the previous set, and build with
-Zig 0.17.0. Fetching the dependencies reaches outside the repository
+`ef85c9cad` and `d898337d1` (D3 made the `aro` dependency eager in
+`d5f983e2e`), check their licenses against the previous set, and build with
+Zig. Fetching the dependencies reaches outside the repository
 (`deps.files.ghostty.org` and the package hosts in `build.zig.zon`), so get
 the owner's approval first. Nothing has been merged yet; `main` is still at
 `fbed180a5`.
+
+On 2026-12-23 `zig version` reported `0.17.1` on the development machine,
+not the `0.17.0` that Section 1 records. Upstream still requires `0.17.0` at
+D3. Whether to continue with `0.17.1` is undecided (Section 6 of the plan).
 
 Notes for the first steps, from reading only (nothing was run or changed):
 
