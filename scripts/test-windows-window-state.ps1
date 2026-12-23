@@ -385,6 +385,49 @@ public static class GhosttyWindowStateNative
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool SetForegroundWindow(IntPtr hWnd);
 
+    [DllImport("user32.dll", EntryPoint = "GetAsyncKeyState")]
+    private static extern short ReadAsyncKeyState(int virtualKey);
+
+    [DllImport("user32.dll", EntryPoint = "WindowFromPoint")]
+    private static extern IntPtr ReadWindowFromPoint(POINT point);
+
+    [DllImport("user32.dll", EntryPoint = "GetForegroundWindow")]
+    private static extern IntPtr ReadForegroundWindow();
+
+    /// The modifier keys that are physically held, such as "Shift+Ctrl".
+    public static string HeldModifiers()
+    {
+        string held = "";
+        if (ReadAsyncKeyState(0x10) < 0) held += "Shift+";
+        if (ReadAsyncKeyState(0x11) < 0) held += "Ctrl+";
+        if (ReadAsyncKeyState(0x12) < 0) held += "Alt+";
+        if (ReadAsyncKeyState(0x5B) < 0 || ReadAsyncKeyState(0x5C) < 0) held += "Win+";
+        return held.TrimEnd('+');
+    }
+
+    /// The process that owns the window visible at a screen position.
+    public static uint ProcessAtPoint(int x, int y)
+    {
+        uint processId;
+        GetWindowThreadProcessId(
+            ReadWindowFromPoint(new POINT { X = x, Y = y }), out processId);
+        return processId;
+    }
+
+    public static uint WindowProcess(IntPtr window)
+    {
+        uint processId;
+        GetWindowThreadProcessId(window, out processId);
+        return processId;
+    }
+
+    public static uint ForegroundProcess()
+    {
+        uint processId;
+        GetWindowThreadProcessId(ReadForegroundWindow(), out processId);
+        return processId;
+    }
+
     public static IntPtr GetFocusedRootWindow(IntPtr hWnd)
     {
         uint processId;
@@ -566,9 +609,10 @@ function Wait-ForChildSurface {
     throw $Message
 }
 
-# Several checks read screen pixels. Keep the test window above the windows
+# Several checks read screen pixels. Keep every test window above the windows
 # of other applications, without activating it, so that those checks do not
-# read another window while the desktop is in use.
+# read another window while the desktop is in use. The window opened last goes
+# above the earlier test windows.
 function Set-TestWindowTopmost {
     param(
         [Parameter(Mandatory)]
@@ -588,6 +632,34 @@ function Set-TestWindowTopmost {
     }
 }
 
+# A posted key or click is combined with the modifier keys that are physically
+# held, even when the test window is in the background. Wait until whoever is
+# using the keyboard releases them, and note the ones that stay held.
+function Wait-ForReleasedModifiers {
+    param(
+        [Parameter(Mandatory)]
+        [string]$Description
+    )
+
+    $deadline = [DateTime]::UtcNow.AddSeconds(5)
+    while ($held = [GhosttyWindowStateNative]::HeldModifiers()) {
+        if ([DateTime]::UtcNow -ge $deadline) {
+            $sentWithModifiers.Add("$Description ($held)")
+            return
+        }
+        Start-Sleep -Milliseconds 20
+    }
+}
+
+# What the user or another application was doing, for a failure message.
+$sentWithModifiers = [System.Collections.Generic.List[string]]::new()
+function Get-DesktopState {
+    $foreground = [GhosttyWindowStateNative]::ForegroundProcess()
+    $name = (Get-Process -Id $foreground -ErrorAction SilentlyContinue).ProcessName
+    "[foreground=$name($foreground), held='$([GhosttyWindowStateNative]::HeldModifiers())', " +
+        "sent while modifiers were held: $($sentWithModifiers -join '; ')]"
+}
+
 function Wait-ForCondition {
     param(
         [Parameter(Mandatory)]
@@ -604,7 +676,7 @@ function Wait-ForCondition {
         Start-Sleep -Milliseconds 50
     }
 
-    throw "Timed out waiting for $Description."
+    throw "Timed out waiting for $Description. $(Get-DesktopState)"
 }
 
 function Set-TestConfig {
@@ -866,6 +938,7 @@ function Send-TestClick {
         [string]$Description
     )
 
+    Wait-ForReleasedModifiers -Description $Description
     $rect = [GhosttyWindowStateNative+RECT]::new()
     if (-not [GhosttyWindowStateNative]::GetClientRect($Handle, [ref]$rect)) {
         throw "GetClientRect failed for the $Description click target."
@@ -924,6 +997,7 @@ function Send-TestKey {
         [string]$Description
     )
 
+    Wait-ForReleasedModifiers -Description $Description
     if (-not [GhosttyWindowStateNative]::PostMessageW(
         $Handle,
         $wmKeyDown,
@@ -955,6 +1029,7 @@ function Wait-ForMainWindow {
         $handle = $Process.MainWindowHandle
         if ($handle -ne [IntPtr]::Zero -and
             [GhosttyWindowStateNative]::IsWindowVisible($handle)) {
+            Set-TestWindowTopmost -Handle $handle
             return $handle
         }
         Start-Sleep -Milliseconds 50
@@ -1635,7 +1710,12 @@ function Get-OverlayScrollbarThumb {
             }
         }
         if ($bestHeight -lt 10) {
-            throw "Could not locate the overlay scrollbar thumb for handle $BarHandle."
+            $owner = [GhosttyWindowStateNative]::ProcessAtPoint(
+                $rect.X + $sampleX,
+                $rect.Y + [int]($rect.Height / 2)
+            )
+            $ownerName = (Get-Process -Id $owner -ErrorAction SilentlyContinue).ProcessName
+            throw "Could not locate the overlay scrollbar thumb for handle $BarHandle; $ownerName($owner) is visible there; the scrollbar belongs to process $([GhosttyWindowStateNative]::WindowProcess($BarHandle))."
         }
         return [pscustomobject]@{
             Top = $bestTop
@@ -1956,7 +2036,6 @@ try {
 
     $windowHandle = Wait-ForMainWindow -Process $process
     Write-Verbose "Found top-level window $windowHandle."
-    Set-TestWindowTopmost -Handle $windowHandle
     $tabBarHandle = Wait-ForProcessWindow `
         -ProcessId $process.Id `
         -ClassName $tabBarClass
