@@ -4,7 +4,7 @@
 日本語版です。内容が異なる場合は英語版が正です。
 
 upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
-`1.4.1-windows.1` 時点のネイティブ Windows ビルドでの対応状況をまとめています。
+`1.4.1-windows.2` 時点のネイティブ Windows ビルドでの対応状況をまとめています。
 項目は upstream のリファレンスと同じ順に並べ、内容は upstream の説明を要約した
 ものです。設定ファイルの場所と Windows 固有の動作は[ユーザーガイド](windows.md)
 (英語)を参照してください。
@@ -138,6 +138,7 @@ upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
 | `window-save-state` | セッション | ◎ | 位置、サイズ、タブ、分割などのウィンドウ状態を保存・復元するかどうか。 |
 | `window-step-resize` | ウィンドウ | ✕ | ウィンドウをピクセル単位ではなくフォーカス中のサーフェスのセルサイズ単位でリサイズするかどうか。 |
 | `window-new-tab-position` | タブ・分割 | ○ | 新しいタブを挿入する位置(`current` のタブの後ろ、または `end`)。 |
+| `window-close-tab-focus` | タブ・分割 | ◎ | 選択中のタブを閉じた後に選択するタブ(`right` は右隣、`left` は左隣)。 |
 | `window-show-tab-bar` | タブ・分割 | ◎ | タブバーを表示する条件(`always`、またはタブが2つ以上あるときのみなど)。 |
 | `window-titlebar-background` | タイトルバー | ○ | `window-theme` が `ghostty` のときのウィンドウタイトルバーの背景色。 |
 | `window-titlebar-foreground` | タイトルバー | ○ | `window-theme` が `ghostty` のときのウィンドウタイトルバーの前景色。 |

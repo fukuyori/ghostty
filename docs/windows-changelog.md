@@ -11,6 +11,19 @@ known issues, and known limitations of each version; the
 
 Changes after `1.4.1-windows.1` on `windows` and `gooztty`.
 
+### Added
+
+- `window-close-tab-focus` selects the right or left neighbor after the
+  current tab closes, following upstream (#76, `e1a334414`).
+- `set_window_theme:system|light|dark|config` switches the window theme for
+  the session from a keybinding or the command palette, following upstream
+  (#76, `e1a334414`).
+
+### Fixed
+
+- The partly transparent edges of emoji and other color glyphs were too
+  dark in D3D11 (`e9be166af`, a port of upstream `6956bc6a0`).
+
 ### Changed
 
 - Integrate upstream through fixed point D1 `ef85c9cad` (2026-11-28), 433

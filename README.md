@@ -190,13 +190,13 @@ installed at the same time. Nothing is carried over automatically:
 
 Gooztty reads the same configuration file format as upstream Ghostty, from
 `%LOCALAPPDATA%\gooztty\config.gooztty`, but not every option has an effect
-on Windows. As of `1.4.1-windows.1`, 138 of the 213 upstream options (65%,
+on Windows. As of `1.4.1-windows.2`, 139 of the 214 upstream options (65%,
 ◎ and ○) can be used on Windows. Including the options that work in part,
-145 (68%) can be used.
+146 (68%) can be used.
 
 | Status | Options | Meaning |
 |---|---:|---|
-| ◎ | 43 | Works on Windows, verified at runtime |
+| ◎ | 44 | Works on Windows, verified at runtime |
 | ○ | 95 | Works on Windows, judged from the code |
 | △ | 7 | Works in part |
 | ✕ | 23 | Not implemented on Windows |

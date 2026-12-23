@@ -840,6 +840,7 @@ Example configuration:
 ```text
 window-show-tab-bar = auto
 window-new-tab-position = current
+window-close-tab-focus = right
 window-theme = ghostty
 window-titlebar-background = 1E1E1E
 window-titlebar-foreground = F0F0F0
@@ -853,8 +854,15 @@ Main settings:
   when there are multiple tabs or a split is zoomed.
 - `window-new-tab-position`: `current` adds a new tab immediately after the
   current tab; `end` adds it at the end.
+- `window-close-tab-focus`: `right` (default) or `left`. The neighbor to select
+  after the current tab closes; at the edge the only neighbor is selected.
 - `window-theme`: `auto`, `system`, `dark`, `light`, `ghostty`.
   With `ghostty`, the configured colors are applied to the title bar.
+  The `set_window_theme` action (`system`, `light`, `dark`, or `config` to
+  return to the setting) switches the theme until Gooztty exits, from the
+  command palette or a keybinding such as
+  `keybind = ctrl+shift+f12=set_window_theme:dark`. It changes the title bars
+  and the variant of `theme = light:X,dark:Y`.
 - `background-opacity`: Applied to background transparency in the D3D11 build.
 - `background-blur`: On Windows, the display quality depends on the
   environment. `false` is recommended at this stage.

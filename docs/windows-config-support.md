@@ -2,7 +2,7 @@
 
 This table lists every option in upstream Ghostty's configuration
 (`src/config/Config.zig`) with its status in the native Windows build, as of
-`1.4.1-windows.1`. Options appear in the same order as in the upstream
+`1.4.1-windows.2`. Options appear in the same order as in the upstream
 reference, and the description summarizes the upstream documentation. See
 the [user guide](windows.md) for the configuration file location and
 Windows-specific behavior. A Japanese translation is in
@@ -138,6 +138,7 @@ recorded. △ and ✕ are also judged from the code.
 | `window-save-state` | Session | ◎ | Whether window state such as position, size, tabs, and splits is saved and restored. |
 | `window-step-resize` | Window | ✕ | Whether the window resizes in increments of the focused surface's cell size instead of pixels. |
 | `window-new-tab-position` | Tabs/Splits | ○ | Where new tabs are inserted: after the `current` tab or at the `end`. |
+| `window-close-tab-focus` | Tabs/Splits | ◎ | Which tab gets focus after the focused tab closes: the one to the `right` or `left`. |
 | `window-show-tab-bar` | Tabs/Splits | ◎ | When the tab bar is shown, for example `always` or only with two or more tabs. |
 | `window-titlebar-background` | Titlebar | ○ | Background color of the window titlebar when `window-theme` is `ghostty`. |
 | `window-titlebar-foreground` | Titlebar | ○ | Foreground color of the window titlebar when `window-theme` is `ghostty`. |

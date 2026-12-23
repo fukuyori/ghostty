@@ -30,6 +30,11 @@ record each version's changes, verification results and limitations.
   an absolute path. The files are in the `ghostty` directory of
   [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes).
   See [Themes](windows.md#themes).
+- `window-close-tab-focus = left` selects the left neighbor after the
+  current tab closes; the default stays `right` (#76).
+- The `set_window_theme` action switches between light and dark for the
+  session, from the command palette or a keybinding (#76).
+- Emoji edges are no longer too dark.
 - Upstream changes through `d898337d1` (2026-12-22) are included;
   the [Changelog](windows-changelog.md#141-windows2) lists them.
 
