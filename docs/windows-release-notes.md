@@ -30,7 +30,7 @@ record each version's changes, verification results and limitations.
   an absolute path. The files are in the `ghostty` directory of
   [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes).
   See [Themes](windows.md#themes).
-- Upstream changes through `980756549` (2026-12-04) are included so far;
+- Upstream changes through `d898337d1` (2026-12-22) are included;
   the [Changelog](windows-changelog.md#141-windows2) lists them.
 
 ## 1.4.1-windows.1

@@ -25,6 +25,12 @@ Changes after `1.4.1-windows.1` on `windows` and `gooztty`.
   terminal, and keeps a remote command, port forwards and a configured
   `RemoteCommand` out of the install connection. On Windows it also
   accepts the CRLF output of `ssh -G` and a start without redirected stdin.
+- Integrate upstream through fixed point D3 `d898337d1` (2026-12-22), 137
+  commits after D2 (`32465aaba`, merged into `gooztty` at `5dab56cdb`),
+  including fixes for crashes during resize.
+- Keys reach ConPTY through upstream's win32-input-mode encoder instead of
+  the fork's own. It is used under the same condition as before. Records no
+  longer carry the Scroll Lock state.
 - Themes are no longer bundled, following upstream. `theme = <name>` reads
   from `%LOCALAPPDATA%\gooztty\themes`; see
   [Themes](windows.md#themes) in the user guide.

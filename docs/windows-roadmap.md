@@ -53,7 +53,7 @@ order, or status changes.
 
 | Branch | Purpose | Status |
 |---|---|---|
-| `main` | Mirror upstream `main` without Windows-specific changes | At `980756549` (2026-12-04, `1.4.1-dev`), fixed point D2 of the [2026-12 plan](windows-plan-2026-12.md), merged into `windows` (`769d50b0a`) and `gooztty` (`135780291`) on 2026-12-23. `1.4.1-windows.1` is based on `fbed180a5`, the fixed point C of the November plan (Zig 0.17 migration, [#50](https://github.com/fukuyori/ghostty/issues/50), closed). Fixed point D3 `d898337d1` follows (N68) |
+| `main` | Mirror upstream `main` without Windows-specific changes | At `d898337d1` (2026-12-22, `1.4.1-dev`), fixed point D3 and the last of the [2026-12 plan](windows-plan-2026-12.md), merged into `windows` (`32465aaba`) and `gooztty` (`5dab56cdb`) on 2026-12-23. `1.4.1-windows.1` is based on `fbed180a5`, the fixed point C of the November plan (Zig 0.17 migration, [#50](https://github.com/fukuyori/ghostty/issues/50), closed). Later upstream changes belong to the next plan |
 | `windows` | Track upstream via `main`, implement upstream Ghostty features on Windows (including F4-F8), and fix port defects. This responsibility continues after `gooztty` is created. Publishes nothing and edits only the port log among the documentation | Merged into `gooztty` after each change |
 | `gooztty` | Long-lived branch created from `windows`: the rename, features or behavior extensions not provided by upstream Ghostty, product distribution, and user-facing documentation | Created on 2026-10-25 from `842825597`; GitHub default branch and current working branch. The rename is complete (`1.3.2-windows.17`) |
 | `rebrand/gozitty` | Provisional rename branch, superseded by `gooztty` | Local branch from `windows` at `d440594ab`; not pushed; deleted only on request |
@@ -2994,4 +2994,11 @@ P3A (2026-11-01) brought N08, N09, N10 and N12 into November; all four are done.
 - `+ssh` with a stand-in `ssh` passed 7 of 7 cases on both branches, including a remote command and a start from a shell in its own console.
 - OpenGL built and passed the renderer-wakeup check. Its overlay scrollbar check fails at D1 and D2 alike (N70).
 - `test-windows-window-state.ps1` keeps its window on top. It still fails intermittently at D1 and D2 alike (1 of 14 runs each); N69 finds the cause.
-- Next: N68 (D3 `d898337d1`), which needs the owner's decision on enabling win32-input-mode.
+- Next at that point: N68 (D3), recorded below.
+
+2026-12 plan, D3 (2026-12-23): upstream through `d898337d1` is merged at Windows `32465aaba` and Gooztty `5dab56cdb`. From the port-log entry of 2026-12-23 and the Gooztty stage ledger `n68-d3-gooztty-20261223-152702-383`:
+
+- Key records come from upstream's win32-input-mode encoder. The owner kept the condition for using it: mode 9001 is set and the Kitty keyboard protocol is off. Records compared with the old encoder on the Japanese, US and German layouts show no difference that a real keyboard produces.
+- Gooztty: 17 of 18 stage steps exited 0; full Zig tests 4,560 passed with 94 skipped, `test-lib-vt` 7,514 passed with 68 skipped, Win32 tests 195 passed with one skipped (normal and hook), lifecycle 38 of 38, `+ssh` 7 of 7. The normal GUI step timed out at the scrollbar check.
+- That check is intermittent and not specific to D3: with the same options the D3 build failed 2 of 4 runs and the D1 build 2 of 4 (`zig-out/logs/n68-ab`). The captures of a passing D3 run were inspected. N69 finds the cause before the release candidate is fixed (N56).
+- Remaining for N68: the owner operates a real keyboard and the Japanese IME (N68-6, tque #3682).

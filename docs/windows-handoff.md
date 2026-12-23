@@ -2,7 +2,7 @@
 
 - Written: 2026-10-25, after `1.3.2-windows.17`
 - Updated: 2026-12-05, with the plan started in 2026-12; 2026-12-23, with
-  the third synchronization stage and the D1 and D2 synchronizations
+  the third synchronization stage and the D1, D2 and D3 synchronizations
   (Section 5)
 - Audience: whoever continues this work, people or coding agents
 - Read with: [`AGENTS.md`](../AGENTS.md) (rules and commands), the
@@ -22,7 +22,7 @@ repository and GitHub before relying on any of it.
 | Product | Gooztty, a native Windows terminal built from Ghostty. `1.3.2-windows.17` is the first version under this name; `1.3.2-windows.16` and earlier used the name Ghostty. The latest version is `1.4.1-windows.1` (tag `v1.4.1-windows.1`, `a993a4ef8`) |
 | Default branch | `gooztty` |
 | `windows` | Windows port in step with upstream; merged into `gooztty` after every change |
-| `main` | Mirror of upstream `ghostty-org/ghostty`; advanced on 2026-12-23 from `fbed180a5` (stage C of the 2026-11 plan) to `980756549`, stage D2 of the 2026-12 plan. Upstream was at `d898337d1` that day, 137 commits further (Section 5) |
+| `main` | Mirror of upstream `ghostty-org/ghostty`; advanced on 2026-12-23 from `fbed180a5` (stage C of the 2026-11 plan) to `d898337d1`, stage D3 and the last of the 2026-12 plan (Section 5) |
 | Toolchain | Zig 0.17.0 (`minimum_zig_version` in `build.zig.zon`). The migration, #50, closed on 2026-10-31. Builds use `zig-out/toolchains/zig-x86_64-windows-0.17.0\zig.exe`; on 2026-12-23 the `zig` on `PATH` (WinGet `zig.zig`) reported 0.17.1, so put the toolchain directory first on `PATH` |
 | Version | `dist/windows/version.txt` holds `1.4.1-windows.1` on `gooztty`; `windows` keeps the value it had at the cutover |
 | Themes | Not bundled after `1.4.1-windows.1`, following upstream; the release scripts no longer require a `themes` directory. The [user guide](windows.md#themes) tells users where to put theme files |
@@ -183,17 +183,12 @@ Windows (`32d1c698b`), and support upstream's `window-close-tab-focus`,
 
 D3 was added because fixes for a D2 change come after D2 (the blocking queue
 timeout, `5a4fa5eb3`), as do fixes for crashes during resize (`cc975a401`
-and others). Its main cost is the win32-input-mode encoder. Upstream added
-its own (`b295cbfc5`, `src/input/win32.zig`) where the fork already had one
-(`e31ffe00d`), with a different `KeyEvent.win32` type, and upstream never
-enables it from mode 9001 while the fork does. N68 takes the upstream
-encoder, removes the fork's, and adapts `src/apprt/win32/Keyboard.zig` and
-`ignoreUnidentifiedPhysicalKey` in `src/Surface.zig`. Without a
-Windows-specific condition that enables it, ConPTY would stop receiving
-native key records. When to enable it is undecided (Section 6 of the plan)
-and must be settled before N68 starts. Only the conflict lists come from the
-trial merge; nothing of D3 was built or run.
-
+and others). It also brought upstream's win32-input-mode encoder
+(`b295cbfc5`, `src/input/win32.zig`), which replaced the fork's
+(`e31ffe00d`) in N68. Upstream never enables it by itself; on Windows
+`Surface.encodeKeyOpts` sets it from mode 9001, as the owner decided, and
+the Kitty keyboard protocol takes priority. ConPTY turns the records into VT
+sequences for a program that reads VT input.
 ### Phases and releases
 
 | Phase | Work |
@@ -218,18 +213,18 @@ comments on those issues.
 
 ### Next step
 
-D1 and D2 are merged: `main` is at `980756549`, `windows` at `769d50b0a`
-and `gooztty` at merge `135780291`. N48, N50 and N51 are recorded in
-[the preflight record](windows-december-preflight.md) and in the port-log
-entries of 2026-12-23; the stage checks passed on both branches. Physical
-IME, real SSH authentication prompts, real GPU faults, sleep and the
+D1, D2 and D3 are merged: `main` is at `d898337d1`, `windows` at
+`32465aaba` and `gooztty` at merge `5dab56cdb`. The port-log entries of
+2026-12-23 and [the preflight record](windows-december-preflight.md) hold the
+evidence. Real SSH authentication prompts, real GPU faults, sleep and the
 180-minute soak are checked on the release candidate (N57, N58).
 
-Continue with N68 (tque #3625) on `windows`: merge `d898337d1`. The owner
-first decides when win32-input-mode is enabled on Windows (Section 6 of the
-plan). N69 (#3656) finds why the GUI test fails intermittently, and N70
-(#3660) why the overlay scrollbar check fails on OpenGL builds.
-
+N68 still needs the owner to operate a real keyboard and the Japanese IME
+(N68-6, tque #3682). Next is N69 (#3656), on `windows`: find why
+`test-windows-window-state.ps1` fails intermittently (2 of 4 runs with all
+options, at D1 and D3 alike); the candidate checks depend on that script.
+Then P3 (N53, N54, N55). N70 (#3660), the scrollbar check on OpenGL builds,
+comes after the first release.
 What D2 taught:
 
 - The Windows executable has no stdin handle and no console when a shell
@@ -255,6 +250,7 @@ What D1 taught:
   When another window covers the test window it times out or captures that
   window, and can still exit 0. Keep the desktop free and look at every
   capture.
+
 Notes for later tasks, from reading only (nothing was run or changed):
 
 - **N22 (#73).** `src/cli/validate_config.zig` ends with
@@ -294,7 +290,7 @@ Worktrees under `.worktrees` (do not reset or clean them without the owner):
 |---|---|
 | `windows-nov` | `windows` branch; work for `windows` happens here |
 | `n51-d1-opengl` | Detached at `500e73182`; the D1 OpenGL build used for comparison in N51, evidence only |
-| `main-nov` | `main` branch, at `980756549` (D2); the next synchronization starts here |
+| `main-nov` | `main` branch, at `d898337d1` (D3); the next synchronization starts here |
 | `upstream-preflight-d1/d2/d3` | Detached at the three fixed points of the 2026-12 plan; N48 evidence only |
 | `n17-candidate-dfe142a` | Released candidate `dfe142a76`; holds the N06, N11 and N13 evidence under `zig-out/logs` and an earlier, unused signed artifact set |
 | `n17-candidate-0a7cba0` | The first candidate, superseded |
