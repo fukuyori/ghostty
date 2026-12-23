@@ -5,6 +5,20 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-23: Third-party notices cover every bundled component (N57)
+
+- `dist/windows/THIRD-PARTY-NOTICES.md` listed only the ConPTY host. It now
+  covers the libraries, data and fonts in the executable, and the Kitty and
+  bash-preexec parts of the shell integration, with the GPL version 3 text.
+- `scripts/update-third-party-notices.ps1` writes the file from the license
+  files of the fetched packages; `-Check` compares. Texts that no package
+  carries are in `dist/windows/licenses`. The script fails on a package it
+  does not know, so run it after every upstream synchronization.
+- What is linked was taken from `src/build/SharedDeps.zig`. Sentry, breakpad,
+  fontconfig and libintl (LGPL) are not part of the Windows build. The fonts
+  were confirmed by finding their bytes in the release executable: JetBrains
+  Mono (two variable files), Symbols Nerd Font, Noto Color Emoji and Noto
+  Emoji.
 ## 2026-12-23: +list-themes was silent without themes (N56)
 
 - Found while auditing the first release candidate. `src/cli/list_themes.zig`
