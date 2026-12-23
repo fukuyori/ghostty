@@ -5,6 +5,58 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-23: Fixed upstream D2 integration (N51)
+
+- Merged fixed D2 `980756549` (2026-12-04) into `500e73182`: 124 upstream
+  commits after D1, Zig 0.17.0. `main` was fast-forwarded to D2 first. The
+  deleted `.github` files stay deleted.
+- `src/apprt/win32/App.zig`: `App.tick` lost its argument
+  (`06fe4639e`). Surface messages now carry the surface ID
+  (`f84279102`); Win32 needed no change for that.
+- `src/os/main.zig`: kept both the Darwin and the Windows test references.
+- `src/cli/ssh.zig`: took upstream's `ConnectionArgs` and
+  `Configuration`, which keep a remote command out of the install
+  connection, and removed the fork's `hasRemoteCommand` (#71). The fork's
+  install without ControlMaster on Windows stays. Three fixes on top:
+  - The remote `infocmp` check added in D1 named `xterm-ghostty`
+    literally. It now uses `brand.terminfo_name`; on `gooztty` the check
+    looked for an entry that is not installed.
+  - `ssh -G` of OpenSSH for Windows (9.5p2 here) ends lines with CRLF, and
+    the parser kept the CR in every value, so `requesttty` never matched
+    and the install was always skipped. The parser drops CR; a unit test
+    covers it.
+  - Upstream installs only when stdin is a terminal. The GUI-subsystem
+    executable gets no stdin handle from cmd, PowerShell or Git Bash unless
+    stdin is redirected (measured with `n51-stdin-probe`), and the spawned
+    `ssh` opens a console of its own (#72). A missing handle now counts as
+    a terminal; pipes, files and NUL do not.
+- `+ssh` with a stand-in `ssh`: 7 of 7 cases passed
+  (`zig-out/logs/n51-ssh-windows-20261223-140903` in the main checkout):
+  quiet, verbose, failed install, remote command, piped stdin, own console,
+  own console with a remote command. The unfixed merge failed 5 of 7.
+- Stage ledger `zig-out/logs/n51-d2-20261223-132102-708/summary.json`,
+  SourceUnchanged=true: every step exited 0 except `normal-gui`. Full tests
+  4,486 passed with 91 skipped, `test-lib-vt` 7,384 with 68 skipped, Win32
+  tests 200 with one skipped (normal and hook), lifecycle 38 of 38. The
+  `ssh.zig` fixes for CRLF and stdin came after this run; with them the
+  full tests passed 4,487 with 91 skipped, and the normal fast build
+  (SHA-256 `BC84FE5709B2392F979527F2EDF752A09AF82A6391FA2AFEDAA98CD139427167`)
+  passed the GUI test and the `+ssh` cases.
+- `normal-gui` failed because another window covered the test window while
+  the script read screen pixels. `test-windows-window-state.ps1` now keeps
+  its main window topmost without activating it. Failures at other waits
+  remain intermittent on a desktop in use, and are not specific to D2: the
+  test without options failed 1 of 14 runs on D1 and 1 of 14 on D2, both at
+  "the tab bar to hide after config reload" (`zig-out/logs/n51-ab`). A soak
+  of three iterations passed two and failed one at the same wait. The cause
+  is not identified; it is tracked as N69.
+- OpenGL: fast build and the renderer-wakeup GUI test passed. The overlay
+  scrollbar test fails on OpenGL at D2 (4 of 4) and also at D1 (2 of 2), so
+  D2 did not introduce it; it is tracked as N70.
+- Inspected captures: `window-state-20261223-140953-905-d26c3ee7` (split
+  scrollbar), `window-state-20261223-135321-553-136894d1` (renderer,
+  palette, split scrollbar), `window-state-20261223-142155-132-c1f1b412`
+  (OpenGL renderer) and `lifecycle-20261223-134110-399` (split, window).
 ## 2026-12-23: Release scripts no longer require themes (N50)
 
 - `build-release.ps1`, `build-installer.ps1` and `build-zip.ps1` each

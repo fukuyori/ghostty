@@ -376,7 +376,7 @@ fn wakeupWndProc(
         const ptr = win32.GetWindowLongPtrW(hwnd, win32.GWLP_USERDATA);
         if (ptr != 0) {
             const app: *App = @ptrFromInt(@as(usize, @bitCast(ptr)));
-            app.core_app.tick(app) catch |err| {
+            app.core_app.tick() catch |err| {
                 log.err("core app tick failed: {}", .{err});
             };
         }
@@ -424,7 +424,7 @@ pub fn run(self: *App) !void {
         // Thread-message fallback used only when the wakeup window could
         // not be created. Window-targeted wakeups go through DispatchMessage.
         if (msg.hwnd == null and msg.message == WM_WAKEUP) {
-            self.core_app.tick(self) catch |err| {
+            self.core_app.tick() catch |err| {
                 log.err("core app tick failed: {}", .{err});
             };
             continue;

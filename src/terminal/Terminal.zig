@@ -102,6 +102,10 @@ glyph_glossary: glyph.Glossary = .empty,
 /// nothing for it. Non-null means a client currently accepts drops.
 kitty_dnd: ?*kitty.dnd.State = null,
 
+/// Limits on the memory a kitty drag and drop client can make a drag
+/// hold. They take effect from the next OSC 72 command.
+kitty_dnd_limits: kitty.dnd.Limits = .{},
+
 /// These are just a packed set of flags we may set on the terminal.
 flags: packed struct {
     // This supports a Kitty extension where programs using semantic
@@ -4490,6 +4494,14 @@ pub fn eraseLine(
 /// received OSC 133 prompt or input marks has no prompt rows, so the
 /// erase is a plain clear. See #905.
 ///
+/// The erase is also a plain clear while a command is running, that is,
+/// after OSC 133;C marks the start of its output. Then the erase comes
+/// from the command, not from Ctrl+L at a prompt. For example, macOS
+/// `clear` sends `CSI 3 J CSI H CSI 2 J`: it erases the scrollback and
+/// then the screen. The prompt it was typed at is the last non-blank
+/// row, so without this check the screen would be scrolled into the
+/// scrollback that was just erased.
+///
 /// For example, with a shell that marks its prompts:
 ///
 /// ```
@@ -4531,8 +4543,9 @@ pub fn eraseDisplay(
         },
 
         .complete => {
-            // Scroll first if the last non-blank row is a prompt. See
-            // "Clearing at a prompt" in the doc comment.
+            // Scroll first if the last non-blank row is a prompt and no
+            // command is running. See "Clearing at a prompt" in the doc
+            // comment.
             //
             // The `seen` check matters for speed. Without it, every erase
             // walks up from the bottom row and reads each cell of each
@@ -4540,7 +4553,8 @@ pub fn eraseDisplay(
             // the screen often would pay that cost on every frame, even
             // though no row can be a prompt.
             if (self.screens.active_key == .primary and
-                self.screens.active.semantic_prompt.seen)
+                self.screens.active.semantic_prompt.seen and
+                self.screens.active.cursor.semantic_content != .output)
             at_prompt: {
                 // Go from the bottom of the active up and see if we're
                 // at a prompt.
@@ -19909,6 +19923,40 @@ test "Terminal: eraseDisplay complete at prompt not on last row scrolls" {
     t.eraseDisplay(.complete, false);
 
     try testing.expect(t.screens.active.pages.total_rows > t.screens.active.pages.rows);
+}
+
+test "Terminal: eraseDisplay complete while a command runs does not scroll" {
+    const alloc = testing.allocator;
+    const io_impl = testing.io;
+    var t = try init(io_impl, alloc, .{ .cols = 10, .rows = 15 });
+    defer t.deinit(alloc);
+
+    // Command output, then `clear` typed at a prompt and run. Everything
+    // below the `clear` line is blank, so the prompt it was typed at is
+    // the last non-blank row.
+    for (0..10) |_| {
+        try t.printString("x");
+        t.carriageReturn();
+        try t.linefeed();
+    }
+    try t.semanticPrompt(.init(.prompt_start));
+    try t.printString("$ ");
+    try t.semanticPrompt(.init(.end_prompt_start_input));
+    try t.printString("clear");
+    t.carriageReturn();
+    try t.linefeed();
+    try t.semanticPrompt(.init(.end_input_start_output));
+
+    // What macOS `clear` sends: erase the scrollback, then the screen.
+    t.eraseDisplay(.scrollback, false);
+    t.setCursorPos(1, 1);
+    t.eraseDisplay(.complete, false);
+
+    // The screen was erased, not scrolled into the scrollback.
+    try testing.expectEqual(t.screens.active.pages.rows, t.screens.active.pages.total_rows);
+    const str = try t.plainString(alloc);
+    defer alloc.free(str);
+    try testing.expectEqualStrings("", str);
 }
 
 test "Terminal: eraseDisplay complete at input-only prompt scrolls" {
