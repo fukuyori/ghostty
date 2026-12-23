@@ -223,7 +223,8 @@ N68 (D3, including the owner's keyboard and IME check), N69 (the
 intermittent window-state test) and P3 (N53, N54, N55) are done. The first
 release candidate, `1.4.1-windows.2`, is fixed at `391ad3016` (N56; ledger
 [windows-december-candidate-391ad30.json](windows-december-candidate-391ad30.json)).
-Next is N57 (tque #1630): the common matrix and physical checks on it. N70 (#3660), the scrollbar check on OpenGL builds, comes after
+N57, the common matrix and the owner's physical checks, passed on it.
+Next is N58 (tque #1631): the 180-minute soak. N70 (#3660), the scrollbar check on OpenGL builds, comes after
 the first release. The Kitty drag and drop
 protocol starts after upstream connects it to the shared application layer
 (Section 6 of the plan).
