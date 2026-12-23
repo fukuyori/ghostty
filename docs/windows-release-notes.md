@@ -41,6 +41,14 @@ record each version's changes, verification results and limitations.
 - Upstream changes through `d898337d1` (2026-12-22) are included;
   the [Changelog](windows-changelog.md#141-windows2) lists them.
 
+### Known Issues
+
+- Appending the output of a command line action to an existing file, as in
+  `gooztty +version >> file`, writes from the start of the file and replaces
+  the existing text. Write the output to a new file instead. This also
+  affects `1.4.1-windows.1`; the fix is planned for `1.4.1-windows.3`.
+- The known issues listed for `1.4.1-windows.1` still apply.
+
 ## 1.4.1-windows.1
 
 - Source: tag `v1.4.1-windows.1` (`a993a4ef8`) on `gooztty`. The release

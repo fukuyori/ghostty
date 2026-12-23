@@ -3,7 +3,8 @@
 - Written: 2026-10-25, after `1.3.2-windows.17`
 - Updated: 2026-12-05, with the plan started in 2026-12; 2026-12-23, with
   the three synchronizations, the fixed candidate of `1.4.1-windows.2` and
-  the work waiting on `windows` (Section 5)
+  the work waiting on `windows` (Section 5); 2026-12-24, with the decision
+  on N71
 - Audience: whoever continues this work, people or coding agents
 - Read with: [`AGENTS.md`](../AGENTS.md) (rules and commands), the
   [roadmap](windows-roadmap.md) (status and open work), the
@@ -257,16 +258,16 @@ Two fixes wait on `windows` for that merge:
 Recheck both with `scripts\test-windows-cli-output.ps1 -Executable <exe>`
 (14 checks, no Gooztty window).
 
-**N71 (tque #3754) needs an owner decision.** Appending the output of a
-command line action to a file replaces the existing text:
-`gooztty +version >> file` did so from `cmd` and Git Bash, on the published
-`1.4.1-windows.1` and on the candidate. The actions in `src/cli`, and
-`src/main_ghostty.zig`, create their output with `File.writer`, which is
-positional and starts at offset 0; `writerStreaming` is the likely fix. Only
-`+version` was measured. The options are to fix it in `1.4.1-windows.3` and
-list it as a known issue of `1.4.1-windows.2` (recommended), or to fix it in
-`1.4.1-windows.2`, which needs a new candidate and N57 again. Nothing has
-been changed for it.
+**N71 (tque #3754) goes into `1.4.1-windows.3`**, as the owner decided on
+2026-12-24; `1.4.1-windows.2` keeps upstream's code and lists it as a known
+issue. Appending the output of a command line action to a file replaces the
+existing text: `gooztty +version >> file` did so from `cmd` and Git Bash, on
+the published `1.4.1-windows.1` and on the candidate. The actions in
+`src/cli`, and `src/main_ghostty.zig`, create their output with
+`File.writer`, which is positional and starts at offset 0; `writerStreaming`
+is the likely fix. Only `+version` was measured. Upstream has the same code
+at `3b9972e41` (2026-12-24), and a search found no pull request that fixes
+it. Work starts on `windows` after N59; nothing has been changed for it.
 
 N70 (#3660), the scrollbar check on OpenGL builds, comes after the first
 release. P4 and later follow the plan; most of it needs the real screen. The
