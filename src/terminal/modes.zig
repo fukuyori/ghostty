@@ -427,8 +427,10 @@ const entries: []const ModeEntry = &.{
         // Kitty clipboard read that a paste event grants.
         .disabled = build_options.artifact != .lib and builtin.target.os.tag == .windows,
     },
-    // Win32 input mode. ConPTY enables this mode to request lossless
-    // KEY_EVENT_RECORD fields encoded as CSI Vk;Sc;Uc;Kd;Cs;Rc_.
+    // Win32 input mode. The Windows console host (conhost or OpenConsole)
+    // sets this when it starts, to ask for every key as a full Windows key
+    // event, and resets it when it exits.
+    // See https://github.com/microsoft/terminal/blob/main/doc/specs/%234999%20-%20Improved%20keyboard%20handling%20in%20Conpty.md
     .{ .name = "win32_input", .value = 9001 },
 };
 

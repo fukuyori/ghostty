@@ -5,6 +5,49 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-23: Fixed upstream D3 integration and win32-input-mode (N68)
+
+- Merged fixed D3 `d898337d1` (2026-12-22) into `769d50b0a`: 137 upstream
+  commits after D2, Zig 0.17.0. `main` was fast-forwarded to D3 first. The
+  deleted `.github` files stay deleted.
+- Key records now come from upstream's encoder (`src/input/win32.zig`,
+  `b295cbfc5`, `eab9d18bc`). The fork's encoder, its optional
+  `KeyEvent.win32` and the `win32_input_mode` option (`e31ffe00d`) are
+  gone; `src/apprt/win32/Keyboard.zig` fills upstream's
+  `KeyEvent.Win32` with the virtual key, scan code, extended bit and
+  character. Text without a keystroke, such as an IME commit, still carries
+  no key data and is sent as plain text.
+- The owner decided on 2026-12-23 to keep the condition for using the
+  records: on Windows, `Surface.encodeKeyOpts` sets `win32_input` from
+  mode 9001, and the Kitty keyboard protocol takes priority. Upstream never
+  sets it by itself, because a program may ask for VT input. Measured with
+  the bundled ConPTY and 12 keys, the console host handles that case: a
+  program with `ENABLE_VIRTUAL_TERMINAL_INPUT` receives VT sequences (Up as
+  `ESC [ A`, Alt+A as `ESC a`, Ctrl+C as `03`), and a normal one receives
+  the records and the Ctrl+C and Ctrl+Break events
+  (`zig-out/logs/n68-conpty3-*` in the main checkout).
+- Old and new records compared over 29,248 combinations of key, modifiers,
+  lock keys, press and release on the Japanese, US and German layouts.
+  1,068 differ, in two groups: a modifier key's own event given a modifier
+  state that contradicts it, and Shift with a keypad key that navigates
+  while Num Lock is on, where Windows has already released Shift. Neither
+  comes from a real keyboard (`zig-out/logs/n68-win32-tests.log`).
+- Two smaller differences follow upstream: records no longer carry the
+  Scroll Lock state, and a repeat count above 1 in one message counts as 1.
+- `src/font/discovery.zig`: kept the DirectWrite fallback and took
+  upstream's error union for `init`. `src/terminal/modes.zig` and
+  `modes.h`: took upstream's mode 9001 text; the Kitty paste events limit
+  on Windows stays.
+- Stage ledger `zig-out/logs/n68-d3-20261223-150901-642/summary.json`,
+  SourceUnchanged=true: all 18 steps exited 0. Full tests 4,560 passed with
+  94 skipped, `test-lib-vt` 7,514 with 68 skipped, Win32 tests 195 with one
+  skipped (normal and hook), lifecycle 38 of 38. `+ssh` passed 7 of 7
+  cases and a soak passed 6 of 6 iterations.
+- Inspected captures: `window-state-20261223-151755-741-1f84e803`
+  (renderer, split scrollbar), `lifecycle-20261223-152059-143` (split) and
+  the emoji width capture `n50-emoji-d3-windows-*`.
+- Real keyboard and Japanese IME operation needs the owner and is tracked as
+  N68-6 (tque #3682).
 ## 2026-12-23: Fixed upstream D2 integration (N51)
 
 - Merged fixed D2 `980756549` (2026-12-04) into `500e73182`: 124 upstream
