@@ -5,6 +5,88 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-23: Fixed upstream D1 integration (N50)
+
+- Merged fixed D1 `ef85c9cad60caa9b4a9f14fc06868b969e2d74d8` (2026-11-28)
+  into the working tree at `eca64ac2a`: 433 upstream commits after
+  `fbed180a5`, version 1.4.1-dev, Zig 0.17.0. `main` was fast-forwarded to
+  D1 first. The stage checks below ran before the merge commit.
+- Kept the deleted fork CI files, `HACKING.md` and `PACKAGING.md` deleted,
+  and removed the two workflows upstream added (`lib-docs.yml`,
+  `release-lib-vt.yml`) so that no workflow runs on this fork; the three
+  new scripts under `.github/scripts` stay, like `freebsd-vm`. `README.md`
+  keeps the fork text.
+- `build.zig`: kept the `brand` import, took upstream's `c_deps`, dropped
+  the `translate_c` import that nothing uses any more.
+  `include/ghostty/vt/modes.h`: took upstream's renamed macros and kept
+  `GHOSTTY_MODE_WIN32_INPUT`. `src/build/Config.zig`: moved the fork's
+  `vX.Y.Z-<pre-release>` tag handling into upstream's new shape.
+  `src/terminfo/ghostty.zig`: the description is
+  `brand.display_name ++ " terminal emulator"`, so the rename still changes
+  `src/brand.zig` only. `src/termio/stream_handler.zig`: took upstream's
+  `osc7Host` and kept the Windows branch that accepts `file:///C:/...`
+  without a host.
+- No Win32 runtime code changed. Upstream's new actions fall through the
+  `else` branch of `performAction`; `set_window_theme` is N53.
+- Themes: upstream no longer installs them on Windows (`32d1c698b`), and the
+  owner decided on 2026-12-05 to follow. Debug, normal fast and hook fast
+  outputs contain no `themes` directory, and the theme package was not
+  fetched. The package cannot be unpacked on Windows at all
+  (`PathAlreadyExists`; see the N48 record on Gooztty,
+  `docs/windows-december-preflight.md`).
+- Two test changes were needed, both inside test blocks and both made after
+  the stage driver had built its executables. The fork's reflow test
+  `PageList resize reflow less cols trailing styled spaces wrap` wrote
+  `.{ .palette = 4 }`, which upstream's packed `Style.Color` no longer
+  accepts; it is now `.palette(4)`. Upstream's new test `Terminal: resize
+  prompt redraw keeps the previous prompt when reflow joins rows` expects
+  the space after `$` to survive the reflow; this fork drops unstyled
+  trailing spaces there (`677ccc239`, `isReflowBlank`), so the expected
+  string ends at `$`. The prompt marks the test is about are still checked.
+  The unmodified test passes on unmodified D1 on this machine
+  (`zig-out/n50-upstream-d1-prompt-test.log` in the main checkout).
+- Stage ledger: `zig-out/logs/n50-d1-20261223-110204-736/summary.json`.
+  SourceUnchanged=true for the driver run. Debug, normal fast and hook fast
+  builds passed. Normal and hook Win32 tests passed. Full tests and
+  `test-lib-vt` failed in the driver run on the two tests above
+  (`full-tests.log`, `lib-vt-tests.log`, and `-run2` after the first fix);
+  after both changes the full tests passed 4,373 with 91 skipped and
+  `test-lib-vt` passed 7,285 with 68 skipped (`-run3`).
+- Normal GUI, both parity modes (including OSC 7 `CwdWindowTabSplit`) and
+  controlled GPU/power recovery passed. Inspected the renderer,
+  split-scrollbar and palette captures with prefix
+  `window-state-20261223-111015-784-48dfaf30`. Config diagnostics passed
+  8/8; each application exited 0 without force.
+- Lifecycle `lifecycle-acceptance-20261223-111153-419` passed its automated
+  checks and HooksDisabled. Inspected the four captures with prefix
+  `lifecycle-20261223-111333-882`. `verify-windows-ime.ps1` passed
+  (`ime-verification-20261223-111528-719`).
+- Focused checks, run from the main checkout against the normal fast
+  executable:
+  - `+ssh` with a stand-in `ssh`: 4/4 (quiet and verbose, install success
+    and failure). The install command is now `sh -c 'tic -x -o ~/.terminfo
+    - ... && infocmp -x xterm-ghostty ...'`; the stand-in from the 2026-11
+    stages matched the old command text and had to be rebuilt
+    (`zig-out/n50-ssh-probe.c`). On install failure the session gets
+    `TERM=xterm-256color`. The installed terminfo source begins
+    `xterm-ghostty|ghostty|Ghostty terminal emulator`.
+  - Kitty images: placement, resize, scroll, delete, frame control,
+    animation and clear passed
+    (`zig-out/logs/n16-kitty-n50-d1-windows-20261223-114311`).
+  - Emoji with skin tone modifiers (`77c2f8b9f`, `65f90613a`): the capture
+    shows the same column alignment as the `1.4.1-windows.1` candidate
+    executable (`zig-out/logs/n50-emoji-d1-windows-20261223-114357` and
+    `n50-emoji-baseline-20261223-114351`).
+- Normal fast SHA256:
+  `A3081D3180D69942AAB461B64BB50E291168F1EEC6A558864BC5A2229DF97271`.
+  Hook fast SHA256:
+  `DB2E72B759FFEB547509DB30A6FB87A7FEE1A12A1297DA48926D1800238734AA`.
+  Binaries report `1.4.1-windows+eca64ac2a`, the pre-merge HEAD; use the
+  stage source hashes and patch to identify the implementation.
+- Not established here: physical IME, real SSH authentication prompts,
+  actual GPU faults or sleep, and the soak. The dependency and license
+  check for D1 to D3 is the N48 record on Gooztty.
+
 ## 2026-11-01: Stale Windows comments in shared code (#30)
 
 - `src/config/Config.zig` `probableCliEnvironment` said Windows is "not a

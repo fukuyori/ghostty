@@ -19,8 +19,8 @@ pub const ghostty: Source = .{
         // The preferred name
         brand.identifier,
 
-        // Our "formal" name
-        brand.display_name,
+        // The description
+        brand.display_name ++ " terminal emulator",
     },
 
     // NOTE: These capabilities are super underdocumented and I'm not 100%
