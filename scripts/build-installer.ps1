@@ -134,7 +134,6 @@ $releaseResources = Join-Path $releaseRoot (Join-Path "share" $brand.resources_d
 $requiredPaths = @(
     $releaseExecutable
     (Join-Path $releaseRoot ("share\terminfo\{0}.terminfo" -f $brand.identifier))
-    (Join-Path $releaseResources "themes")
     (Join-Path $releaseResources "shell-integration")
     # Both halves of the ConPTY host. Without them Ghostty falls back to the
     # ConPTY in kernel32, which drops the escapes that carry images.

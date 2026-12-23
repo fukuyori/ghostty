@@ -5,6 +5,18 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-23: Release scripts no longer require themes (N50)
+
+- `build-release.ps1`, `build-installer.ps1` and `build-zip.ps1` each
+  required `share\<resources>\themes` and stopped without it;
+  `build-release.ps1` also required it to be non-empty and reported
+  `ThemeFiles`. With D1 the build installs no themes on Windows, so all
+  three would stop. The requirement and the field are removed;
+  `shell-integration` is still required and must not be empty.
+- The three scripts parse without errors. `build-release.ps1` cannot run to
+  the end here because `windows` keeps `version.txt` at the cutover value;
+  the run is checked on `gooztty`.
+
 ## 2026-12-23: Fixed upstream D1 integration (N50)
 
 - Merged fixed D1 `ef85c9cad60caa9b4a9f14fc06868b969e2d74d8` (2026-11-28)

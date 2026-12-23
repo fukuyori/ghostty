@@ -118,7 +118,6 @@ $licenseFiles = @(
 $requiredPaths = @(
     $releaseExecutable
     (Join-Path $releaseRoot ("share\terminfo\{0}.terminfo" -f $brand.identifier))
-    (Join-Path $releaseResources "themes")
     (Join-Path $releaseResources "shell-integration")
     (Join-Path $releaseRoot "bin\conpty.dll")
     (Join-Path $releaseRoot "bin\OpenConsole.exe")

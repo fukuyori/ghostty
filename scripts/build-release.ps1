@@ -169,21 +169,17 @@ if (-not (Test-Path -LiteralPath $resources -PathType Container)) {
     throw "The build completed without producing $resources."
 }
 
+# Themes are not part of the release: the build does not install them on
+# Windows (-Demit-themes defaults to false there).
 $shellIntegration = Join-Path $resources "shell-integration"
-$themes = Join-Path $resources "themes"
-foreach ($requiredDirectory in @($shellIntegration, $themes)) {
-    if (-not (Test-Path -LiteralPath $requiredDirectory -PathType Container)) {
-        throw "The release is missing required resources: $requiredDirectory"
-    }
+if (-not (Test-Path -LiteralPath $shellIntegration -PathType Container)) {
+    throw "The release is missing required resources: $shellIntegration"
 }
 
 $shellIntegrationFileCount = @(
     Get-ChildItem -LiteralPath $shellIntegration -File -Recurse
 ).Count
-$themeFileCount = @(
-    Get-ChildItem -LiteralPath $themes -File -Recurse
-).Count
-if ($shellIntegrationFileCount -eq 0 -or $themeFileCount -eq 0) {
+if ($shellIntegrationFileCount -eq 0) {
     throw "The release contains an empty required resource directory."
 }
 
@@ -391,7 +387,6 @@ if ($cliVersion -ne $versionInfo.FileVersion) {
     SmallIcon     = $true
     ShellFiles   = $shellIntegrationFileCount
     TerminfoCompiled = $terminfoCompiled
-    ThemeFiles   = $themeFileCount
     SizeBytes    = $file.Length
     Sha256       = $hash.Hash
 }
