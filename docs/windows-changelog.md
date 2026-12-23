@@ -18,6 +18,13 @@ Changes after `1.4.1-windows.1` on `windows` and `gooztty`.
   `446b8cb34`): terminal core speedups, the libghostty-vt C ABI cleanup,
   Kitty image and reflow fixes, the `+ssh` terminfo install check, and
   width 2 for emoji with skin tone modifiers.
+- Integrate upstream through fixed point D2 `980756549` (2026-12-04), 124
+  commits after D1 (`769d50b0a`, merged into `gooztty` at `135780291`).
+  Messages for a surface that has closed no longer reach a new surface.
+  `+ssh` installs the terminfo entry only when the remote session opens a
+  terminal, and keeps a remote command, port forwards and a configured
+  `RemoteCommand` out of the install connection. On Windows it also
+  accepts the CRLF output of `ssh -G` and a start without redirected stdin.
 - Themes are no longer bundled, following upstream. `theme = <name>` reads
   from `%LOCALAPPDATA%\gooztty\themes`; see
   [Themes](windows.md#themes) in the user guide.

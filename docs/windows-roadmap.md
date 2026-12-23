@@ -53,7 +53,7 @@ order, or status changes.
 
 | Branch | Purpose | Status |
 |---|---|---|
-| `main` | Mirror upstream `main` without Windows-specific changes | At `ef85c9cad` (2026-11-28, `1.4.1-dev`), fixed point D1 of the [2026-12 plan](windows-plan-2026-12.md), merged into `windows` (`d72f48f57`) and `gooztty` (`446b8cb34`) on 2026-12-23. `1.4.1-windows.1` is based on `fbed180a5`, the fixed point C of the November plan (Zig 0.17 migration, [#50](https://github.com/fukuyori/ghostty/issues/50), closed). Fixed points D2 `980756549` and D3 `d898337d1` follow (N51, N68) |
+| `main` | Mirror upstream `main` without Windows-specific changes | At `980756549` (2026-12-04, `1.4.1-dev`), fixed point D2 of the [2026-12 plan](windows-plan-2026-12.md), merged into `windows` (`769d50b0a`) and `gooztty` (`135780291`) on 2026-12-23. `1.4.1-windows.1` is based on `fbed180a5`, the fixed point C of the November plan (Zig 0.17 migration, [#50](https://github.com/fukuyori/ghostty/issues/50), closed). Fixed point D3 `d898337d1` follows (N68) |
 | `windows` | Track upstream via `main`, implement upstream Ghostty features on Windows (including F4-F8), and fix port defects. This responsibility continues after `gooztty` is created. Publishes nothing and edits only the port log among the documentation | Merged into `gooztty` after each change |
 | `gooztty` | Long-lived branch created from `windows`: the rename, features or behavior extensions not provided by upstream Ghostty, product distribution, and user-facing documentation | Created on 2026-10-25 from `842825597`; GitHub default branch and current working branch. The rename is complete (`1.3.2-windows.17`) |
 | `rebrand/gozitty` | Provisional rename branch, superseded by `gooztty` | Local branch from `windows` at `d440594ab`; not pushed; deleted only on request |
@@ -2986,4 +2986,12 @@ P3A (2026-11-01) brought N08, N09, N10 and N12 into November; all four are done.
 - Gooztty: all 18 stage steps exited 0; full Zig tests 4,388 passed with 91 skipped, `test-lib-vt` 7,288 passed with 68 skipped, Win32 tests 200 (normal) and 199 (hook) passed with one skipped each. The renderer, split scrollbar, command palette and lifecycle captures were inspected; the first renderer and split scrollbar captures showed another application's window and were retaken in two passing runs, after three runs that timed out while another window covered the test window.
 - Themes are not bundled; `build-release.ps1` completes without a `themes` directory. The installer and zip scripts were changed the same way and not run.
 - Not run at D1: physical IME, real SSH authentication prompts, real GPU faults, sleep, soak. They belong to N57 and N58.
-- Next: N51 (D2 `980756549`), then N68 (D3 `d898337d1`), which needs the owner's decision on enabling win32-input-mode.
+- Next at that point: N51 (D2), recorded below.
+
+2026-12 plan, D2 (2026-12-23): N51 is done. Upstream through `980756549` is merged at Windows `769d50b0a` and Gooztty `135780291`. From the port-log entry of 2026-12-23 and the Gooztty stage ledger `n51-d2-gooztty-20261223-142342-975`:
+
+- Gooztty: all 18 stage steps exited 0; full Zig tests 4,487 passed with 91 skipped, `test-lib-vt` 7,384 passed with 68 skipped, Win32 tests 200 passed with one skipped (normal and hook), lifecycle 38 of 38. The renderer, split scrollbar, palette and lifecycle captures were inspected.
+- `+ssh` with a stand-in `ssh` passed 7 of 7 cases on both branches, including a remote command and a start from a shell in its own console.
+- OpenGL built and passed the renderer-wakeup check. Its overlay scrollbar check fails at D1 and D2 alike (N70).
+- `test-windows-window-state.ps1` keeps its window on top. It still fails intermittently at D1 and D2 alike (1 of 14 runs each); N69 finds the cause.
+- Next: N68 (D3 `d898337d1`), which needs the owner's decision on enabling win32-input-mode.
