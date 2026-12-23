@@ -173,6 +173,8 @@ during a normal version update.
 - [ ] Confirm that the release tree has `bin\conpty.dll` and
   `bin\OpenConsole.exe` (the script refuses to build without them) and that
   the installed tree contains both plus `THIRD-PARTY-NOTICES.md`.
+- [ ] Run `scripts/update-third-party-notices.ps1 -Check` and confirm that
+  the notices match the dependencies of the build.
 
 ### When Creating a Portable Archive
 

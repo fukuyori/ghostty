@@ -14,9 +14,10 @@ record each version's changes, verification results and limitations.
 
 ## 1.4.1-windows.2
 
-- Base version: upstream Ghostty 1.4.1 series (`1.4.1-dev`), built with
-  Zig 0.17.0. The source, the upstream commit and the verification results
-  are added when the candidate is fixed.
+- Source: `gooztty`. The release candidate was fixed at `391ad3016`.
+- Base version: upstream Ghostty 1.4.1 series (`1.4.1-dev`), synchronized
+  through fixed commit `d898337d1` on `windows` (`32465aaba`), built with
+  Zig 0.17.0.
 
 ### Changes Since 1.4.1-windows.1
 
@@ -36,6 +37,7 @@ record each version's changes, verification results and limitations.
   session, from the command palette or a keybinding (#76).
 - Emoji edges are no longer too dark.
 - `+list-themes` says so when it finds no themes instead of printing nothing.
+- `THIRD-PARTY-NOTICES.md` covers every bundled library, font and script.
 - Upstream changes through `d898337d1` (2026-12-22) are included;
   the [Changelog](windows-changelog.md#141-windows2) lists them.
 
