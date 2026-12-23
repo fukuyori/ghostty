@@ -5,6 +5,20 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-23: +validate-config failed when its output was a pipe (N22, #73)
+
+- With standard output on a pipe, `+validate-config` exited 1 for a valid
+  configuration. The log showed `CLI action failed error=error.FileTooBig`.
+- Cause, confirmed with a small program: Zig 0.17's `File.Writer.end` sets
+  the file length after the flush, and on a Windows pipe that fails with
+  `FileTooBig` whether or not anything was written. A file is not affected.
+- `+validate-config` and the usage text of `+explain-config` now call
+  `flush`. `main_build_data.zig` and `helpgen.zig` use streaming writers,
+  for which `end` does not set the length, and are unchanged.
+- `scripts/test-windows-cli-output.ps1` runs both actions on pipes and files
+  without opening a window: 7 of 8 checks passed before the fix, 8 of 8 after.
+  Full tests: 4,562 passed, 94 skipped.
+- To be merged into `gooztty` after the acceptance of `1.4.1-windows.2`.
 ## 2026-12-23: Third-party notices cover every bundled component (N57)
 
 - `dist/windows/THIRD-PARTY-NOTICES.md` listed only the ConPTY host. It now
