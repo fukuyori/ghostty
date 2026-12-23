@@ -220,10 +220,9 @@ evidence. Real SSH authentication prompts, real GPU faults, sleep and the
 180-minute soak are checked on the release candidate (N57, N58).
 
 N68 is done, including the owner's check with a real keyboard and the
-Japanese IME. Next is N69 (#3656), on `windows`: find why
-`test-windows-window-state.ps1` fails intermittently (2 of 4 runs with all
-options, at D1 and D3 alike); the candidate checks depend on that script.
-Then P3 (N53, N54, N55). N70 (#3660), the scrollbar check on OpenGL builds,
+Japanese IME. N69 (#3656) is done: `test-windows-window-state.ps1` failed
+intermittently because one test window covered another, and the script is
+fixed. Next is P3 (N53, N54, N55), on `windows`. N70 (#3660), the scrollbar check on OpenGL builds,
 comes after the first release.
 What D2 taught:
 
@@ -247,9 +246,9 @@ What D1 taught:
   compile steps three at a time and the GUI steps one by one; it writes
   `zig-out/logs/<stage>-<timestamp>/summary.json`.
 - `scripts\test-windows-window-state.ps1` clicks and captures the screen.
-  When another window covers the test window it times out or captures that
-  window, and can still exit 0. Keep the desktop free and look at every
-  capture.
+  It keeps its windows on top and waits for held modifier keys, but another
+  topmost window can still cover them, and the run can still exit 0. Run one
+  GUI test at a time and look at every capture.
 
 Notes for later tasks, from reading only (nothing was run or changed):
 

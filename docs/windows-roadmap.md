@@ -2993,12 +2993,12 @@ P3A (2026-11-01) brought N08, N09, N10 and N12 into November; all four are done.
 - Gooztty: all 18 stage steps exited 0; full Zig tests 4,487 passed with 91 skipped, `test-lib-vt` 7,384 passed with 68 skipped, Win32 tests 200 passed with one skipped (normal and hook), lifecycle 38 of 38. The renderer, split scrollbar, palette and lifecycle captures were inspected.
 - `+ssh` with a stand-in `ssh` passed 7 of 7 cases on both branches, including a remote command and a start from a shell in its own console.
 - OpenGL built and passed the renderer-wakeup check. Its overlay scrollbar check fails at D1 and D2 alike (N70).
-- `test-windows-window-state.ps1` keeps its window on top. It still fails intermittently at D1 and D2 alike (1 of 14 runs each); N69 finds the cause.
+- `test-windows-window-state.ps1` keeps its window on top. It still failed intermittently at D1 and D2 alike (1 of 14 runs each); see N69 below.
 - Next at that point: N68 (D3), recorded below.
 
 2026-12 plan, D3 (2026-12-23): upstream through `d898337d1` is merged at Windows `32465aaba` and Gooztty `5dab56cdb`. From the port-log entry of 2026-12-23 and the Gooztty stage ledger `n68-d3-gooztty-20261223-152702-383`:
 
 - Key records come from upstream's win32-input-mode encoder. The owner kept the condition for using it: mode 9001 is set and the Kitty keyboard protocol is off. Records compared with the old encoder on the Japanese, US and German layouts show no difference that a real keyboard produces.
 - Gooztty: 17 of 18 stage steps exited 0; full Zig tests 4,560 passed with 94 skipped, `test-lib-vt` 7,514 passed with 68 skipped, Win32 tests 195 passed with one skipped (normal and hook), lifecycle 38 of 38, `+ssh` 7 of 7. The normal GUI step timed out at the scrollbar check.
-- That check is intermittent and not specific to D3: with the same options the D3 build failed 2 of 4 runs and the D1 build 2 of 4 (`zig-out/logs/n68-ab`). The captures of a passing D3 run were inspected. N69 finds the cause before the release candidate is fixed (N56).
+- That check is intermittent and not specific to D3: with the same options the D3 build failed 2 of 4 runs and the D1 build 2 of 4 (`zig-out/logs/n68-ab`). The captures of a passing D3 run were inspected. N69 found the cause in the test script: another test window covered the scrollbar being read. It also stopped held modifier keys from changing the posted input. With both changes the full test passed 4 of 4 runs on `windows` (`d54039566`) and one run on `gooztty` (`f43d7994a`).
 - The owner operated a real US keyboard and the Japanese IME on the Gooztty build on 2026-12-23 and reported no problem; the recorded keys show no lost or repeated characters (`zig-out/logs/n68-keys-20261223-163010`). The Japanese layout is covered by the record comparison. N68 is done.
