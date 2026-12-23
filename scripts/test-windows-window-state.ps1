@@ -530,6 +530,9 @@ $wsMaximizeBox = 0x00010000
 $wsExToolWindow = 0x00000080
 $swpNoZOrder = 0x0004
 $swpNoActivate = 0x0010
+$swpNoSize = 0x0001
+$swpNoMove = 0x0002
+$hwndTopmost = [IntPtr]::new(-1)
 $timeoutMilliseconds = $TimeoutSeconds * 1000
 
 function Get-ChildWindowHandles {
@@ -561,6 +564,28 @@ function Wait-ForChildSurface {
         Start-Sleep -Milliseconds 50
     }
     throw $Message
+}
+
+# Several checks read screen pixels. Keep the test window above the windows
+# of other applications, without activating it, so that those checks do not
+# read another window while the desktop is in use.
+function Set-TestWindowTopmost {
+    param(
+        [Parameter(Mandatory)]
+        [IntPtr]$Handle
+    )
+
+    if (-not [GhosttyWindowStateNative]::SetWindowPos(
+        $Handle,
+        $hwndTopmost,
+        0,
+        0,
+        0,
+        0,
+        $swpNoMove -bor $swpNoSize -bor $swpNoActivate
+    )) {
+        throw "SetWindowPos failed while keeping the test window on top."
+    }
 }
 
 function Wait-ForCondition {
@@ -1931,6 +1956,7 @@ try {
 
     $windowHandle = Wait-ForMainWindow -Process $process
     Write-Verbose "Found top-level window $windowHandle."
+    Set-TestWindowTopmost -Handle $windowHandle
     $tabBarHandle = Wait-ForProcessWindow `
         -ProcessId $process.Id `
         -ClassName $tabBarClass
