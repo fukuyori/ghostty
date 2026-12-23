@@ -5,6 +5,27 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-23: +edit-config on Windows (N27, #27)
+
+- `+edit-config` starts the editor in `VISUAL` or `EDITOR` with
+  `CreateProcess`, waits for it and returns its exit code (owner's decision,
+  2026-12-23). Codes above 255 become 1. Without an editor it prints how to
+  set one and the path of the file, as upstream does.
+- The value is a command line, so it may carry arguments. `CreateProcess`
+  only adds `.exe`; when the program is not found, `.cmd` and `.bat` are
+  tried, for editors such as `code`. The path is quoted and uses backslashes.
+- The executable uses the GUI subsystem. `cmd` and PowerShell do not wait for
+  it at a prompt (measured); a batch file and Git Bash do. A terminal editor
+  opens in a console window of its own, as `+ssh` does (#72), so it does not
+  compete with the shell for input.
+- `scripts/test-windows-cli-output.ps1` covers it with stand-in editors: 14 of
+  14 checks passed. Full tests: 4,563 passed, 94 skipped.
+- Found on the way, not fixed here: command line actions write to a redirected
+  file from its start. `ghostty +version >> file` replaced the existing text,
+  also on the published `1.4.1-windows.1`. The actions use positional writers
+  on the standard output.
+- To be merged into `gooztty` after the acceptance of `1.4.1-windows.2`;
+  `docs/windows.md` still lists the command as unsupported until then.
 ## 2026-12-23: +validate-config failed when its output was a pipe (N22, #73)
 
 - With standard output on a pipe, `+validate-config` exited 1 for a valid

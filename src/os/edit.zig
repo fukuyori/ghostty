@@ -1,4 +1,5 @@
 const std = @import("std");
+const builtin = @import("builtin");
 
 const global = @import("../global.zig");
 const ShellEscapeWriter = @import("shell.zig").ShellEscapeWriter;
@@ -58,7 +59,13 @@ pub fn getConfigEditCommand(alloc: std.mem.Allocator, path: []const u8, options:
 
     try writer.writeAll(editor);
     try writer.writeByte(' ');
-    {
+    if (comptime builtin.target.os.tag == .windows) {
+        // A command line for CreateProcess. A Windows path has no quotes.
+        // Our paths may mix separators, and some programs take "/" for a switch.
+        try writer.writeByte('"');
+        for (path) |c| try writer.writeByte(if (c == '/') '\\' else c);
+        try writer.writeByte('"');
+    } else {
         var sh: ShellEscapeWriter = .init(writer);
         try sh.writer.writeAll(path);
         try sh.writer.flush();
