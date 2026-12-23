@@ -3009,3 +3009,10 @@ P3A (2026-11-01) brought N08, N09, N10 and N12 into November; all four are done.
 - N54: D3D11 decodes color glyphs before premultiplying, as upstream does. In the default blending mode the captures match the OpenGL build, which has upstream's fix, pixel for pixel.
 - N55: the Kitty drag and drop protocol (OSC 72) stays unconnected; the scope is in Section 6 of the plan.
 - Gooztty: 17 of 18 stage steps exited 0; full Zig tests 4,562 passed with 94 skipped, `test-lib-vt` 7,514 passed with 68 skipped, Win32 tests 197 passed with one skipped (normal and hook), lifecycle 38 of 38. The normal GUI step failed at the scrollbar check of the test script. N69 found a second cause there: the test window could cover its own scrollbar when it was made topmost during startup. With the script fixed (`09ac9f963`), 25 of 25 runs passed on that Gooztty build, four of them with all options.
+
+2026-12 plan, R1 candidate `391ad3016` (`1.4.1-windows.2`, 2026-12-23), automated part of N57 (`zig-out/logs/n57-20261223-174727`):
+
+- On the source: full Zig tests 4,562 passed with 94 skipped, `test-lib-vt` 7,514 passed with 68 skipped, Win32 hook tests 197 passed with one skipped.
+- On the candidate executables: the window-state test with all options, GPU recovery and power resume, parity with and without directory inheritance, configuration diagnostics, IME position, theme and tab checks 28 of 28, and `+ssh` 7 of 7 passed.
+- Lifecycle: 33 of 37 cases passed on the hook Release build. The other four need to own the IPC endpoint, which the owner's running Gooztty held; on a Debug build of the same source, which has its own endpoint, all 38 cases passed, including those four.
+- Remaining for N57: physical keyboard, mouse, Japanese IME, DPI and image checks by the owner (tque #3720).
