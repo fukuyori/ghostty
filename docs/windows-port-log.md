@@ -5,6 +5,28 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-23: Intermittent failures of the window-state test (N69)
+
+- `scripts/test-windows-window-state.ps1` failed intermittently on D1, D2 and
+  D3 builds alike. Only the script changed; the application did not.
+- Scrollbar history check: only the main test window was kept topmost, so it
+  could cover the separate history window, whose pixels the check reads. In
+  three recorded failures the visible process at the scrollbar was another
+  Ghostty than the scrollbar's owner. Every test window is now made topmost
+  when it is found, the latest one above the earlier ones.
+- Posted keys: a probe showed that a background window sees keys that are
+  physically held (5 of 5), so a modifier held by someone using the computer
+  changes a posted key. Keys and clicks now wait up to 5 seconds for the
+  modifiers to be released.
+- The earlier timeouts after a config reload (tab bar) and after sustained
+  output (focus, input) did not recur with diagnostics on, so no log ties them
+  to held modifiers; that cause is inferred.
+- Timeout messages now name the foreground process and any modifiers that
+  stayed held, and the scrollbar message names the covering process.
+- Results on the D3 build: scrollbar check 4 of 13 runs failed before the
+  topmost change and 0 of 12 after it; the default test 0 of 40 after it; all
+  options 0 of 4 with both changes, against 2 of 4 before
+  (`zig-out/logs/n69`).
 ## 2026-12-23: Fixed upstream D3 integration and win32-input-mode (N68)
 
 - Merged fixed D3 `d898337d1` (2026-12-22) into `769d50b0a`: 137 upstream
