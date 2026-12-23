@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const win32 = @import("win32").everything;
+const apprt = @import("../../apprt.zig");
 const Config = @import("../../config/Config.zig");
 
 const log = std.log.scoped(.win32_titlebar);
@@ -15,12 +16,19 @@ const Appearance = struct {
 /// Apply the configured light/dark preference and optional Ghostty colors to
 /// the native non-client area. Color attributes are supported by Windows 11;
 /// older systems retain their native colors while still attempting dark mode.
-/// `system_dark` is the Windows app mode, used by `window-theme = system`.
-pub fn apply(hwnd: win32.HWND, config: *const Config, high_contrast: bool, system_dark: bool) void {
+/// `system_dark` is the Windows app mode, used by the `system` theme.
+/// `override` is the session theme from the `set_window_theme` action.
+pub fn apply(
+    hwnd: win32.HWND,
+    config: *const Config,
+    override: apprt.action.WindowTheme,
+    high_contrast: bool,
+    system_dark: bool,
+) void {
     const value = if (high_contrast)
         highContrastAppearance(win32.GetSysColor(win32.COLOR_WINDOW))
     else
-        appearance(config, system_dark);
+        appearance(config, effectiveTheme(config, override), system_dark);
 
     var dark: win32.BOOL = if (value.dark) win32.TRUE else win32.FALSE;
     setAttribute(hwnd, dwmwa_use_immersive_dark_mode, &dark) catch |err|
@@ -35,10 +43,22 @@ pub fn apply(hwnd: win32.HWND, config: *const Config, high_contrast: bool, syste
         log.debug("native titlebar text color unavailable: {}", .{err});
 }
 
-fn appearance(config: *const Config, system_dark: bool) Appearance {
+fn effectiveTheme(
+    config: *const Config,
+    override: apprt.action.WindowTheme,
+) Config.WindowTheme {
+    return switch (override) {
+        .config => config.@"window-theme",
+        .system => .system,
+        .light => .light,
+        .dark => .dark,
+    };
+}
+
+fn appearance(config: *const Config, theme: Config.WindowTheme, system_dark: bool) Appearance {
     const caption_background = config.@"window-titlebar-background" orelse
         config.background;
-    const dark = switch (config.@"window-theme") {
+    const dark = switch (theme) {
         .auto => config.background
             .toTerminalRGB()
             .perceivedLuminance() <= 0.5,
@@ -52,7 +72,7 @@ fn appearance(config: *const Config, system_dark: bool) Appearance {
         .light => false,
     };
 
-    if (config.@"window-theme" != .ghostty) return .{ .dark = dark };
+    if (theme != .ghostty) return .{ .dark = dark };
 
     return .{
         .dark = dark,
@@ -114,10 +134,10 @@ test "Win32 titlebar auto theme follows terminal background" {
 
     config.@"window-theme" = .auto;
     config.background = .{ .r = 0x10, .g = 0x20, .b = 0x30 };
-    try std.testing.expect(appearance(&config, false).dark);
+    try std.testing.expect(appearance(&config, config.@"window-theme", false).dark);
 
     config.background = .{ .r = 0xEE, .g = 0xEE, .b = 0xEE };
-    try std.testing.expect(!appearance(&config, true).dark);
+    try std.testing.expect(!appearance(&config, config.@"window-theme", true).dark);
 }
 
 test "Win32 system titlebar theme follows the Windows mode" {
@@ -125,8 +145,8 @@ test "Win32 system titlebar theme follows the Windows mode" {
     defer config.deinit();
 
     config.@"window-theme" = .system;
-    try std.testing.expect(appearance(&config, true).dark);
-    try std.testing.expect(!appearance(&config, false).dark);
+    try std.testing.expect(appearance(&config, config.@"window-theme", true).dark);
+    try std.testing.expect(!appearance(&config, config.@"window-theme", false).dark);
 }
 
 test "Win32 Ghostty titlebar uses configured colors" {
@@ -138,10 +158,26 @@ test "Win32 Ghostty titlebar uses configured colors" {
     config.@"window-titlebar-background" = .{ .r = 0x12, .g = 0x34, .b = 0x56 };
     config.@"window-titlebar-foreground" = .{ .r = 0xAB, .g = 0xCD, .b = 0xEF };
 
-    const value = appearance(&config, false);
+    const value = appearance(&config, config.@"window-theme", false);
     try std.testing.expect(value.dark);
     try std.testing.expectEqual(@as(u32, 0x00563412), value.caption_color);
     try std.testing.expectEqual(@as(u32, 0x00EFCDAB), value.text_color);
+}
+
+test "Win32 session theme replaces the configured titlebar theme" {
+    var config = try Config.default(std.testing.allocator);
+    defer config.deinit();
+
+    config.@"window-theme" = .ghostty;
+    config.background = .{ .r = 0xFF, .g = 0xFF, .b = 0xFF };
+    try std.testing.expectEqual(Config.WindowTheme.ghostty, effectiveTheme(&config, .config));
+
+    // An override also drops the Ghostty caption colors.
+    const dark = appearance(&config, effectiveTheme(&config, .dark), false);
+    try std.testing.expect(dark.dark);
+    try std.testing.expectEqual(dwm_color_default, dark.caption_color);
+    try std.testing.expect(!appearance(&config, effectiveTheme(&config, .light), true).dark);
+    try std.testing.expect(appearance(&config, effectiveTheme(&config, .system), true).dark);
 }
 
 test "Win32 native titlebar attributes match the DWM ABI" {

@@ -5,6 +5,42 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-23: Color glyph decoding on D3D11 (N54)
+
+- D3D11 had the defect upstream fixed for OpenGL and Metal in
+  `6956bc6a0`: FreeType color glyphs are premultiplied-alpha sRGB, but the
+  atlas used an sRGB texture format, which decodes as if alpha were straight.
+  Partly transparent pixels, mainly emoji edges, came out too dark.
+- The atlas is now `B8G8R8A8_UNORM` and `terminal.hlsl` decodes the color
+  for linear blending only, as upstream's shaders do.
+- Compared captures of eight emoji on four backgrounds, with the OpenGL build
+  as the reference. `linear-corrected` (the default on Windows) and
+  `linear`: 4,769 of 195,584 pixels differed by more than 8 levels before
+  the fix and no pixel differs at all after it.
+- `native` was checked by calculation, because the OpenGL build shows a
+  brighter window background in that mode (to be examined with N70). Of 1,242
+  edge pixels, 1,025 were off by more than 8 levels before; the largest
+  difference after is 1 level.
+- D3D11 tests 93 of 93. Captures: `zig-out/logs/n54-emoji-20261223-170400`
+  in the main checkout, inspected.
+## 2026-12-23: window-close-tab-focus and set_window_theme (N53, #76)
+
+- `window-close-tab-focus` (upstream `3e189128c`): `Window.removeTabAt`
+  selects the right or left neighbor of a closed active tab and falls back to
+  the only one at the edge. Every way of closing a tab uses it.
+- `set_window_theme` (upstream `bbccbb546`): `App.window_theme_override`
+  holds the session theme. As on GTK and macOS, `light` and `dark` also set
+  the light/dark mode reported to the core, so a conditional `theme` follows.
+  It survives reloads, applies to new windows, and drops the caption colors of
+  `window-theme = ghostty` while it is active.
+- Unchanged: the `window-theme` setting itself still affects only the title
+  bar on Windows; the conditional `theme` follows the Windows mode. On GTK
+  the setting changes both.
+- Debug build: full tests 4,562 passed with 94 skipped, two of them new.
+  Real windows: 28 of 28 checks of title bar, terminal background, reload,
+  tab close by `close_tab` and by shell exit, and 5 of 5 with two windows
+  (`zig-out/logs/n53-check-*` in the main checkout; light and dark captures
+  inspected). The window-state test exited 0. The Windows mode was dark.
 ## 2026-12-23: Intermittent failures of the window-state test (N69)
 
 - `scripts/test-windows-window-state.ps1` failed intermittently on D1, D2 and

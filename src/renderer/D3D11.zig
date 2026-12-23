@@ -239,7 +239,10 @@ pub fn initAtlasTexture(self: *const D3D11, atlas: *const font.Atlas) Texture.Er
     const presenter = self.presenter.?;
     const format = switch (atlas.format) {
         .grayscale => win32.DXGI_FORMAT_R8_UNORM,
-        .bgra => win32.DXGI_FORMAT_B8G8R8A8_UNORM_SRGB,
+        // FreeType color glyphs are premultiplied-alpha sRGB, which the sRGB
+        // texture formats decode wrongly because they expect straight alpha.
+        // The shader decodes them instead.
+        .bgra => win32.DXGI_FORMAT_B8G8R8A8_UNORM,
         else => @panic("unsupported atlas format for D3D11 texture"),
     };
     return try Texture.init(.{

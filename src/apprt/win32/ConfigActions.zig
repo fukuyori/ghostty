@@ -16,7 +16,6 @@ const WindowLayout = @import("WindowLayout.zig");
 const Surface = @import("Surface.zig");
 const Scrollbar = @import("Scrollbar.zig");
 const ShellOpen = @import("ShellOpen.zig");
-const Titlebar = @import("Titlebar.zig");
 const WindowAppearance = @import("WindowAppearance.zig");
 const WindowLifecycle = @import("WindowLifecycle.zig");
 const WindowState = @import("WindowState.zig");
@@ -334,7 +333,7 @@ pub fn configChange(
                 if (!WindowState.setWindowDecorations(state, decorated)) {
                     log.warn("failed to apply window-decoration setting", .{});
                 }
-                Titlebar.apply(state.windowHwnd(), value.config, self.high_contrast, self.color_scheme == .dark);
+                self.applyTitlebar(state.windowHwnd(), value.config);
             }
             WindowAppearance.updateWindowBackgroundBlur(state, value.config);
             try configureScrollbar(self, core.rt_surface, value.config);

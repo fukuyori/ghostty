@@ -220,9 +220,11 @@ float4 cell_text_pixel(CellTextOutput input) : SV_TARGET {
             atlas_sampler,
             input.tex_coord / float2(width, height)
         );
-        if (!linear_blending && color.a > 0.0) {
+        // FreeType color glyphs (FT_PIXEL_MODE_BGRA) are sRGB with premultiplied
+        // alpha. Linear blending needs them decoded to premultiplied linear RGB.
+        if (linear_blending && color.a > 0.0) {
             color.rgb /= color.a;
-            color = unlinearizeColor(color);
+            color = linearizeColor(color);
             color.rgb *= color.a;
         }
         return color;

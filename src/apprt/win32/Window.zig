@@ -6,6 +6,7 @@
 const Window = @This();
 
 const std = @import("std");
+const Config = @import("../../config/Config.zig");
 const TestHooks = @import("LifecycleTestHooks.zig");
 const win32 = @import("win32").everything;
 const Surface = @import("Surface.zig");
@@ -283,10 +284,13 @@ pub fn moveTabTo(self: *Window, current: usize, destination: usize) bool {
     return true;
 }
 
+/// Remove a tab. When it is the active one, `close_focus` selects the
+/// neighbor to activate; at the edge the only neighbor is used.
 pub fn removeTabAt(
     self: *Window,
     alloc: std.mem.Allocator,
     index: usize,
+    close_focus: Config.WindowCloseTabFocus,
 ) error{ LastTab, TabNotFound }!*Surface {
     if (index >= self.tabs.items.len) return error.TabNotFound;
     if (self.tabs.items.len == 1) return error.LastTab;
@@ -294,7 +298,12 @@ pub fn removeTabAt(
     const removed = self.tabs.items[index];
     const was_active = removed == self.active_tab;
     _ = self.tabs.orderedRemove(index);
-    if (was_active) self.active_tab = self.tabs.items[@min(index, self.tabs.items.len - 1)];
+    if (was_active) self.active_tab = self.tabs.items[
+        switch (close_focus) {
+            .right => @min(index, self.tabs.items.len - 1),
+            .left => index -| 1,
+        }
+    ];
 
     removed.deinit(alloc);
     alloc.destroy(removed);
@@ -486,7 +495,7 @@ test "Win32 window owns a tab and delegates split ownership" {
     try testing.expect(!window.moveTabTo(2, 2));
     try testing.expectEqual(
         &second,
-        try window.removeTabAt(testing.allocator, 0),
+        try window.removeTabAt(testing.allocator, 0, .right),
     );
     try testing.expectEqual(@as(usize, 2), window.tabCount());
 
@@ -494,4 +503,38 @@ test "Win32 window owns a tab and delegates split ownership" {
     var count: usize = 0;
     while (surfaces.next() != null) count += 1;
     try testing.expectEqual(@as(usize, 2), count);
+}
+
+test "Win32 closing a tab honors window-close-tab-focus" {
+    const testing = std.testing;
+    const alloc = testing.allocator;
+    const hwnd: win32.HWND = @ptrFromInt(1);
+
+    const Case = struct {
+        close: usize,
+        active: usize,
+        focus: Config.WindowCloseTabFocus,
+        expected: usize,
+    };
+    // Indexes refer to the tabs before closing.
+    for ([_]Case{
+        .{ .close = 1, .active = 1, .focus = .right, .expected = 2 },
+        .{ .close = 1, .active = 1, .focus = .left, .expected = 0 },
+        .{ .close = 0, .active = 0, .focus = .left, .expected = 1 },
+        .{ .close = 2, .active = 2, .focus = .right, .expected = 1 },
+        .{ .close = 0, .active = 2, .focus = .left, .expected = 2 },
+        .{ .close = 2, .active = 0, .focus = .right, .expected = 0 },
+    }) |case| {
+        var surfaces: [3]Surface = @splat(.{ .hwnd = hwnd, .window_hwnd = hwnd });
+        var window = try Window.init(alloc, hwnd, &surfaces[0]);
+        defer window.deinit(alloc);
+        try window.addTab(alloc, &surfaces[1], false);
+        try window.addTab(alloc, &surfaces[2], false);
+        window.active_tab = window.tabs.items[case.active];
+
+        try testing.expectEqual(
+            &surfaces[case.expected],
+            try window.removeTabAt(alloc, case.close, case.focus),
+        );
+    }
 }
