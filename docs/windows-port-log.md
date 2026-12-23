@@ -5,6 +5,22 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-23: Second cause of the window-state test failures (N69)
+
+- The scrollbar history check failed once more in the Gooztty stage run after
+  the first fix. In 22 recorded runs it failed once: only in that run was the
+  history window topmost while its overlay scrollbar was not, so the window
+  covered its own scrollbar. In another run neither was topmost.
+- The script made the window topmost as soon as it was found, while the
+  application was still creating the scrollbar. It now repeats this for the
+  window and then its scrollbar once the scrollbar exists, and fails at once
+  if either is not topmost. The application is unchanged.
+- The failure message now names the class, handle, process and topmost state
+  of the scrollbar and of the window visible at its place.
+- After the change 0 of 25 runs failed on the Gooztty release build, four of
+  them with all options (`zig-out/logs/n69/fixed-*`). At 1 failure in 22, 25
+  passes alone would not prove the fix; the recorded state and the new check
+  of it do.
 ## 2026-12-23: Color glyph decoding on D3D11 (N54)
 
 - D3D11 had the defect upstream fixed for OpenGL and Metal in

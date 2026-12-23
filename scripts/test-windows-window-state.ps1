@@ -405,15 +405,6 @@ public static class GhosttyWindowStateNative
         return held.TrimEnd('+');
     }
 
-    /// The process that owns the window visible at a screen position.
-    public static uint ProcessAtPoint(int x, int y)
-    {
-        uint processId;
-        GetWindowThreadProcessId(
-            ReadWindowFromPoint(new POINT { X = x, Y = y }), out processId);
-        return processId;
-    }
-
     public static uint WindowProcess(IntPtr window)
     {
         uint processId;
@@ -421,6 +412,30 @@ public static class GhosttyWindowStateNative
         return processId;
     }
 
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern IntPtr ReadWindowLong(IntPtr window, int index);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetClassNameW")]
+    private static extern int ReadClassName(IntPtr window, System.Text.StringBuilder text, int size);
+
+    /// A window's class, handle, process and whether it is topmost.
+    public static string DescribeWindow(IntPtr window)
+    {
+        var name = new System.Text.StringBuilder(128);
+        ReadClassName(window, name, name.Capacity);
+        return name + " " + window + " of process " + WindowProcess(window) +
+            (IsTopmost(window) ? " (topmost)" : " (not topmost)");
+    }
+
+    public static bool IsTopmost(IntPtr window)
+    {
+        return (ReadWindowLong(window, -20).ToInt64() & 8) != 0;
+    }
+
+    public static string DescribeWindowAtPoint(int x, int y)
+    {
+        return DescribeWindow(ReadWindowFromPoint(new POINT { X = x, Y = y }));
+    }
     public static uint ForegroundProcess()
     {
         uint processId;
@@ -612,23 +627,32 @@ function Wait-ForChildSurface {
 # Several checks read screen pixels. Keep every test window above the windows
 # of other applications, without activating it, so that those checks do not
 # read another window while the desktop is in use. The window opened last goes
-# above the earlier test windows.
+# above the earlier test windows. A window that is still starting can undo
+# this, or create its overlay scrollbar below itself, so repeat the call with
+# the window and its scrollbar, in that order, once the scrollbar exists.
 function Set-TestWindowTopmost {
     param(
         [Parameter(Mandatory)]
-        [IntPtr]$Handle
+        [IntPtr[]]$Handle
     )
 
-    if (-not [GhosttyWindowStateNative]::SetWindowPos(
-        $Handle,
-        $hwndTopmost,
-        0,
-        0,
-        0,
-        0,
-        $swpNoMove -bor $swpNoSize -bor $swpNoActivate
-    )) {
-        throw "SetWindowPos failed while keeping the test window on top."
+    foreach ($window in $Handle) {
+        if (-not [GhosttyWindowStateNative]::SetWindowPos(
+            $window,
+            $hwndTopmost,
+            0,
+            0,
+            0,
+            0,
+            $swpNoMove -bor $swpNoSize -bor $swpNoActivate
+        )) {
+            throw "SetWindowPos failed while keeping the test window on top."
+        }
+    }
+    foreach ($window in $Handle) {
+        if (-not [GhosttyWindowStateNative]::IsTopmost($window)) {
+            throw "The test window did not stay on top: $([GhosttyWindowStateNative]::DescribeWindow($window))."
+        }
     }
 }
 
@@ -1363,6 +1387,7 @@ function Test-ScrollbarHistoryBoundaries {
         if ($historyBar -eq [IntPtr]::Zero) {
             throw "The scrollbar history test overlay was not created."
         }
+        Set-TestWindowTopmost -Handle $historyWindow, $historyBar
 
         $emptyClient = [GhosttyWindowStateNative+RECT]::new()
         if (-not [GhosttyWindowStateNative]::GetClientRect($historySurface, [ref]$emptyClient)) {
@@ -1710,14 +1735,12 @@ function Get-OverlayScrollbarThumb {
             }
         }
         if ($bestHeight -lt 10) {
-            $owner = [GhosttyWindowStateNative]::ProcessAtPoint(
+            $visible = [GhosttyWindowStateNative]::DescribeWindowAtPoint(
                 $rect.X + $sampleX,
                 $rect.Y + [int]($rect.Height / 2)
             )
-            $ownerName = (Get-Process -Id $owner -ErrorAction SilentlyContinue).ProcessName
-            throw "Could not locate the overlay scrollbar thumb for handle $BarHandle; $ownerName($owner) is visible there; the scrollbar belongs to process $([GhosttyWindowStateNative]::WindowProcess($BarHandle))."
-        }
-        return [pscustomobject]@{
+            throw "Could not locate the overlay scrollbar thumb of $([GhosttyWindowStateNative]::DescribeWindow($BarHandle)); visible there: $visible."
+        }        return [pscustomobject]@{
             Top = $bestTop
             Height = $bestHeight
             Bottom = $bestTop + $bestHeight
@@ -2206,6 +2229,7 @@ try {
         if ($barHandle -eq [IntPtr]::Zero) {
             throw "Overlay scrollbar child was not created."
         }
+        Set-TestWindowTopmost -Handle $windowHandle, $barHandle
         Send-TestText -Handle $surfaceHandle -Text 'for /L %i in (1,1,180) do @echo overlay-row-%i'
         Send-TestKey -Handle $surfaceHandle -VirtualKey $vkReturn -Description "overlay scrollback output"
         Start-Sleep -Milliseconds 750
