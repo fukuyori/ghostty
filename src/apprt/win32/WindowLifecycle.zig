@@ -173,6 +173,12 @@ fn initCoreSurface(
 }
 
 pub fn createWindow(self: *App, opts: Options) !void {
+    // Without windows the application receives no theme notifications.
+    if (self.windows.items.len == 0) {
+        self.high_contrast = WindowAppearance.highContrastEnabled();
+        self.refreshColorScheme();
+    }
+
     const surface = try self.alloc.create(Surface);
     errdefer self.alloc.destroy(surface);
 

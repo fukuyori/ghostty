@@ -5,6 +5,30 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Starting without a window and the quit delay (N30, #63)
+
+- `initial-window = false` starts without a window while at least one global
+  keybinding is registered. Without one, nothing visible could bring a window
+  up, so a window opens and a configuration message gives the reason (owner's
+  decision, 2026-12-24; upstream stays running).
+- `-e`, `--command`, `--initial-command` and `--working-directory` on the
+  command line still open a window: they ask for a specific terminal.
+- A start without a window does not restore the saved session either.
+- `quit-after-last-window-closed-delay` keeps the application running for that
+  time, one second at least, when `quit-after-last-window-closed` is true. A
+  new window ends the wait. The delay also runs after a start without a
+  window; without a delay the application then waits for its first window, as
+  GTK does. `QuitTimer.zig` holds the rules.
+- Without windows no theme change reaches the application, so the first window
+  reads the light or dark mode and high contrast again.
+- `scripts/test-windows-lifetime.ps1`: 11 of 11 checks passed, six of them without
+  any window: lifetime, exit code 0, reloads during the delay, the quick
+  terminal as the only window, and the unchanged default. The other GUI
+  scripts of 2026-12-24 and `scripts/test-windows-window-state.ps1` passed.
+  The theme change without a window is operated on the release candidate (N65).
+- Full tests: 4,572 passed, 94 skipped, one failed: the link test described
+  under N71 below.
+
 ## 2026-12-24: Grid size shown while resizing (N63, #60)
 
 - A pane that changes its size shows its columns and rows for
