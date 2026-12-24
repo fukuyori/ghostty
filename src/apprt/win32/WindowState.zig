@@ -276,6 +276,74 @@ pub fn setInitialSize(
     return true;
 }
 
+/// Move a new window to `window-position-x` and `window-position-y`: device
+/// pixels from the top-left corner of the primary monitor, kept inside the
+/// work area of the monitor nearest to that point. Both must be set. Runs
+/// before the window is shown, so a maximized or fullscreen window returns to
+/// this position.
+pub fn applyInitialPosition(surface: *Surface) void {
+    const config = surface.rtApp().config;
+    const requested: win32.POINT = .{
+        .x = config.@"window-position-x" orelse return,
+        .y = config.@"window-position-y" orelse return,
+    };
+    const monitor = win32.MonitorFromPoint(requested, win32.MONITOR_DEFAULTTONEAREST) orelse return;
+    var info: win32.MONITORINFO = .{
+        .cbSize = @sizeOf(win32.MONITORINFO),
+        .rcMonitor = std.mem.zeroes(win32.RECT),
+        .rcWork = std.mem.zeroes(win32.RECT),
+        .dwFlags = 0,
+    };
+    if (win32.GetMonitorInfoW(monitor, &info) == 0) {
+        log.warn("GetMonitorInfoW failed: err={d}", .{@backingInt(win32.GetLastError())});
+        return;
+    }
+
+    // Arriving on a monitor with another DPI resizes the window, so fit it
+    // again with the size it has there.
+    const hwnd = surface.windowHwnd();
+    for (0..2) |_| {
+        var rect: win32.RECT = std.mem.zeroes(win32.RECT);
+        if (win32.GetWindowRect(hwnd, &rect) == 0) {
+            log.warn("GetWindowRect failed: err={d}", .{@backingInt(win32.GetLastError())});
+            return;
+        }
+        const target = positionInWorkArea(.{
+            .left = requested.x,
+            .top = requested.y,
+            .right = requested.x + (rect.right - rect.left),
+            .bottom = requested.y + (rect.bottom - rect.top),
+        }, info.rcWork);
+        if (target.x == rect.left and target.y == rect.top) return;
+        if (!moveWindow(hwnd, target)) return;
+    }
+}
+
+fn moveWindow(hwnd: win32.HWND, point: win32.POINT) bool {
+    if (win32.SetWindowPos(
+        hwnd,
+        null,
+        point.x,
+        point.y,
+        0,
+        0,
+        .{ .NOSIZE = 1, .NOZORDER = 1, .NOACTIVATE = 1 },
+    ) == 0) {
+        log.warn("SetWindowPos for the initial position failed: err={d}", .{@backingInt(win32.GetLastError())});
+        return false;
+    }
+    return true;
+}
+
+/// The nearest position that keeps `rect` inside `work`. A window larger than
+/// the work area keeps its top-left corner visible.
+fn positionInWorkArea(rect: win32.RECT, work: win32.RECT) win32.POINT {
+    return .{
+        .x = @max(work.left, @min(rect.left, work.right - (rect.right - rect.left))),
+        .y = @max(work.top, @min(rect.top, work.bottom - (rect.bottom - rect.top))),
+    };
+}
+
 pub fn resetWindowSize(target: apprt.Target) bool {
     const target_surface = App.targetSurface(target) orelse {
         log.warn("reset_window_size targeted the application", .{});
@@ -623,6 +691,20 @@ test "Win32 resize_window delta in device pixels" {
     try std.testing.expectEqual(@as(i32, 100), resizeDelta(800, 1.0, 700));
     try std.testing.expectEqual(@as(i32, -150), resizeDelta(400, 1.5, 750));
     try std.testing.expectEqual(@as(i32, 2), resizeDelta(668, 1.5, 1000));
+}
+
+test "keep the initial Win32 window position inside the work area" {
+    // A monitor left of the primary one, with a taskbar at the bottom.
+    const work: win32.RECT = .{ .left = -1920, .top = 55, .right = 0, .bottom = 1095 };
+    const at = struct {
+        fn at(x: i32, y: i32, width: i32, height: i32) win32.RECT {
+            return .{ .left = x, .top = y, .right = x + width, .bottom = y + height };
+        }
+    }.at;
+    try std.testing.expectEqual(win32.POINT{ .x = -1800, .y = 100 }, positionInWorkArea(at(-1800, 100, 800, 600), work));
+    try std.testing.expectEqual(win32.POINT{ .x = -800, .y = 495 }, positionInWorkArea(at(-100, 900, 800, 600), work));
+    try std.testing.expectEqual(win32.POINT{ .x = -1920, .y = 55 }, positionInWorkArea(at(-3000, -500, 800, 600), work));
+    try std.testing.expectEqual(win32.POINT{ .x = -1920, .y = 55 }, positionInWorkArea(at(-500, 300, 2500, 1500), work));
 }
 
 test "clamp Win32 window size to monitor work area" {
