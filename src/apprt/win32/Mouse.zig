@@ -294,6 +294,15 @@ fn updateWheelCursorPosition(
     }, mods, true);
 }
 
+/// Rows for WHEEL_DELTA at the default `precision` multiplier of 1. This is
+/// the default `discrete` multiplier, so both devices start at the same speed.
+const touchpad_rows = 3;
+
+fn touchpadPixels(delta: i32, cell: u32, cells_per_notch: f64) f64 {
+    return @as(f64, @floatFromInt(delta)) * cells_per_notch * @as(f64, @floatFromInt(cell)) /
+        @as(f64, @floatFromInt(win32.WHEEL_DELTA));
+}
+
 pub fn handleMouseWheel(
     surface: *Surface,
     hwnd: win32.HWND,
@@ -306,6 +315,23 @@ pub fn handleMouseWheel(
 
     const core = surface.core_surface orelse return;
     const delta: i32 = wheelDelta(wparam);
+    const touchpad = surface.rtApp().touchpad.wheel(win32.GetTickCount64());
+    log.debug("wheel vertical={} delta={d} touchpad={}", .{ msg == win32.WM_MOUSEWHEEL, delta, touchpad });
+    if (touchpad) {
+        if (msg == win32.WM_MOUSEWHEEL) {
+            if (surface.scrollbar) |bar| bar.reveal();
+        }
+        const cell = core.size.cell;
+        const x, const y = if (msg == win32.WM_MOUSEWHEEL)
+            .{ 0, touchpadPixels(delta, cell.height, touchpad_rows) }
+        else
+            .{ touchpadPixels(delta, cell.width, 1), 0 };
+        core.scrollCallback(x, y, .{ .precision = true }) catch |err| {
+            log.err("touchpad scroll callback error: {}", .{err});
+        };
+        return;
+    }
+
     if (msg == win32.WM_MOUSEWHEEL) {
         if (surface.scrollbar) |bar| bar.reveal();
         const ticks = @as(f64, @floatFromInt(delta)) /
@@ -351,6 +377,13 @@ test "map Win32 mouse buttons" {
     try std.testing.expectEqual(input.MouseButton.five, x2.button);
     try std.testing.expectEqual(input.MouseButtonState.release, x2.state);
     try std.testing.expect(x2.xbutton);
+}
+
+test "Win32 touchpad scroll distance" {
+    const testing = std.testing;
+    try testing.expectEqual(@as(f64, 60), touchpadPixels(120, 20, touchpad_rows));
+    try testing.expectEqual(@as(f64, -1.5), touchpadPixels(-3, 20, touchpad_rows));
+    try testing.expectEqual(@as(f64, 10), touchpadPixels(120, 10, 1));
 }
 
 test "accumulate partial Win32 horizontal wheel ticks" {

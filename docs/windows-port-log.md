@@ -5,6 +5,30 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Touchpad scroll multiplier (N33, #53)
+
+- The `precision` value of `mouse-scroll-multiplier` applies to precision
+  touchpads, as in GTK and macOS. Before, `discrete` applied to them too.
+- At the default `precision:1` a touchpad scrolls three rows per
+  `WHEEL_DELTA`, the distance of the default `discrete:3`, so the default
+  vertical speed does not change.
+- Windows reports a touchpad as a mouse wheel, and
+  `GetCurrentInputMessageSource` called both a mouse on the test PC.
+  `Touchpad.zig` therefore registers for the raw reports of touchpads: they
+  arrived up to 2 ms before each wheel message while the fingers were down.
+  Inertia sends wheel messages without reports, at most 31 ms apart; a wheel
+  message within 100 ms of a report or of the last touchpad scroll belongs to
+  the touchpad. A mouse wheel turned within that time counts as the touchpad.
+- `scripts/test-windows-scroll.ps1`: 5 of 5 checks passed with a synthetic
+  wheel. With `-Touchpad` the owner scrolled on a precision touchpad: all 292
+  messages were recognized, 41 rows at `precision:1` (42 calculated) and 156
+  at `precision:4` (156.5 calculated).
+- The GUI scripts of 2026-12-24 and `scripts/test-windows-window-state.ps1`
+  passed. `scripts/test-windows-focus-follows-mouse.ps1` timed out once at
+  the quick terminal while Zig tests ran beside it, then passed twice; the
+  cause of the single timeout is not known.
+- Full tests: 4,576 passed, 94 skipped, one failed: the link test described
+  under N71 below.
 ## 2026-12-24: Link previews (N32, #65)
 
 - While Ctrl is held over a link, its target appears in the bottom left corner
