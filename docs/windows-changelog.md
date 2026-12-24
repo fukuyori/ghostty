@@ -42,6 +42,8 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
 - The `precision` value of `mouse-scroll-multiplier` applies to precision
   touchpads and `discrete` no longer does; the default vertical speed is
   unchanged (#53, `f2236433b`).
+- Panes can be rearranged within a tab by dragging the handle at their top;
+  `drag-handle` sets when it is shown (#62, `a4a73fb61`).
 
 ### Fixed
 

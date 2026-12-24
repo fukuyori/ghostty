@@ -206,7 +206,7 @@ sequences for a program that reads VT input.
 | P5 | Windows: #56 (N29), part of #25 (N28), #63 (N30), #60 (N63) |
 | P6 | Other: #73 (N22), #27 (N27), #51 (N62), #65 (N32), #53 (N33) |
 | P7 | #74 (N26), done |
-| P8 | #62 (N39), within one tab only |
+| P8 | #62 (N39), within one tab only, done |
 | P9 | Second release, `1.4.1-windows.3` (N64-N67) |
 | P10 | Report (N60) |
 
@@ -218,7 +218,7 @@ comments on those issues.
 ### Next step
 
 Done: P0 to P3 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`a43e6a78b`. The first release candidate, `1.4.1-windows.2`, is fixed at
+`a4a73fb61`. The first release candidate, `1.4.1-windows.2`, is fixed at
 `391ad3016`; later commits on `gooztty` change documentation, the third-party
 notices and their script, but no source of the executable.
 
@@ -341,6 +341,18 @@ by the recovery was lost because the composition of Windows restarts later.
 reset needs `dxcap -forcetdr` in the owner's elevated terminal; close that
 terminal before other GUI scripts, because synthetic keys are blocked while an
 elevated window is in front.
+
+**N39 (tque #1650, #62) is done** (2026-12-24, `windows` `a4a73fb61`, merged at
+`012200087`), for `1.4.1-windows.3`: panes are rearranged within a tab by
+dragging a handle (`PaneDragHandle.zig`, `SplitTree.move`).
+`scripts/test-windows-pane-drag.ps1` drags with the real pointer. Moving panes
+between tabs and windows stays with #75.
+
+**N74 (tque #3818) waits for the owner's decision.** Clicking the empty part of
+a pane and then making the pane shorter, for example by splitting it down,
+scrolls its text out of view; the text stays in the scrollback. The last click
+is a tracked pin, and `trimTrailingBlankRows` in `PageList.zig` stops at rows
+with one. Upstream has the same code (`3b9972e41`).
 
 P4 and later follow the plan; most of it needs the real screen. The
 Kitty drag and drop protocol starts after upstream connects it to the shared

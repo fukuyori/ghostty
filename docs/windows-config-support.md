@@ -142,7 +142,7 @@ recorded. △ and ✕ are also judged from the code.
 | `window-show-tab-bar` | Tabs/Splits | ◎ | When the tab bar is shown, for example `always` or only with two or more tabs. |
 | `window-titlebar-background` | Titlebar | ○ | Background color of the window titlebar when `window-theme` is `ghostty`. |
 | `window-titlebar-foreground` | Titlebar | ○ | Foreground color of the window titlebar when `window-theme` is `ghostty`. |
-| `drag-handle` | Tabs/Splits | ✕ | When drag handles are shown over splits so they can be rearranged with the mouse. |
+| `drag-handle` | Tabs/Splits | ◎ | When drag handles are shown over splits so they can be rearranged with the mouse. |
 | `resize-overlay` | Window | ◎ | When the transient overlay showing the terminal size during resizing is displayed. |
 | `resize-overlay-position` | Window | ◎ | Position of the resize overlay on the surface, such as `center` or `top-left`. |
 | `resize-overlay-duration` | Window | ◎ | How long the resize overlay stays visible before it is hidden. |

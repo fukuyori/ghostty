@@ -926,6 +926,7 @@ the Windows-managed color scheme.
 | `Ctrl+Win+Shift+Arrow` | Resize the pane in the given direction |
 | `Ctrl+Shift+Enter` | Toggle zoom of the current pane |
 | Drag a split divider | Resize panes |
+| Drag the handle at the top of a pane | Move the pane beside another one |
 
 From `1.4.1-windows.3`, panes without focus are dimmed.
 `unfocused-split-opacity` (default `0.7`) sets how much, and `1` turns it off.
@@ -933,6 +934,12 @@ From `1.4.1-windows.3`, panes without focus are dimmed.
 background), and `split-divider-color` the color of the dividers. When
 Windows uses high contrast, panes are not dimmed and the dividers use the
 system colors.
+
+In a split tab (from `1.4.1-windows.3`), a handle appears at the top center of
+a pane when the pointer comes near it. Drag it onto another pane of the same
+tab: the side nearest to the pointer is marked, and the pane moves there.
+Escape cancels. `drag-handle = always` keeps the handles visible, and `never`
+turns them off.
 
 With `focus-follows-mouse = true` (from `1.4.1-windows.3`), moving the pointer
 over another pane of the window in use gives it keyboard focus. Other windows

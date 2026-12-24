@@ -142,7 +142,7 @@ upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
 | `window-show-tab-bar` | タブ・分割 | ◎ | タブバーを表示する条件(`always`、またはタブが2つ以上あるときのみなど)。 |
 | `window-titlebar-background` | タイトルバー | ○ | `window-theme` が `ghostty` のときのウィンドウタイトルバーの背景色。 |
 | `window-titlebar-foreground` | タイトルバー | ○ | `window-theme` が `ghostty` のときのウィンドウタイトルバーの前景色。 |
-| `drag-handle` | タブ・分割 | ✕ | マウスで分割を並べ替えるためのドラッグハンドルを分割上に表示する条件。 |
+| `drag-handle` | タブ・分割 | ◎ | マウスで分割を並べ替えるためのドラッグハンドルを分割上に表示する条件。 |
 | `resize-overlay` | ウィンドウ | ◎ | リサイズ中に端末サイズを示す一時的なオーバーレイを表示する条件。 |
 | `resize-overlay-position` | ウィンドウ | ◎ | リサイズオーバーレイの表示位置(`center`、`top-left` など)。 |
 | `resize-overlay-duration` | ウィンドウ | ◎ | リサイズオーバーレイが非表示になるまでの表示時間。 |
