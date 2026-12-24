@@ -5,6 +5,22 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Quick drags and a handle that stayed (N39)
+
+- `scripts/test-windows-pane-drag.ps1` failed in some runs, which showed two
+  defects of the entry below. Neither has been released.
+- The drag started from the pointer position at the time the button message was
+  handled, not from the one in the message. When the pointer had already
+  reached the target, the drag counted as a click. The press and the release
+  now use the position in their message.
+- The handle can appear under a pointer at rest, for example after a split.
+  Windows then reports no leave, and the handle stayed until the pointer came
+  back. While `auto` shows a handle, a timer checks the pointer ten times a
+  second. Asking for the leave message again each time was tried and dropped:
+  the messages repeated without end and held back the mouse buttons.
+- The script has a check that presses, moves and releases at once (21 checks
+  now) and reports the pointer, the handles and a capture when it fails. It
+  passed in 20 of 20 runs; the previous build fails.
 ## 2026-12-24: Rearranging panes with the mouse (N39, #62)
 
 - `drag-handle` works on Windows. A handle of 80 by 12 logical pixels, the size

@@ -250,6 +250,23 @@ try {
     }
     $checks['the other panes are dimmed'] = 'pass'
 
+    # Press, move and release faster than the messages are handled.
+    foreach ($round in 1..3) {
+        foreach ($edge in 'down', 'up') {
+            $h = Get-Rect (Show-Handle $a)
+            Move-To ([int](($h[0] + $h[2]) / 2)) ([int](($h[1] + $h[3]) / 2))
+            $r = Get-Rect $b
+            $native::Button($true)
+            $script:down = $true
+            $null = $native::SetCursorPos([int](($r[0] + $r[2]) / 2), [int]($r[1] + ($r[3] - $r[1]) * $spots[$edge][1]))
+            $native::Button($false)
+            $script:down = $false
+            $order = if ($edge -eq 'down') { $b, $a } else { $a, $b }
+            Wait-State "flick $edge" { Test-Layout @{ $c = '0 0 0.5 1'; $order[0] = '0.5 0 1 0.5'; $order[1] = '0.5 0.5 1 1' } }
+        }
+    }
+    $checks['a flick moves the pane'] = 'pass'
+
     $before = Get-Layout
     Start-Drag $a
     Move-In $a 0.5 0.7
@@ -326,7 +343,15 @@ try {
     $result | ConvertTo-Json
 } catch {
     Write-Warning "Passed before the failure: $($checks.Keys -join ', ')"
-    if ($process -and -not $process.HasExited) { Write-Warning "Layout: $(Get-Layout)" }
+    if ($process -and -not $process.HasExited) { Write-Warning "Layout: $(Get-Layout)"
+        $at = [GhosttyPaneDragNative+POINT]::new()
+        $null = $native::GetCursorPos([ref]$at)
+        Write-Warning "Pointer: $($at.X),$($at.Y) over $($native::WindowFromPoint($at)); foreground $($native::GetForegroundWindow()) of $window; button held $down"
+        foreach ($class in $handleClass, $targetClass) {
+            Write-Warning "${class}: $(((Find-All $class) | ForEach-Object { "$_ [$($native::Rect($_))]" }) -join ' ')"
+        }
+        Save-Capture 'failure'
+    }
     throw
 } finally {
     if ($down) { $native::Button($false) }
