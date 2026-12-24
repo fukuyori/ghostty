@@ -109,7 +109,7 @@
     "Summary": "zig-out/logs/n65b-20261224-195416/summary.json"
   },
   "NotIncluded": [
-    "The owner's physical checks: N65-3",
+    "A theme change while no window is open: N65-2",
     "180-minute soak: N66",
     "Signed installer and ZIP made by the owner: N67"
   ]
