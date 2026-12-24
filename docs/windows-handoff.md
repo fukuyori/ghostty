@@ -3,8 +3,8 @@
 - Written: 2026-10-25, after `1.3.2-windows.17`
 - Updated: 2026-12-05, with the plan started in 2026-12; 2026-12-23, with
   the three synchronizations, the fixed candidate of `1.4.1-windows.2` and
-  the work waiting on `windows` (Section 5); 2026-12-24, with the decision
-  on N71
+  the work waiting on `windows` (Section 5); 2026-12-24, with the candidate
+  of `1.4.1-windows.3` and the remaining release work ("Next step")
 - Audience: whoever continues this work, people or coding agents
 - Read with: [`AGENTS.md`](../AGENTS.md) (rules and commands), the
   [roadmap](windows-roadmap.md) (status and open work), the
@@ -18,14 +18,14 @@ repository and GitHub before relying on any of it.
 
 ## 1. Current State
 
-| Item | State on 2026-12-23 |
+| Item | State on 2026-12-24 |
 |---|---|
-| Product | Gooztty, a native Windows terminal built from Ghostty. `1.3.2-windows.17` is the first version under this name; `1.3.2-windows.16` and earlier used the name Ghostty. The latest version is `1.4.1-windows.1` (tag `v1.4.1-windows.1`, `a993a4ef8`) |
+| Product | Gooztty, a native Windows terminal built from Ghostty. `1.3.2-windows.17` is the first version under this name; `1.3.2-windows.16` and earlier used the name Ghostty. The latest tag is `v1.4.1-windows.2` (`70a82d8b0`); `1.4.1-windows.3` is a fixed candidate without a tag (Section 5) |
 | Default branch | `gooztty` |
 | `windows` | Windows port in step with upstream; merged into `gooztty` after every change |
 | `main` | Mirror of upstream `ghostty-org/ghostty`; advanced on 2026-12-23 from `fbed180a5` (stage C of the 2026-11 plan) to `d898337d1`, stage D3 and the last of the 2026-12 plan (Section 5) |
 | Toolchain | Zig 0.17.0 (`minimum_zig_version` in `build.zig.zon`). The migration, #50, closed on 2026-10-31. Builds use `zig-out/toolchains/zig-x86_64-windows-0.17.0\zig.exe`; on 2026-12-23 the `zig` on `PATH` (WinGet `zig.zig`) reported 0.17.1, so put the toolchain directory first on `PATH` |
-| Version | `dist/windows/version.txt` holds `1.4.1-windows.2` on `gooztty`; `windows` keeps the value it had at the cutover |
+| Version | `dist/windows/version.txt` holds `1.4.1-windows.3` on `gooztty`; `windows` keeps the value it had at the cutover |
 | Themes | Not bundled after `1.4.1-windows.1`, following upstream; the release scripts no longer require a `themes` directory. The [user guide](windows.md#themes) tells users where to put theme files |
 | Artifacts | `gooztty-<version>-x64-setup.exe` (Inno Setup) and `gooztty-<version>-x64-portable.zip`, both signed by the owner |
 | Rename | Complete; #31 is closed. `windows..gooztty` differs in code only in `src/brand.zig` |
@@ -51,7 +51,7 @@ Publication status lives in GitHub Releases, not in these documents.
   reflect new port-log entries in the roadmap.
 - **No pull requests.** Commit directly to the owning branch.
 - **Owner decisions.** Commits, pushes, tags and releases happen only when
-  the owner asks. For the session of 2026-12-23 the owner allowed a commit
+  the owner asks. For the session of 2026-12-23 and 2026-12-24 the owner allowed a commit
   and push after each verified task; a new session needs that permission
   again. Tags and releases always need their own request. Installers and
   archives are built and signed by the owner, never by an agent. Never post
@@ -155,7 +155,7 @@ them run an old build (see #69).
 
 ## 5. Open Work
 
-State on 2026-12-23. Start with "Next step" below.
+State on 2026-12-24. Start with "Next step" below.
 The [plan started in 2026-12](windows-plan-2026-12.md) (in
 Japanese) sets the scope, phases and order; tque holds it under
 `Gooztty > 2026-12` (#1616). The `Next` and `Current` groups from the 2026-11 plan were
@@ -235,32 +235,43 @@ A first candidate at `846adb1f7` was dropped because of N75 (window size on
 scaled monitors, tque #3839). N76 (tque #3840), a Debug assertion when a window
 closes while its font changes, comes after this release.
 
-N65 is complete on this candidate (2026-12-24). Next: N66 (soak), then N67
-(artifacts the owner builds with `-Sign`).
+N65 is complete on this candidate (2026-12-24): 24 of 24 GUI runs, the full,
+`lib-vt` and Win32 tests, high contrast, a theme change without a window, and
+the owner's physical operation, all recorded in the roadmap. What remains, in
+order:
 
-1. **N58 (tque #1631), the 180-minute soak: done on 2026-12-24.** 1764 of
-   1764 runs passed, each with a graceful exit, and no candidate process was
-   left (`zig-out\logs\n58-soak-391ad30.json`). The owner's installed Gooztty
-   ran alongside it. The command, to be reused for N66 with its candidate:
+1. **N66 (tque #1654), the 180-minute soak: to be run from the start.** The run
+   started at 20:45 on 2026-12-24 was stopped after about two minutes at the
+   owner's request, with 18 of 18 runs passed; no process was left. It does not
+   count. The owner chooses the time: the screen is in use for three hours, and
+   nobody may touch the mouse or keyboard, lock the machine or let it sleep.
 
    ```powershell
-   .\scripts\test-windows-soak.ps1 -Executable zig-out\n56-candidate-normal\bin\gooztty.exe -DurationMinutes 180
+   .\scripts\test-windows-soak.ps1 -Executable zig-out\n64-candidate-normal\bin\gooztty.exe -DurationMinutes 180 -SummaryPath zig-out\logs\n66-soak-5f939c3.json
    ```
 
-   The screen is in use throughout, and the machine must not lock or sleep.
-2. **N59 (#1632), acceptance: done on 2026-12-24.** The owner built the
-   installer and archive with `-Sign`; the
-   [artifact ledger](windows-december-n59-artifacts.json) has the checks.
-   Tagging and publishing need the owner's request. Tag a commit before the
-   merge below, because the merge brings source changes that are not in the
-   artifacts.
-3. **`windows` is merged into `gooztty`** at `8bd9172e3` (2026-12-24), after the
-   tag `v1.4.1-windows.2` (`70a82d8b0`). It brings the fixes N22 (#73,
-   `12ebf8358`) and N27 (#27, `152d52497`) for `1.4.1-windows.3`; the recheck
-   with `scripts\test-windows-cli-output.ps1` passed 14 of 14 on a Debug
-   build. P4 is
-   done (N31 and N61 below); P5 is done too
-   (N29, N28, N63 and N30 below), and so is P6.
+   This replaces the summary of the stopped run. Remove `GHOSTTY_*` and
+   `GOOZTTY_*` from the environment first. Accept it when no run failed, no
+   candidate process is left and the hash above is unchanged. Then record it in
+   the ledger, the roadmap, the plan and tque. The first candidate passed 1764
+   of 1764 runs (N58).
+2. **N67 (tque #1655), acceptance of the signed artifacts.**
+   - `zig-out\release` still holds `1.4.1-windows.2`. Before the owner packages,
+     rebuild it with `.\scripts\build-release.ps1` and compare it with the
+     candidate: 28 files, no difference. The packaging scripts stop on a
+     version that does not match `dist\windows\version.txt`.
+   - The owner runs `.\scripts\build-installer.ps1 -Sign` and
+     `.\scripts\build-zip.ps1 -Sign`.
+   - Check the files, hashes, signatures and versions without running the
+     installer, and record them as in the
+     [N59 ledger](windows-december-n59-artifacts.json).
+3. **Tag and release `v1.4.1-windows.3`** only when the owner asks for it.
+4. **N76 (tque #3840)**, after the release, on `windows` first.
+5. **N60 (tque #1657)**, the report that closes the plan.
+
+R1 is finished: N58 and N59 were done on 2026-12-24, and `1.4.1-windows.2` was
+tagged at `70a82d8b0`. The finished tasks of `1.4.1-windows.3` follow.
+
 **N71 (tque #3754) is done** (2026-12-24, `windows` `196c21e06`, merged at
 `666b03c48`), for `1.4.1-windows.3`. `gooztty +version >> file` and every other
 action measured replaced the text already in the file, because the actions
@@ -283,8 +294,7 @@ in `PATH`. `1.4.1-windows.2` lists this as a known issue.
 **N31 (tque #1634, #55) is done** (2026-12-24), for `1.4.1-windows.3`: `split-divider-color` and the
 dimming of unfocused panes (`windows` `2d1b1765e`, merged at `01ea37e86`).
 `scripts\test-windows-split-dim.ps1` reads the colors from the screen, so
-nothing may cover the test window. The display in high contrast is operated
-on the candidate in N65.
+nothing may cover the test window. High contrast was checked in N65.
 
 **N61 (tque #1635, #61) is done** (2026-12-24), for `1.4.1-windows.3`:
 `focus-follows-mouse` (`windows` `efc645f62`, merged at `f0d75c2d2`).
@@ -294,8 +304,8 @@ pointer moves in the same pane.
 
 **N29 (tque #1637, #56) is done** (2026-12-24), for `1.4.1-windows.3`:
 `window-position-x/y` in device pixels (`windows` `a99cfdea0`, merged at
-`2d0f59296`). A monitor with another DPI is checked in N65 with
-`scripts\test-windows-window-position.ps1`; the owner sets one monitor to 150%.
+`2d0f59296`). `scripts\test-windows-window-position.ps1` checks it on every
+monitor, one of them at 150% on the development PC.
 `window-step-resize` stays open in #56.
 
 **N28 (tque #1638, part of #25) is done** (2026-12-24), for `1.4.1-windows.3`:
@@ -308,7 +318,7 @@ not keep the window title. #25 stays open for the other actions.
 **N63 (tque #1640, #60) is done** (2026-12-24), for `1.4.1-windows.3`: the
 resize overlay (`windows` `875f48065`, merged at `009274db2`).
 `scripts\test-windows-resize-overlay.ps1` checks it in about ten seconds. High
-contrast and a monitor with another DPI are operated on the candidate in N65.
+contrast and the 150% monitor were checked in N65.
 
 **N30 (tque #1639, #63) is done** (2026-12-24), for `1.4.1-windows.3`:
 `initial-window` and `quit-after-last-window-closed-delay` (`windows`
@@ -367,8 +377,27 @@ only. Upstream has the defect too (`3b9972e41`); check this function at a
 synchronization that touches the selection gesture or
 `PageList.trimTrailingBlankRows`.
 
-P4 and later follow the plan; most of it needs the real screen. The
-Kitty drag and drop protocol starts after upstream connects it to the shared
+**N75 (tque #3839) is done** (2026-12-24, `windows` `fad902850`, merged at
+`5f939c360`), for `1.4.1-windows.3`: `window-width` and `window-height` give the
+configured grid on scaled monitors. The core hands Win32 device pixels
+(`recomputeInitialSize` in `src/Surface.zig`, guarded by the app runtime).
+
+What N65 taught:
+
+- The monitor at 150% (374,1440) is covered by a transparent topmost window of
+  `virtual-touchpad-engine`, a program of the owner. Synthetic pointer input
+  does not reach Gooztty there, so the pane drag and link preview scripts fail
+  on that monitor. Do not stop that program. The owner was asked to try both
+  there by hand and reported no problems.
+- `scripts\test-windows-lifetime.ps1` failed once while the full Zig tests ran
+  beside it ("The process did not exit") and passed in the three runs after
+  that and on the candidate. The cause is not known; if it fails again, keep
+  the log.
+- `zig-out\n57-auto.ps1` predates the scripts of P4 to P8. The full list of a
+  candidate check is in `zig-out\logs\n65b-20261224-195416\summary.json`; the
+  IPC cases need a Debug hook build while the owner's Gooztty runs.
+
+The Kitty drag and drop protocol starts after upstream connects it to the shared
 application layer (Section 6 of the plan). The owner has not decided whether
 the `zig` on `PATH` (0.17.1) should return to 0.17.0.
 
@@ -437,7 +466,7 @@ Worktrees under `.worktrees` (do not reset or clean them without the owner):
 
 | Worktree | Use |
 |---|---|
-| `windows-nov` | `windows` branch, at `b15b665ec`; work for `windows` happens here |
+| `windows-nov` | `windows` branch, at `fad902850`; work for `windows` happens here |
 | `n51-d1-opengl` | Detached at `500e73182`; the D1 OpenGL build used for comparison in N51, evidence only |
 | `main-nov` | `main` branch, at `d898337d1` (D3); the next synchronization starts here |
 | `upstream-preflight-d1/d2/d3` | Detached at the three fixed points of the 2026-12 plan; N48 evidence only |
