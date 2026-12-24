@@ -39,6 +39,9 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
   (part of #51, `53c75f199`).
 - Holding Ctrl over a link shows its target in a corner of the pane;
   `link-previews` selects which links do (#65, `789754ada`).
+- The `precision` value of `mouse-scroll-multiplier` applies to precision
+  touchpads and `discrete` no longer does; the default vertical speed is
+  unchanged (#53, `f2236433b`).
 
 ### Fixed
 

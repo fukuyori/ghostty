@@ -884,6 +884,11 @@ Main settings:
   corner of the pane (from `1.4.1-windows.3`). `true` (default) covers every
   link, `osc8` only links whose text can differ from their target, and `false`
   none.
+- `mouse-scroll-multiplier`: The scroll speed in the terminal, separately for
+  mouse wheels and touchpads, for example `discrete:3,precision:0.5`. The
+  default is `discrete:3,precision:1`, at which both scroll the same distance
+  vertically. `precision` applies to precision touchpads from
+  `1.4.1-windows.3`; before that `discrete` applied to them too.
 - `background-opacity`: Applied to background transparency in the D3D11 build.
 - `background-blur`: On Windows, the display quality depends on the
   environment. `false` is recommended at this stage.

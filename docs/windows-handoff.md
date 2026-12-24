@@ -218,7 +218,7 @@ comments on those issues.
 ### Next step
 
 Done: P0 to P3 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`789754ada`. The first release candidate, `1.4.1-windows.2`, is fixed at
+`f2236433b`. The first release candidate, `1.4.1-windows.2`, is fixed at
 `391ad3016`; later commits on `gooztty` change documentation, the third-party
 notices and their script, but no source of the executable.
 
@@ -252,7 +252,7 @@ rebuild into these directories.
    with `scripts\test-windows-cli-output.ps1` passed 14 of 14 on a Debug
    build. P4 is
    done (N31 and N61 below); P5 is done too
-   (N29, N28, N63 and N30 below); P6 continues with N33; N62 and N32 are done.
+   (N29, N28, N63 and N30 below); P6 continues with N70; N62, N32 and N33 are done.
 **N71 (tque #3754) is done** (2026-12-24, `windows` `196c21e06`, merged at
 `666b03c48`), for `1.4.1-windows.3`. `gooztty +version >> file` and every other
 action measured replaced the text already in the file, because the actions
@@ -319,6 +319,13 @@ previews (`windows` `789754ada`, merged at `ec2b6faeb`).
 right Ctrl key, because the synthetic left one does not arrive on the
 development PC. `OverlayLabel.zig` is the popup shared with the resize
 overlay.
+
+**N33 (tque #1646, #53) is done** (2026-12-24), for `1.4.1-windows.3`: the
+`precision` multiplier for touchpads (`windows` `f2236433b`, merged at
+`64f3c59ac`). Windows reports touchpad scrolling as a mouse wheel, also through
+`GetCurrentInputMessageSource`; `Touchpad.zig` recognizes it by the raw reports
+of the touchpad. `scripts\test-windows-scroll.ps1` checks the wheel by itself;
+`-Touchpad` needs a person to scroll twice.
 
 N70 (#3660), the scrollbar check on OpenGL builds, comes after the first
 release. P4 and later follow the plan; most of it needs the real screen. The

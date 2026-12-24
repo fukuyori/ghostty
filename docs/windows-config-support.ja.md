@@ -80,7 +80,7 @@ upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
 | `scroll-to-bottom` | ターミナル | ○ | 最下部へスクロールする契機（`keystroke`、新しい `output`、またはその両方）。 |
 | `mouse-shift-capture` | マウス | ○ | マウスクリック時の Shift をプログラムへ送るか、選択範囲の拡張に使うか。 |
 | `mouse-reporting` | マウス | ○ | 要求したターミナルアプリケーションにマウスイベントを報告するかどうか。 |
-| `mouse-scroll-multiplier` | マウス | △ | マウスホイールのスクロール量の倍率（`precision:`／`discrete:` のデバイス別指定も可）。 |
+| `mouse-scroll-multiplier` | マウス | ◎ | マウスホイールのスクロール量の倍率（`precision:`／`discrete:` のデバイス別指定も可）。 |
 | `background-opacity` | 背景 | ◎ | ウィンドウ背景の不透明度（0 で透明、1 で不透明）。 |
 | `background-opacity-cells` | 背景 | ○ | 明示的な背景色を持つセルにも `background-opacity` を適用するかどうか。 |
 | `background-blur` | 背景 | △ | 半透明ウィンドウの背後をぼかすかどうかと、その強さ。 |

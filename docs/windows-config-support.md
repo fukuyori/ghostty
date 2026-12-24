@@ -80,7 +80,7 @@ recorded. △ and ✕ are also judged from the code.
 | `scroll-to-bottom` | Terminal | ○ | When to scroll to the bottom: on `keystroke`, on new `output`, or both. |
 | `mouse-shift-capture` | Mouse | ○ | Whether Shift with a mouse click is sent to programs or used to extend the selection. |
 | `mouse-reporting` | Mouse | ○ | Whether terminal applications may receive mouse events when they request mouse reporting. |
-| `mouse-scroll-multiplier` | Mouse | △ | Multiplier for mouse wheel scroll distance, optionally separate for `precision:` and `discrete:` devices. |
+| `mouse-scroll-multiplier` | Mouse | ◎ | Multiplier for mouse wheel scroll distance, optionally separate for `precision:` and `discrete:` devices. |
 | `background-opacity` | Background | ◎ | Opacity of the window background, from 0 (transparent) to 1 (opaque). |
 | `background-opacity-cells` | Background | ○ | Whether `background-opacity` also applies to cells with an explicit background color. |
 | `background-blur` | Background | △ | Whether and how strongly to blur the background behind a translucent window. |
