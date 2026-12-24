@@ -1115,8 +1115,20 @@ it; the automatic PowerShell integration does not.
 BEL follows `bell-features`: `system` plays the Windows default sound,
 `attention` (default on) flashes the taskbar button until the window comes to
 the front, and `title` (default on) shows a bell before the tab and window
-title until the pane is focused or typed in. `audio` and `border` are not
-supported on Windows.
+title until the pane is focused or typed in. From `1.4.1-windows.3`, `audio`
+plays the file in `bell-audio-path` at `bell-audio-volume` (0.0 to 1.0,
+default 0.5):
+
+```
+bell-features = audio
+bell-audio-path = C:/Users/me/Music/bell.mp3
+bell-audio-volume = 0.3
+```
+
+Windows decodes the file, so it can be WAV, MP3 or AAC (m4a), or another
+format this Windows installation can play. A file that is missing or cannot be
+played is written to the diagnostic log only. The N editions of Windows need
+the Media Feature Pack. `border` is not supported on Windows.
 
 OSC 9, OSC 777, and BEL reach Gooztty only through the bundled
 `conpty.dll`/`OpenConsole.exe`. The ConPTY built into Windows drops them; OSC

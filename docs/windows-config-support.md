@@ -186,8 +186,8 @@ recorded. △ and ✕ are also judged from the code.
 | `custom-shader` | Rendering | ✕ | Paths to Shadertoy-compatible GLSL shaders run after the default shaders. |
 | `custom-shader-animation` | Rendering | ✕ | Whether custom shaders run an animation loop: when focused, `always`, or not at all. |
 | `bell-features` | Bell | △ | Which bell effects to use, such as `system`, `audio`, `attention`, `title`, and `border`. |
-| `bell-audio-path` | Bell | ✕ | Audio file played for the bell when the `audio` bell feature is enabled. |
-| `bell-audio-volume` | Bell | ✕ | Volume, from 0.0 to 1.0, of the bell audio file relative to the system volume. |
+| `bell-audio-path` | Bell | ◎ | Audio file played for the bell when the `audio` bell feature is enabled. |
+| `bell-audio-volume` | Bell | ◎ | Volume, from 0.0 to 1.0, of the bell audio file relative to the system volume. |
 | `app-notifications` | GTK | - | Which in-app notifications (toasts) to show, such as `clipboard-copy` and `config-reload`. |
 | `macos-non-native-fullscreen` | macOS | - | Whether macOS fullscreen uses a faster non-native mode instead of native fullscreen. |
 | `macos-window-buttons` | macOS | - | Whether the macOS titlebar window buttons (traffic lights) are visible. |

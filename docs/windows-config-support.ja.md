@@ -186,8 +186,8 @@ upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
 | `custom-shader` | 描画 | ✕ | 既定のシェーダーの後に実行する、Shadertoy 互換の GLSL シェーダーのパス。 |
 | `custom-shader-animation` | 描画 | ✕ | カスタムシェーダーのアニメーションループを動かす条件(フォーカス時、`always`、または無効)。 |
 | `bell-features` | ベル | △ | ベルが鳴ったときの動作(`system`、`audio`、`attention`、`title`、`border` など)。 |
-| `bell-audio-path` | ベル | ✕ | ベル機能 `audio` が有効なときに再生する音声ファイル。 |
-| `bell-audio-volume` | ベル | ✕ | システム音量に対するベル音声ファイルの音量(0.0〜1.0)。 |
+| `bell-audio-path` | ベル | ◎ | ベル機能 `audio` が有効なときに再生する音声ファイル。 |
+| `bell-audio-volume` | ベル | ◎ | システム音量に対するベル音声ファイルの音量(0.0〜1.0)。 |
 | `app-notifications` | GTK | - | 表示するアプリ内通知(トースト)の種類(`clipboard-copy`、`config-reload` など)。 |
 | `macos-non-native-fullscreen` | macOS | - | macOS のフルスクリーンにネイティブ方式ではなく高速な非ネイティブ方式を使うかどうか。 |
 | `macos-window-buttons` | macOS | - | macOS のタイトルバーのウィンドウボタン(信号機ボタン)を表示するかどうか。 |

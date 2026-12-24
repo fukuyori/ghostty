@@ -35,6 +35,8 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
 - `initial-window = false` starts without a window while a global keybinding
   is registered, and `quit-after-last-window-closed-delay` delays quitting
   (#63, `a57ab9bdc`).
+- The `audio` bell feature plays `bell-audio-path` at `bell-audio-volume`
+  (part of #51, `53c75f199`).
 
 ### Fixed
 
