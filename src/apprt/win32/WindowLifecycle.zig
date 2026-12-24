@@ -240,7 +240,10 @@ pub fn createWindow(self: *App, opts: Options) !void {
     try initCoreSurface(self, surface, opts, .window);
     TabBarAccessibility.sync(self, window, false, false);
     WindowLayout.layoutWindow(self, window);
-    if (!opts.quick) WindowState.showWindow(surface);
+    if (!opts.quick) {
+        WindowState.applyInitialPosition(surface);
+        WindowState.showWindow(surface);
+    }
 }
 
 pub fn newTab(self: *App, target: apprt.Target) !bool {

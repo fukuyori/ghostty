@@ -5,6 +5,30 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: window-position-x and window-position-y (N29, #56)
+
+- New windows open at the configured position, in device pixels from the
+  top-left corner of the primary monitor (owner's decision, 2026-12-24;
+  `quick-terminal-size` counts the same way). Both values must be set. Every
+  new window uses the position, as on macOS, where it also turns cascading
+  off. A restored session keeps its saved position, and the quick terminal
+  its own.
+- The window is kept inside the work area of the monitor nearest to the
+  configured point, not of the one it would cover most: near the bottom edge
+  that can be the monitor below. It is fitted twice, because arriving on a
+  monitor with another DPI changes its size.
+- The position is the outer rectangle of the window, which includes the
+  invisible resize border, as in the saved session.
+- `scripts/test-windows-window-position.ps1`: 10 of 10 checks passed on four
+  monitors, all at 96 DPI. A monitor with another DPI is operated on the
+  release candidate (N65).
+- `scripts/test-windows-window-state.ps1` stopped once at the IME key check
+  and then passed 12 of 12. The failed run wrote 307 times to the terminal by
+  that point and every other run 303 times, so input that the script did not
+  send had reached the test window.
+- Full tests: 4,567 passed, 94 skipped, one failed: the link test described
+  under N71 below. `window-step-resize` is decided separately.
+
 ## 2026-12-24: focus-follows-mouse (N61, #61)
 
 - With `focus-follows-mouse = true`, moving the pointer over another pane of
