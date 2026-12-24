@@ -218,7 +218,7 @@ comments on those issues.
 ### Next step
 
 Done: P0 to P3 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`f2236433b`. The first release candidate, `1.4.1-windows.2`, is fixed at
+`0accdf17e`. The first release candidate, `1.4.1-windows.2`, is fixed at
 `391ad3016`; later commits on `gooztty` change documentation, the third-party
 notices and their script, but no source of the executable.
 
@@ -252,7 +252,7 @@ rebuild into these directories.
    with `scripts\test-windows-cli-output.ps1` passed 14 of 14 on a Debug
    build. P4 is
    done (N31 and N61 below); P5 is done too
-   (N29, N28, N63 and N30 below); P6 continues with N70; N62, N32 and N33 are done.
+   (N29, N28, N63 and N30 below); of P6 only N73 is open; it waits for the owner to restart Gooztty.
 **N71 (tque #3754) is done** (2026-12-24, `windows` `196c21e06`, merged at
 `666b03c48`), for `1.4.1-windows.3`. `gooztty +version >> file` and every other
 action measured replaced the text already in the file, because the actions
@@ -327,8 +327,13 @@ overlay.
 of the touchpad. `scripts\test-windows-scroll.ps1` checks the wheel by itself;
 `-Touchpad` needs a person to scroll twice.
 
-N70 (#3660), the scrollbar check on OpenGL builds, comes after the first
-release. P4 and later follow the plan; most of it needs the real screen. The
+**N70 (tque #3660) is done** (2026-12-24, `windows` `0accdf17e`, merged at
+`af25bfddb`): the scrollbar check failed on OpenGL builds because the script
+scrolled before the output had finished. The bright background of OpenGL with
+`alpha-blending = native` is an upstream defect (sRGB encoded twice) and is not
+changed; D3D11 is not affected.
+
+P4 and later follow the plan; most of it needs the real screen. The
 Kitty drag and drop protocol starts after upstream connects it to the shared
 application layer (Section 6 of the plan). The owner has not decided whether
 the `zig` on `PATH` (0.17.1) should return to 0.17.0.
