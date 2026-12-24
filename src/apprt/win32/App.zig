@@ -25,6 +25,7 @@ const ConfigActions = @import("ConfigActions.zig");
 const DeferredActions = @import("DeferredActions.zig");
 const DirectComposition = @import("DirectComposition.zig");
 const Surface = @import("Surface.zig");
+const SplitDim = @import("SplitDim.zig");
 const SplitDivider = @import("SplitDivider.zig");
 const TabBarController = @import("TabBarController.zig");
 const TabBarAccessibility = @import("TabBarAccessibility.zig");
@@ -650,6 +651,7 @@ pub fn redrawInspector(_: *App, surface: *Surface) void {
 pub fn focusSearchPane(self: *App, surface: *Surface) void {
     const window = self.windowForSurface(surface) orelse return;
     _ = window.setFocusedSurface(surface);
+    SplitDim.update(self, window);
     if (surface.core_surface) |core| self.core_app.focusSurface(core);
     _ = win32.SetWindowLongPtrW(window.hwnd, win32.GWLP_USERDATA, @bitCast(@intFromPtr(surface)));
     surface.syncTitle();

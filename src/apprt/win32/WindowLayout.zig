@@ -10,6 +10,7 @@ const App = @import("App.zig");
 const WndProc = @import("WndProc.zig");
 const TabBarController = @import("TabBarController.zig");
 const Surface = @import("Surface.zig");
+const SplitDim = @import("SplitDim.zig");
 const SplitDivider = @import("SplitDivider.zig");
 const TabBar = @import("TabBar.zig");
 const Window = @import("Window.zig");
@@ -112,6 +113,7 @@ pub fn layoutWindow(self: *App, window: *Window) void {
     }
 
     SplitDivider.layout(self, window, content_bounds, divider_gap);
+    SplitDim.update(self, window);
 }
 
 pub fn tabBarVisible(self: *const App, window: *const Window) bool {

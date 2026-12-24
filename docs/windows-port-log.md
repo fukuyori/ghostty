@@ -5,6 +5,27 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Split divider color and dimming of unfocused panes (N31, #55)
+
+- `split-divider-color` sets the divider color. Under the pointer the color
+  is mixed with the foreground at 50%, so the hover feedback stays visible.
+- `unfocused-split-opacity` and `unfocused-split-fill` dim every visible pane
+  of a split tab except the last focused one. The default opacity of 0.7 now
+  takes effect, as upstream; `1` turns dimming off.
+- Each dimmed pane is covered by a layered popup owned by the terminal
+  window, transparent to the pointer and placed below the pane's scrollbar
+  (`SplitDim.zig`). It does not depend on the renderer. The last focused pane
+  stays undimmed while another window is active, as on macOS.
+- High contrast keeps the system divider colors and does not dim.
+- `scripts/test-windows-split-dim.ps1` compares pixels on the screen: 15 of
+  15 checks passed (split, focus change, zoom, tabs, move, minimize and
+  restore, reload of all three options, opacity 1, clean exit).
+  `scripts/test-windows-window-state.ps1` passed on four monitors at 96 DPI.
+- The high contrast behavior is covered by unit tests. Its display and the
+  quick terminal are operated on the release candidate (N65).
+- Full tests: 4,565 passed, 94 skipped, one failed: the link test described
+  under N71 below, in the same session with the same status.
+
 ## 2026-12-24: The installer no longer starts the terminal (N72)
 
 - A terminal started from the last page of the installer refused to follow
