@@ -235,8 +235,8 @@ A first candidate at `846adb1f7` was dropped because of N75 (window size on
 scaled monitors, tque #3839). N76 (tque #3840), a Debug assertion when a window
 closes while its font changes, comes after this release.
 
-Next: N65 on this candidate, then N66 (soak) and N67 (artifacts the owner builds
-with `-Sign`).
+N65 is complete on this candidate (2026-12-24). Next: N66 (soak), then N67
+(artifacts the owner builds with `-Sign`).
 
 1. **N58 (tque #1631), the 180-minute soak: done on 2026-12-24.** 1764 of
    1764 runs passed, each with a graceful exit, and no candidate process was
