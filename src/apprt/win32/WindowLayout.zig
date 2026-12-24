@@ -110,6 +110,7 @@ pub fn layoutWindow(self: *App, window: *Window) void {
         if (!visible) {
             if (surface.scrollbar) |bar| bar.hide();
             surface.resize_overlay.hide();
+            surface.link_preview.hide();
         }
     }
 
@@ -117,6 +118,7 @@ pub fn layoutWindow(self: *App, window: *Window) void {
     SplitDim.update(self, window);
     for (rects[0..count]) |entry| {
         entry.view.resize_overlay.layout(self, entry.view, entry.rect.width, entry.rect.height);
+        entry.view.link_preview.layout(entry.view);
     }
 }
 

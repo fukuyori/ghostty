@@ -62,6 +62,11 @@ pub fn perform(
         },
         .mouse_shape => return Mouse.setShape(target, value),
         .mouse_visibility => return Mouse.setVisibility(target, value),
+        .mouse_over_link => {
+            const surface = App.targetSurface(target) orelse return false;
+            surface.link_preview.update(self, surface, value.url);
+            return true;
+        },
         .prompt_title => return try TabTitles.promptTitle(self, target, value),
         .toggle_command_palette => return CommandPalette.requestShow(target),
         .new_window => {
