@@ -2583,6 +2583,8 @@ fn setCellSize(self: *Surface, size: rendererpkg.CellSize) !void {
     self.size.cell = size;
     self.balancePaddingIfNeeded();
 
+    self.forgetBlankClick();
+
     // Notify the terminal
     self.queueIo(.{ .resize = self.size }, .unlocked);
 
@@ -2705,6 +2707,8 @@ fn resize(self: *Surface, size: rendererpkg.ScreenSize) !void {
             "set. Is your padding reasonable?", .{});
     }
 
+    self.forgetBlankClick();
+
     // Mail the IO thread
     self.queueIo(.{ .resize = self.size }, .unlocked);
 
@@ -2717,6 +2721,29 @@ fn resize(self: *Surface, size: rendererpkg.ScreenSize) !void {
     self.queueRender() catch |err| {
         log.warn("failed to notify renderer of resize err={}", .{err});
     };
+}
+
+/// Fewer rows trim the blank rows at the bottom first, but only up to a
+/// tracked pin. The last click is one, so a click on the empty part of the
+/// screen, such as to focus a pane, would push the text into the scrollback.
+/// Windows only: upstream has the same defect.
+fn forgetBlankClick(self: *Surface) void {
+    if (comptime builtin.os.tag != .windows) return;
+    if (self.mouse.click_state[@backingInt(input.MouseButton.left)] == .press) return;
+    self.renderer_state.mutex.lockUncancelable(global.io());
+    defer self.renderer_state.mutex.unlock(global.io());
+    resetBlankClick(&self.mouse.selection_gesture, self.renderer_state.terminal);
+}
+
+/// A selection keeps its click, because Shift+click extends it from there.
+fn resetBlankClick(gesture: *terminal.SelectionGesture, t: *terminal.Terminal) void {
+    const pin = gesture.left_click_pin orelse return;
+    const key = gesture.left_click_screen;
+    if (t.screens.generation(key) != gesture.left_click_screen_generation) return;
+    const screen = t.screens.get(key) orelse return;
+    if (screen.selection != null or
+        terminal.Cell.hasTextAny(pin.cells(.all))) return;
+    gesture.reset(t);
 }
 
 /// Recalculate the balanced padding if needed.
@@ -6924,5 +6951,50 @@ test "promptClickRelativeRow" {
             pages.pointFromPin(.viewport, prompt) == null,
         );
         try testing.expectEqual(case.expected, promptClickRelativeRow(&pages, prompt, click));
+    }
+}
+
+test "resetBlankClick lets fewer rows keep the text in view" {
+    const testing = std.testing;
+    const alloc = testing.allocator;
+    const Case = struct {
+        click_y: u32,
+        select: bool = false,
+        kept: bool,
+        cursor_y: u32,
+    };
+    for ([_]Case{
+        // Blank rows below the text: the click is dropped.
+        .{ .click_y = 7, .kept = false, .cursor_y = 1 },
+        // A row with text stays anyway.
+        .{ .click_y = 0, .kept = true, .cursor_y = 1 },
+        // The click anchors a selection.
+        .{ .click_y = 7, .select = true, .kept = true, .cursor_y = 0 },
+    }) |case| {
+        var t: terminal.Terminal = try .init(testing.io, alloc, .{ .cols = 10, .rows = 10 });
+        defer t.deinit(alloc);
+        var gesture: terminal.SelectionGesture = .init;
+        defer gesture.deinit(&t);
+        try t.printString("one\ntwo");
+
+        const screen = t.screens.active;
+        const pin = screen.pages.pin(.{ .active = .{ .x = 2, .y = case.click_y } }).?;
+        _ = try gesture.press(&t, .{
+            .time = null,
+            .pin = pin,
+            .xpos = 0,
+            .ypos = 0,
+            .max_distance = 1,
+            .repeat_interval = 0,
+            .word_boundary_codepoints = &.{},
+        });
+        if (case.select) try screen.select(.init(pin, pin, false));
+
+        resetBlankClick(&gesture, &t);
+        try testing.expectEqual(case.kept, gesture.left_click_pin != null);
+        try testing.expectEqual(case.kept, gesture.left_click_count == 1);
+
+        try t.resize(alloc, .{ .cols = 10, .rows = 4 });
+        try testing.expectEqual(case.cursor_y, screen.cursor.y);
     }
 }
