@@ -3016,3 +3016,4 @@ P3A (2026-11-01) brought N08, N09, N10 and N12 into November; all four are done.
 - On the candidate executables: the window-state test with all options, GPU recovery and power resume, parity with and without directory inheritance, configuration diagnostics, IME position, theme and tab checks 28 of 28, and `+ssh` 7 of 7 passed.
 - Lifecycle: 33 of 37 cases passed on the hook Release build. The other four need to own the IPC endpoint, which the owner's running Gooztty held; on a Debug build of the same source, which has its own endpoint, all 38 cases passed, including those four.
 - Physical checks by the owner on the candidate (2026-12-23): keyboard, mouse, Japanese IME, DPI, and images and emoji, no problems. N57 is complete.
+- 180-minute soak on the candidate (N58, 2026-12-24): 1764 of 1764 runs passed, each with a graceful exit, and no candidate process was left (`zig-out/logs/n58-soak-391ad30.json`).

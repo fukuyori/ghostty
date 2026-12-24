@@ -94,9 +94,23 @@
     "src/brand.zig",
     "dist/windows icon files and version.txt"
   ],
+  "Soak": {
+    "Task": "N58",
+    "Command": "scripts/test-windows-soak.ps1 -Executable zig-out/n56-candidate-normal/bin/gooztty.exe -DurationMinutes 180",
+    "StartedAt": "2026-12-24T08:48:10+09:00",
+    "ElapsedSeconds": 10804,
+    "Completed": true,
+    "TotalRuns": 1764,
+    "PassedRuns": 1764,
+    "FailedRuns": 0,
+    "NonGracefulExits": 0,
+    "LeftoverCandidateProcesses": 0,
+    "ExecutableSha256": "FD35A45F16B315204FA6B6BA148CF29FD145594C2FB4E8E05CBDFF72C4247CFA",
+    "Summary": "zig-out/logs/n58-soak-391ad30.json",
+    "SummarySha256": "CA7C90008A0E4059B64B55982E76B48035C355254B298EB75B79E85CEFF79E57"
+  },
   "NotIncluded": [
     "Common matrix, physical input, IME, DPI and display acceptance: N57",
-    "180-minute soak: N58",
     "Signed installer and ZIP made by the owner: N59"
   ],
   "Notes": [

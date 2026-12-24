@@ -217,7 +217,7 @@ comments on those issues.
 
 ### Next step
 
-Done: P0 to P3, N56 and N57. `main` is at `d898337d1` (D3), `windows` at
+Done: P0 to P3, N56, N57 and N58. `main` is at `d898337d1` (D3), `windows` at
 `152d52497`. The first release candidate, `1.4.1-windows.2`, is fixed at
 `391ad3016`; later commits on `gooztty` change documentation, the third-party
 notices and their script, but no source of the executable.
@@ -230,18 +230,16 @@ notices and their script, but no source of the executable.
 The [ledger](windows-december-candidate-391ad30.json) has the rest. Do not
 rebuild into these directories.
 
-1. **N58 (tque #1631), the 180-minute soak.** Waits for the owner to give
-   the machine for three hours; start it only when the owner says so. The
-   screen is in use throughout, and the machine must not lock or sleep. The
-   run stops at the first failure. Check the hash, then run in the main
-   checkout:
+1. **N58 (tque #1631), the 180-minute soak: done on 2026-12-24.** 1764 of
+   1764 runs passed, each with a graceful exit, and no candidate process was
+   left (`zig-out\logs\n58-soak-391ad30.json`). The owner's installed Gooztty
+   ran alongside it. The command, to be reused for N66 with its candidate:
 
    ```powershell
    .\scripts\test-windows-soak.ps1 -Executable zig-out\n56-candidate-normal\bin\gooztty.exe -DurationMinutes 180
    ```
 
-   Passing means exit code 0, `Completed` true in the JSON summary, every
-   iteration passed and no candidate process left.
+   The screen is in use throughout, and the machine must not lock or sleep.
 2. **N59 (#1632), acceptance.** The owner builds the installer and archive
    with `-Sign`; then check the artifacts and the release documents against
    the [checklist](version-update-checklist.md).
