@@ -5,6 +5,29 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Bell sound (N62, #51)
+
+- The `audio` bell feature plays `bell-audio-path` at `bell-audio-volume`
+  with the Media Foundation media engine (owner's decision, 2026-12-24,
+  against WAV only). One engine is kept; a bell during the sound starts it
+  again, as GTK does. `BellAudio.zig` holds it.
+- `mfplat.dll` is loaded on the first bell, from the system directory. The N
+  editions of Windows lack it, and the application must still start there.
+- The volume is that of the audio stream. The level of the application in the
+  Windows volume mixer stays as the user set it.
+- A missing required file is logged once until it appears; a missing optional
+  file is not logged. A file that cannot be played is logged and tried again
+  on the next bell. Neither shows a window.
+- The bell border is not part of this change; #51 stays open for it.
+- `scripts/test-windows-bell-audio.ps1`: 15 of 15 checks passed. It reads the
+  peak meter of the process and, for the volume, of the playback device:
+  0.1 at volume 1, 0.025 at volume 0.25. WAV, MP3 and AAC (m4a) are checked;
+  FLAC and Ogg Vorbis also played on this Windows 11 installation.
+- The GUI scripts of 2026-12-24 and `scripts/test-windows-window-state.ps1`
+  passed.
+- Full tests: 4,573 passed, 94 skipped, one failed: the link test described
+  under N71 below.
+
 ## 2026-12-24: Starting without a window and the quit delay (N30, #63)
 
 - `initial-window = false` starts without a window while at least one global

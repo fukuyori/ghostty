@@ -5,8 +5,9 @@
 //!   foreground, when the window is not already in front.
 //! - `title`: a bell emoji before the tab and window title until the pane is
 //!   focused or typed in.
+//! - `audio`: `bell-audio-path` at `bell-audio-volume`; see BellAudio.zig.
 //!
-//! `audio` and `border` are not supported on Windows.
+//! `border` is not supported on Windows.
 const std = @import("std");
 const win32 = @import("win32").everything;
 const App = @import("App.zig");
@@ -22,6 +23,12 @@ pub fn ring(app: *App, surface: *Surface) void {
     const foreground = win32.GetForegroundWindow() == window.hwnd;
 
     if (features.system) _ = win32.MessageBeep(0); // MB_OK: default sound
+
+    if (features.audio) {
+        if (app.config.@"bell-audio-path") |path| {
+            app.bell_audio.play(app.alloc, path, app.config.@"bell-audio-volume");
+        }
+    }
 
     if (features.attention and !foreground) {
         var info: win32.FLASHWINFO = .{

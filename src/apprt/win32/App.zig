@@ -42,6 +42,7 @@ const CommandPalette = @import("CommandPalette.zig");
 const FileDrop = @import("FileDrop.zig");
 const GlobalHotkeys = @import("GlobalHotkeys.zig");
 const Bell = @import("Bell.zig");
+const BellAudio = @import("BellAudio.zig");
 const ColorScheme = @import("ColorScheme.zig");
 const Titlebar = @import("Titlebar.zig");
 const Notifications = @import("Notifications.zig");
@@ -132,6 +133,7 @@ quick_terminal: QuickTerminal.State = .{},
 /// Quitting after quit-after-last-window-closed-delay. See QuitTimer.zig.
 quit_timer_active: bool = false,
 notifications: Notifications = .{},
+bell_audio: BellAudio = .{},
 
 pub fn init(
     self: *App,
@@ -512,6 +514,8 @@ pub fn terminate(self: *App) void {
     self.notifications.deinit();
     self.global_hotkeys.unregister();
     self.destroyWakeupWindow();
+    // COM belongs to the taskbar runtime and must outlive the bell.
+    self.bell_audio.deinit(self.alloc);
     self.taskbar_progress_runtime.deinit();
     self.backdrop_runtime.deinit();
     self.config.deinit();
