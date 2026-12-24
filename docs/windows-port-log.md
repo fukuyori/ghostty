@@ -5,6 +5,31 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Grid size shown while resizing (N63, #60)
+
+- A pane that changes its size shows its columns and rows for
+  `resize-overlay-duration`, at `resize-overlay-position`. With several panes
+  each resized pane has its own label. All three options apply after a
+  configuration reload.
+- `after-first` (the default) ignores the first 250 ms after a pane appears,
+  the delay GTK uses, so a new window, tab or split pane shows no label.
+- The label is a popup owned by the terminal window (`ResizeOverlay.zig`),
+  transparent to the pointer and to focus, above the dimming of N31. It
+  follows a moved window and disappears with its tab. High contrast uses the
+  system colors.
+- Opening the search bar is not a resize, although it takes rows from the
+  terminal: GTK and macOS draw the search bar over the terminal.
+- `scripts/test-windows-resize-overlay.ps1`: 20 of 20 checks passed in three
+  runs in a row, at 96 DPI; the captures were inspected. The first run found
+  that a label on screen kept its old text when a reload to `never` was
+  followed by a resize. The label is now removed.
+- `scripts/test-windows-window-state.ps1`, `-window-position.ps1` (10 of 10),
+  `-split-dim.ps1` (15 of 15), `-focus-follows-mouse.ps1` (18 of 18) and
+  `-title-size.ps1` (17 of 17) passed. Another DPI and high contrast are
+  operated on the release candidate (N65).
+- Full tests: 4,571 passed, 94 skipped, one failed: the link test described
+  under N71 below.
+
 ## 2026-12-24: Window title actions and minimum window size (N28, part of #25)
 
 - `set_window_title` sets the caption of the window over the title of the
