@@ -31,7 +31,10 @@ const window_layout = @import("win32/WindowLayout.zig");
 const window_lifecycle = @import("win32/WindowLifecycle.zig");
 const wnd_proc = @import("win32/WndProc.zig");
 
+const bell_audio = @import("win32/BellAudio.zig");
+
 test {
+    _ = bell_audio;
     _ = command_palette;
     _ = config_actions;
     _ = deferred_actions;
