@@ -181,7 +181,7 @@ N番号は2026-11の計画までのN47の次から振る。2026-11以前から�
 | N27 | #27 | — | `+edit-config`を`CreateProcess`で実装する。エディターの終了を待つかどうかを決める |
 | N28 | #25の一部 | — | `copy_title_to_clipboard`、`set_window_title`、最小ウィンドウサイズ（`WM_GETMINMAXINFO`）。完了（2026-12-24、`windows`=`64eb9c60c`、`gooztty`=マージ`141a40dba`） |
 | N29 | #56 | — | `window-position-x/y`を作業領域とDPIを考慮して適用する。`window-step-resize`は別に判断する。単位は画面の実際のピクセル（決定、2026-12-24）。完了（2026-12-24、`windows`=`a99cfdea0`、`gooztty`=マージ`2d0f59296`） |
-| N30 | #63 | — | `quit-after-last-window-closed-delay`と`initial-window = false` |
+| N30 | #63 | — | `quit-after-last-window-closed-delay`と`initial-window = false`。`global:`のキーが登録されていないときはウィンドウを開いて理由を表示する（決定、2026-12-24）。完了（2026-12-24、`windows`=`a57ab9bdc`、`gooztty`=マージ`abac6e56a`） |
 | N31 | #55 | — | `split-divider-color`（ハイコントラスト時はシステム色のまま）と、非フォーカスのペインの減光（`unfocused-split-opacity`・`unfocused-split-fill`）。分割、ズーム、設定再読込で確認する。完了（2026-12-24、`windows`=`2d1b1765e`、`gooztty`=マージ`01ea37e86`） |
 | N32 | #65 | — | link previews（ホバー中のURLの表示） |
 | N33 | #53 | — | `mouse-scroll-multiplier`のprecision。高精度タッチパッドの判別を調べてから実装する |

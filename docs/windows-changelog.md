@@ -32,6 +32,9 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
   the columns and rows of a pane are shown while it is resized. This is new
   default behavior; `resize-overlay = never` turns it off (#60,
   `875f48065`).
+- `initial-window = false` starts without a window while a global keybinding
+  is registered, and `quit-after-last-window-closed-delay` delays quitting
+  (#63, `a57ab9bdc`).
 
 ### Fixed
 

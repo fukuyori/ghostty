@@ -163,8 +163,8 @@ upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
 | `config-default-files` | 設定 | ◎ | 既定の設定ファイルパスを読み込むかどうか(コマンドラインでのみ指定可能)。 |
 | `confirm-close-surface` | 起動・終了 | ◎ | サーフェスを閉じる前に確認するかどうか(`true`、`false`、`always`)。 |
 | `quit-after-last-window-closed` | 起動・終了 | ◎ | 最後のサーフェスを閉じた後にアプリケーションを終了するかどうか。 |
-| `quit-after-last-window-closed-delay` | 起動・終了 | ✕ | `quit-after-last-window-closed` が `true` のとき、最後のサーフェスを閉じてから Gooztty が終了するまでの時間。 |
-| `initial-window` | 起動・終了 | ✕ | Gooztty の起動時に最初のウィンドウを作成するかどうか。 |
+| `quit-after-last-window-closed-delay` | 起動・終了 | ◎ | `quit-after-last-window-closed` が `true` のとき、最後のサーフェスを閉じてから Gooztty が終了するまでの時間。 |
+| `initial-window` | 起動・終了 | ◎ | Gooztty の起動時に最初のウィンドウを作成するかどうか。 |
 | `undo-timeout` | 起動・終了 | ✕ | 各操作を取り消し可能なまま取り消し履歴に保持する時間。 |
 | `quick-terminal-position` | Quick terminal | ◎ | クイックターミナルの画面上の位置(`top`、`bottom`、`left`、`right`、`center`)。 |
 | `quick-terminal-size` | Quick terminal | ◎ | クイックターミナルのサイズ(画面に対する割合またはピクセル数)。 |

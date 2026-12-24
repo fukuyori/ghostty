@@ -163,8 +163,8 @@ recorded. △ and ✕ are also judged from the code.
 | `config-default-files` | Config | ◎ | Whether the default configuration file paths are loaded; settable only on the command line. |
 | `confirm-close-surface` | Lifecycle | ◎ | Whether to confirm before closing a surface: `true`, `false`, or `always`. |
 | `quit-after-last-window-closed` | Lifecycle | ◎ | Whether the application quits after the last surface is closed. |
-| `quit-after-last-window-closed-delay` | Lifecycle | ✕ | How long Gooztty keeps running after the last surface closes, when `quit-after-last-window-closed` is `true`. |
-| `initial-window` | Lifecycle | ✕ | Whether an initial window is created when Gooztty starts. |
+| `quit-after-last-window-closed-delay` | Lifecycle | ◎ | How long Gooztty keeps running after the last surface closes, when `quit-after-last-window-closed` is `true`. |
+| `initial-window` | Lifecycle | ◎ | Whether an initial window is created when Gooztty starts. |
 | `undo-timeout` | Lifecycle | ✕ | How long each undoable operation remains available on the undo stack. |
 | `quick-terminal-position` | Quick terminal | ◎ | Screen position of the quick terminal: `top`, `bottom`, `left`, `right`, or `center`. |
 | `quick-terminal-size` | Quick terminal | ◎ | Size of the quick terminal as a percentage of the screen or in pixels. |

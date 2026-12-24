@@ -218,7 +218,7 @@ comments on those issues.
 ### Next step
 
 Done: P0 to P3 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`875f48065`. The first release candidate, `1.4.1-windows.2`, is fixed at
+`a57ab9bdc`. The first release candidate, `1.4.1-windows.2`, is fixed at
 `391ad3016`; later commits on `gooztty` change documentation, the third-party
 notices and their script, but no source of the executable.
 
@@ -251,8 +251,8 @@ rebuild into these directories.
    `12ebf8358`) and N27 (#27, `152d52497`) for `1.4.1-windows.3`; the recheck
    with `scripts\test-windows-cli-output.ps1` passed 14 of 14 on a Debug
    build. P4 is
-   done (N31 and N61 below); P5 is in progress: N29,
-   N28 and N63 are done, N30 (#63) remains.
+   done (N31 and N61 below); P5 is done too
+   (N29, N28, N63 and N30 below); P6 continues with N62.
 **N71 (tque #3754) is done** (2026-12-24, `windows` `196c21e06`, merged at
 `666b03c48`), for `1.4.1-windows.3`. `gooztty +version >> file` and every other
 action measured replaced the text already in the file, because the actions
@@ -299,6 +299,12 @@ not keep the window title. #25 stays open for the other actions.
 resize overlay (`windows` `875f48065`, merged at `009274db2`).
 `scripts\test-windows-resize-overlay.ps1` checks it in about ten seconds. High
 contrast and a monitor with another DPI are operated on the candidate in N65.
+
+**N30 (tque #1639, #63) is done** (2026-12-24), for `1.4.1-windows.3`:
+`initial-window` and `quit-after-last-window-closed-delay` (`windows`
+`a57ab9bdc`, merged at `abac6e56a`). Without a registered global keybinding
+`initial-window = false` still opens a window and says why (owner's decision).
+`scripts\test-windows-lifetime.ps1` checks both; `-Part Hidden` needs no screen.
 
 N70 (#3660), the scrollbar check on OpenGL builds, comes after the first
 release. P4 and later follow the plan; most of it needs the real screen. The

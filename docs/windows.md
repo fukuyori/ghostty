@@ -1067,6 +1067,19 @@ quits; when a process is still running it asks first, and declining shows the
 quick terminal again. The
 `+toggle-quick-terminal` command is not supported on Windows.
 
+From `1.4.1-windows.3`:
+
+- `initial-window = false` starts Gooztty without a window, for example to have
+  the quick terminal ready after signing in. It needs at least one registered
+  global keybinding; without one, Gooztty opens a window and shows a message.
+  `-e`, `--command`, `--initial-command` or `--working-directory` on the
+  command line still opens a window. A start without a window does not
+  restore the saved session, and closing a window opened later replaces it.
+- With `quit-after-last-window-closed = true`,
+  `quit-after-last-window-closed-delay` keeps Gooztty running for that time
+  after the last window closes, one second at least. A new window ends the
+  wait.
+
 ## Desktop Notifications and Bell (1.3.2-windows.16)
 
 Programs can show Windows toast notifications with OSC 9 and OSC 777
