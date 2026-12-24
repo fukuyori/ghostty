@@ -7,6 +7,8 @@ Runs +validate-config and +explain-config with standard output and standard
 error redirected to pipes, then to files, and checks the exit codes and the
 output. Then runs +edit-config with stand-in editors on a temporary
 configuration directory; the batch file ones open a console window briefly.
+Last, appends the output of the actions to files with >> and 2>> from a batch
+file and checks that the text already in them stays.
 
 .PARAMETER Executable
 The executable to test.
@@ -114,5 +116,53 @@ foreach ($edit in $edits) {
     "$($edit.Name): passed=$passed exit=$($result.Exit)"
 }
 
+# Appending. An action that writes from the start of the file, instead of the
+# position cmd left it at, replaces the text that is already there.
+$marker = "existing text`r`n"
+$appends = @(
+    @{ Arguments = '+version'; Stream = 1; Text = 'Version' }
+    @{ Arguments = '+help'; Stream = 1; Text = 'Usage: ' }
+    @{ Arguments = '+version --help'; Stream = 1; Text = '\w' }
+    @{ Arguments = '+list-actions'; Stream = 1; Text = 'new_tab' }
+    @{ Arguments = '+list-colors'; Stream = 1; Text = 'white' }
+    @{ Arguments = '+list-fonts'; Stream = 1; Text = '\w' }
+    @{ Arguments = '+list-keybinds --default'; Stream = 1; Text = 'new_tab' }
+    @{ Arguments = '+show-config --default'; Stream = 1; Text = 'font-size' }
+    @{ Arguments = '+show-face --string=a'; Stream = 1; Text = '\w' }
+    @{ Arguments = '+explain-config font-size'; Stream = 1; Text = 'Font size in points' }
+    @{ Arguments = "+validate-config `"--config-file=$bad`""; Stream = 1; Text = 'font-size: invalid value' }
+    @{ Arguments = '+explain-config'; Stream = 2; Text = 'Usage: ' }
+    @{ Arguments = '+list-themes'; Stream = 2; Text = '\w' }
+    @{ Arguments = '+edit-config'; Stream = 2; Text = 'EDITOR' }
+    @{ Arguments = '+no-such-action'; Stream = 2; Text = 'unknown CLI action' }
+)
+$batch = Join-Path $directory 'append.cmd'
+$target = Join-Path $directory 'append.txt'
+function Invoke-Batch([string]$Command) {
+    # A batch file waits for a GUI subsystem executable; a prompt does not.
+    [IO.File]::WriteAllText($batch, "@$Command`r`n")
+    $info = [Diagnostics.ProcessStartInfo]::new($env:ComSpec, "/d /c `"`"$batch`"`"")
+    $info.UseShellExecute = $false
+    $info.CreateNoWindow = $true
+    foreach ($name in 'VISUAL', 'EDITOR') { $info.Environment[$name] = '' }
+    $info.Environment['XDG_CONFIG_HOME'] = $config
+    $process = [Diagnostics.Process]::Start($info)
+    if (-not $process.WaitForExit(30000)) { $process.Kill($true); throw "Timed out: $Command" }
+}
+foreach ($append in $appends) {
+    [IO.File]::WriteAllText($target, $marker)
+    $redirect = if ($append.Stream -eq 1) { ">> `"$target`" 2>nul" } else { ">nul 2>> `"$target`"" }
+    Invoke-Batch "`"$exe`" $($append.Arguments) $redirect"
+    $text = [IO.File]::ReadAllText($target)
+    $passed = $text.StartsWith($marker) -and $text.Substring($marker.Length) -match $append.Text
+    if (-not $passed) { $failed++ }
+    "append, $($append.Arguments -replace '".*', '...'): passed=$passed"
+}
+# Two commands that share one redirection must not overwrite each other.
+Invoke-Batch "(`"$exe`" +version & `"$exe`" +version) > `"$target`" 2>nul"
+$count = [regex]::Matches([IO.File]::ReadAllText($target), '(?m)^Version').Count
+if ($count -ne 2) { $failed++ }
+"one file for two commands: passed=$($count -eq 2)"
+
 if ($failed) { throw "$failed checks failed; see $directory" }
-"All $($cases.Count * 2 + $edits.Count) checks passed."
+"All $($cases.Count * 2 + $edits.Count + $appends.Count + 1) checks passed."
