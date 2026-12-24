@@ -9,6 +9,7 @@ const configpkg = @import("../config.zig");
 const font = @import("../font/main.zig");
 const rendererpkg = @import("../renderer.zig");
 const build_config = @import("../build_config.zig");
+const DeviceLossWatch = @import("../apprt/win32/DeviceLossWatch.zig");
 const DirectComposition = @import("../apprt/win32/DirectComposition.zig");
 const log = std.log.scoped(.d3d11);
 
@@ -32,6 +33,7 @@ pub const swap_chain_count = 1;
 
 surface: *apprt.Surface,
 presenter: ?DirectComposition,
+loss_watch: ?DeviceLossWatch,
 default_sampler: ?Sampler,
 blending: configpkg.Config.AlphaBlending,
 last_target: ?Target = null,
@@ -49,12 +51,14 @@ pub fn init(_: Allocator, _: *const Device, opts: rendererpkg.Options) !D3D11 {
     return .{
         .surface = opts.rt_surface,
         .presenter = presenter,
+        .loss_watch = .init(opts.rt_surface.hwnd, presenter.device),
         .default_sampler = default_sampler,
         .blending = opts.config.blending,
     };
 }
 
 pub fn deinit(self: *D3D11) void {
+    if (self.loss_watch) |*watch| watch.deinit();
     if (self.default_sampler) |*sampler| sampler.deinit();
     if (self.presenter) |*presenter| presenter.deinit();
     self.* = undefined;
@@ -76,6 +80,10 @@ pub fn recover(self: *D3D11) !void {
 
     const size = try self.surface.getSize();
 
+    if (self.loss_watch) |*watch| {
+        watch.deinit();
+        self.loss_watch = null;
+    }
     if (self.default_sampler) |*sampler| {
         sampler.deinit();
         self.default_sampler = null;
@@ -96,6 +104,20 @@ pub fn recover(self: *D3D11) !void {
 
     self.presenter = presenter;
     self.default_sampler = default_sampler;
+    self.loss_watch = .init(self.surface.hwnd, presenter.device);
+}
+
+/// Test hook: empty the window and, if `lost`, report the device as lost
+/// until it is recreated. The caller holds the draw mutex.
+pub fn simulateDeviceLoss(self: *D3D11, lost: bool, notify: bool) void {
+    if (comptime !build_config.win32_test_hooks) return;
+    const presenter = if (self.presenter) |*value| value else return;
+    presenter.clear(.{ 0, 0, 0, 0 }) catch {};
+    presenter.present(0) catch {};
+    presenter.test_lost = lost;
+    if (notify) if (self.loss_watch) |watch| {
+        _ = win32.SetEvent(watch.event);
+    };
 }
 
 /// Notify the opt-in Windows regression hook after every successful rebuild.

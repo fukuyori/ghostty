@@ -17,6 +17,8 @@ back_buffer: ?D3D11Target,
 composition_device: *win32.IDCompositionDevice,
 composition_target: *win32.IDCompositionTarget,
 composition_visual: *win32.IDCompositionVisual,
+/// Set by the regression hook that simulates a lost device.
+test_lost: bool = false,
 
 pub const Error = error{
     CreateD3DDevice,
@@ -230,11 +232,12 @@ pub fn presentTarget(
 /// preparation failures reach the renderer as generic buffer and texture
 /// errors, so the renderer asks the device directly after a failed frame.
 pub fn deviceLost(self: *const Self) bool {
-    return isDeviceLostHresult(self.device.GetDeviceRemovedReason());
+    return self.test_lost or isDeviceLostHresult(self.device.GetDeviceRemovedReason());
 }
 
 /// Submit the current back buffer to DirectComposition.
 pub fn present(self: *Self, sync_interval: u32) Error!void {
+    if (self.test_lost) return error.DeviceLost;
     const result = self.swap_chain.IDXGISwapChain.Present(sync_interval, 0);
     if (win32.SUCCEEDED(result)) return;
 

@@ -11,6 +11,7 @@ const Keyboard = @import("Keyboard.zig");
 const Mouse = @import("Mouse.zig");
 const NativeWindow = @import("NativeWindow.zig");
 const QuickTerminal = @import("QuickTerminal.zig");
+const DeviceLossWatch = @import("DeviceLossWatch.zig");
 const Recovery = @import("Recovery.zig");
 const App = @import("App.zig");
 const Window = @import("Window.zig");
@@ -126,8 +127,13 @@ pub fn wndProc(
             }
             return 0;
         },
+        DeviceLossWatch.WM_DEVICE_LOST => return Recovery.deviceLost(hwnd),
         Recovery.WM_TEST_RECOVER_RENDERER => return Recovery.testRecoverRenderer(hwnd, msg, wparam, lparam),
         Recovery.WM_TEST_RECOVERY_STATUS => return Recovery.testRecoveryStatus(hwnd, msg, wparam, lparam),
+        win32.WM_DWMCOMPOSITIONCHANGED => {
+            Recovery.compositionChanged(hwnd);
+            return win32.DefWindowProcW(hwnd, msg, wparam, lparam);
+        },
         win32.WM_POWERBROADCAST => return Recovery.powerBroadcast(hwnd, wparam),
         win32.WM_GETMINMAXINFO => {
             const result = win32.DefWindowProcW(hwnd, msg, wparam, lparam);
@@ -254,6 +260,7 @@ pub fn wndProc(
         => return Keyboard.imeComposition(hwnd, msg, wparam, lparam),
         win32.WM_TIMER => {
             if (Keyboard.imeTimer(hwnd, wparam)) return 0;
+            if (Recovery.presentTimer(hwnd, wparam)) return 0;
             return win32.DefWindowProcW(hwnd, msg, wparam, lparam);
         },
         win32.WM_PAINT => {

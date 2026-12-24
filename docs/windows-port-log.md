@@ -5,6 +5,36 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Idle windows after a GPU reset (N26, #74)
+
+- After a GPU reset (TDR) a window without focus stayed transparent below its
+  title bar until the pointer moved over it. There were two causes.
+- The renderer finds a lost device when it presents, and an idle window
+  without focus presents nothing. `DeviceLossWatch.zig` now registers for
+  `ID3D11Device4::RegisterDeviceRemovedEvent` and wakes the renderer.
+- The recovery then finished before the composition of Windows was back, and
+  the frame presented in between was lost without an error: the device, the
+  composition device and `Present` all reported success. With five windows and
+  one reset, presenting the last frame again brought the content back, as did a
+  second recovery; `Commit` alone and setting the root visual again did not.
+- Windows sends `WM_DWMCOMPOSITIONCHANGED` when its composition restarts. The
+  window presents its last frames again then and once a second for five
+  seconds, because the message does not say from when frames are kept.
+- A recovery that needed retries now renders explicitly afterwards. The test
+  below also passed without this; nothing in the code guaranteed it.
+- Real resets with `dxcap -forcetdr`, run by the owner on an NVIDIA GeForce RTX
+  5070, the window without focus and the pointer outside: with both changes the
+  content was back in the first capture after the screen returned, while the
+  previous build stayed transparent for the 13 seconds recorded.
+- `scripts/test-windows-device-loss.ps1` simulates the loss on a build with
+  test hooks: 7 of 7 checks passed. Without the notification the panes stay
+  empty; with it they are back after about 0.1 seconds.
+- The controlled recoveries (five in a row, seven injected failures), the power
+  resume check and the GUI scripts of 2026-12-24 passed.
+  `scripts/test-windows-lifetime.ps1` fails while an elevated window is in
+  front, because Windows then blocks its synthetic keys.
+- Full tests: 4,576 passed, 94 skipped, one failed: the link test described
+  under N71 below.
 ## 2026-12-24: Overlay scrollbar test on OpenGL builds (N70)
 
 - `scripts/test-windows-window-state.ps1 -TestOverlayScrollbar` had failed on

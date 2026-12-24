@@ -512,6 +512,10 @@ fn attemptGpuRecovery(self: *Thread) void {
 
     if (attempt > 1) {
         log.info("renderer GPU resources recovered after attempt={d}", .{attempt});
+        // The first attempt runs in the wakeup callback, which renders next.
+        // The retry timer does not.
+        self.wakeup.notify() catch |err|
+            log.err("failed to render after GPU recovery err={}", .{err});
     }
 }
 

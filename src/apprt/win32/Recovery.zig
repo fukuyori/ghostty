@@ -5,8 +5,10 @@ const std = @import("std");
 const win32 = @import("win32").everything;
 const apprt = @import("../../apprt.zig");
 const build_config = @import("../../build_config.zig");
+const global = @import("../../global.zig");
 const rendererpkg = @import("../../renderer.zig");
 const App = @import("App.zig");
+const Window = @import("Window.zig");
 const WndProc = @import("WndProc.zig");
 
 const log = std.log.scoped(.win32);
@@ -20,6 +22,10 @@ const gpu_recovery_max_cycles: u32 = 3;
 /// unless the process explicitly enables GHOSTTY_TEST_DEVICE_RECOVERY.
 pub const WM_TEST_RECOVER_RENDERER = win32.WM_USER + 3;
 pub const WM_TEST_RECOVERY_STATUS = win32.WM_USER + 4;
+
+const present_timer_id: usize = 0x3605;
+const present_again_ms = 1000;
+const present_again_count = 5;
 
 pub fn recoverRenderer(target: apprt.Target, health: rendererpkg.Health) !bool {
     if (comptime build_config.renderer != .d3d11) return false;
@@ -53,6 +59,59 @@ pub fn recoverRenderer(target: apprt.Target, health: rendererpkg.Health) !bool {
     const core = surface.core_surface orelse return false;
     try core.recoverRenderer();
     return true;
+}
+
+/// DeviceLossWatch reported the device of this surface. Rendering presents
+/// the last frame, finds the loss and starts the recovery. A hidden surface
+/// finds it when it is shown.
+pub fn deviceLost(hwnd: win32.HWND) win32.LRESULT {
+    const surface = WndProc.getSurface(hwnd) orelse return 0;
+    const core = surface.core_surface orelse return 0;
+    log.warn("D3D11 device loss reported", .{});
+    core.renderer_thread.wakeup.notify() catch |err| {
+        log.err("failed to wake the renderer after device loss: {}", .{err});
+    };
+    return 0;
+}
+
+/// A GPU reset also restarts the composition of Windows. A frame presented
+/// before it is back is lost without an error, and an idle pane presents no
+/// other. Present the last frame again now and for a few seconds.
+pub fn compositionChanged(hwnd: win32.HWND) void {
+    if (comptime build_config.renderer != .d3d11) return;
+    const window = topLevelWindow(hwnd) orelse return;
+    log.info("desktop composition changed; presenting again", .{});
+    window.present_again = present_again_count;
+    presentAgain(window);
+    if (win32.SetTimer(hwnd, present_timer_id, present_again_ms, null) == 0) {
+        log.warn("SetTimer(present) failed: err={d}", .{@backingInt(win32.GetLastError())});
+    }
+}
+
+pub fn presentTimer(hwnd: win32.HWND, timer_id: win32.WPARAM) bool {
+    if (timer_id != present_timer_id) return false;
+    const window = topLevelWindow(hwnd) orelse return false;
+    window.present_again -|= 1;
+    if (window.present_again == 0) _ = win32.KillTimer(hwnd, present_timer_id);
+    presentAgain(window);
+    return true;
+}
+
+fn topLevelWindow(hwnd: win32.HWND) ?*Window {
+    const surface = WndProc.getSurface(hwnd) orelse return null;
+    return surface.rtApp().windowForHwnd(hwnd);
+}
+
+/// Rendering without changes presents the last frame. Hidden panes skip it
+/// and render when they are shown.
+fn presentAgain(window: *Window) void {
+    var surfaces = window.surfaceIterator();
+    while (surfaces.next()) |surface| {
+        const core = surface.core_surface orelse continue;
+        core.renderer_thread.wakeup.notify() catch |err| {
+            log.err("failed to wake the renderer: {}", .{err});
+        };
+    }
 }
 
 fn handlePowerBroadcast(self: *App, event: u32) void {
@@ -110,6 +169,14 @@ pub fn testRecoverRenderer(
         const app = surface.rtApp();
         if (app.test_device_recovery) {
             if (surface.core_surface) |core| {
+                // 1 simulates a lost device, 2 one that is not reported,
+                // 3 a lost frame.
+                if (comptime build_config.renderer == .d3d11) if (wparam >= 1 and wparam <= 3) {
+                    core.renderer.draw_mutex.lockUncancelable(global.io());
+                    defer core.renderer.draw_mutex.unlock(global.io());
+                    core.renderer.api.simulateDeviceLoss(wparam != 3, wparam == 1);
+                    return 0;
+                };
                 core.recoverRenderer() catch |err| {
                     log.err("failed to schedule test renderer recovery: {}", .{err});
                 };
