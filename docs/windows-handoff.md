@@ -344,15 +344,18 @@ elevated window is in front.
 
 **N39 (tque #1650, #62) is done** (2026-12-24, `windows` `a4a73fb61`, merged at
 `012200087`), for `1.4.1-windows.3`: panes are rearranged within a tab by
-dragging a handle (`PaneDragHandle.zig`, `SplitTree.move`).
+dragging a handle (`PaneDragHandle.zig`, `SplitTree.move`). `9ff4cf31a` fixed
+quick drags and a handle that stayed, both found by repeating the script.
 `scripts/test-windows-pane-drag.ps1` drags with the real pointer. Moving panes
 between tabs and windows stays with #75.
 
-**N74 (tque #3818) waits for the owner's decision.** Clicking the empty part of
-a pane and then making the pane shorter, for example by splitting it down,
-scrolls its text out of view; the text stays in the scrollback. The last click
-is a tracked pin, and `trimTrailingBlankRows` in `PageList.zig` stops at rows
-with one. Upstream has the same code (`3b9972e41`).
+**N74 (tque #3818) is done** (2026-12-24, `windows` `5adf9cbe8`, merged at
+`d75aad6dc`), for `1.4.1-windows.3`: a click on the empty part of a pane no
+longer pushes its text into the scrollback when the pane gets shorter.
+`Surface.forgetBlankClick` drops the tracked click before a resize, on Windows
+only. Upstream has the defect too (`3b9972e41`); check this function at a
+synchronization that touches the selection gesture or
+`PageList.trimTrailingBlankRows`.
 
 P4 and later follow the plan; most of it needs the real screen. The
 Kitty drag and drop protocol starts after upstream connects it to the shared

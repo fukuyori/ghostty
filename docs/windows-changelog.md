@@ -43,7 +43,7 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
   touchpads and `discrete` no longer does; the default vertical speed is
   unchanged (#53, `f2236433b`).
 - Panes can be rearranged within a tab by dragging the handle at their top;
-  `drag-handle` sets when it is shown (#62, `a4a73fb61`).
+  `drag-handle` sets when it is shown (#62, `a4a73fb61`, `9ff4cf31a`).
 
 ### Fixed
 
@@ -56,6 +56,8 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
   elevation, such as Scoop's (`b15b665ec`).
 - After a GPU reset, a window without focus stayed transparent below its title
   bar until the pointer moved over it (#74, `a43e6a78b`).
+- After a click on the empty part of a pane, making the pane shorter, for
+  example by splitting it down, scrolled its text out of view (`5adf9cbe8`).
 
 ## 1.4.1-windows.2
 
