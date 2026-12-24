@@ -142,12 +142,16 @@ function Test-Window([string]$Setting, [scriptblock]$Body) {
         if (-not $process.HasExited) { $process.Kill(); $process.WaitForExit() }
     }
 }
-# Windows can reverse the wheel, so the logged direction names the button.
+# Windows can reverse the wheel, so the logged direction names the button. A
+# Release build logs nothing; there the reports name it, and the two directions
+# must differ.
+$buttons = @{}
 function Test-Wheel([string]$Label, [bool]$Vertical, [int[]]$Deltas, [int]$Expected) {
     $before = @{}; foreach ($button in 64..67) { $before[$button] = Get-Reports $button }
     foreach ($delta in $Deltas) { $native::Wheel($Vertical, $delta); Start-Sleep -Milliseconds 40 }
     Start-Sleep -Milliseconds 300
-    $positive = [int](Get-Wheel)[-1].Groups[2].Value -gt 0
+    $wheel = Get-Wheel
+    $positive = if ($wheel.Count) { [int]$wheel[-1].Groups[2].Value -gt 0 } else { (Get-Reports 64) -gt $before[64] }
     $button = if ($Vertical) { if ($positive) { 64 } else { 65 } } else { 0 }
     $all = 0; $rows = 0
     foreach ($candidate in 64..67) {
@@ -156,6 +160,11 @@ function Test-Wheel([string]$Label, [bool]$Vertical, [int[]]$Deltas, [int]$Expec
         if ($candidate -eq $button -or (-not $Vertical -and $candidate -ge 66)) { $rows += $count }
     }
     if ($rows -ne $Expected -or $all -ne $Expected) { throw "$Label`: $rows reports ($all in all directions) instead of $Expected" }
+    if ($Vertical) {
+        $sign = [Math]::Sign($Deltas[0])
+        $buttons[$sign] = $button
+        if ($buttons[-$sign] -eq $button) { throw "$Label`: both directions sent button $button" }
+    }
     $checks[$Label] = "$rows reports"
 }
 try {

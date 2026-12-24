@@ -5,6 +5,37 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Window size on scaled monitors (N75)
+
+- With `window-width` and `window-height` set, a window on a monitor at 150%
+  got about two thirds of the configured columns and rows. The core divides
+  the size by the scale, as macOS and GTK expect, and the Win32 code used the
+  result as device pixels. `reset_window_size` had the same error. At 100%
+  nothing changes. The defect is older than `1.4.1-windows.2`.
+- The core now hands Win32 the size in device pixels, and computes it again
+  after a DPI change has updated the padding. A window that
+  `window-position-x/y` opens on a monitor with another DPI gets its grid with
+  the cells of that monitor instead of a scaled size.
+- `scripts/test-windows-window-position.ps1` now checks the grid on every
+  monitor: 60 x 15 at 96 and 144 DPI. The previous build fails at 144 DPI.
+- Seven other GUI scripts passed. `scripts/test-windows-lifetime.ps1` failed
+  once beside the full Zig tests (the process did not exit) and then passed in
+  three of three runs alone; the cause of the one failure is not known.
+- Full tests, started from Explorer: 4,580 passed, 94 skipped. Win32 tests with
+  hooks: 213 passed, one skipped.
+- Found meanwhile and not changed here: a Debug build ends with an assertion in
+  `App.zig` (`font_grid_set`) when a window is closed right after it opened on
+  a monitor with another DPI, before and after this change. The Release
+  candidate exited normally in 10 of 10 runs (N76).
+
+## 2026-12-24: Scroll test on Release builds (N65)
+
+- `scripts/test-windows-scroll.ps1` read the wheel direction from a debug log
+  line, which Release builds do not write, and stopped there. Without the line
+  it now takes the direction from the reports and requires that down and up
+  differ. Five of five checks passed on Release and Debug builds. The
+  application is unchanged; `-Touchpad` still needs a Debug build.
+
 ## 2026-12-24: Name in a message of +edit-config (N64)
 
 - The message that no editor is set named Ghostty literally. It now takes the
