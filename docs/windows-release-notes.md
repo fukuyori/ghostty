@@ -14,7 +14,7 @@ record each version's changes, verification results and limitations.
 
 ## 1.4.1-windows.3
 
-- Source: `gooztty`. The release candidate was fixed at `846adb1f7`.
+- Source: `gooztty`. The release candidate was fixed at `5f939c360`.
 - Base version: unchanged from `1.4.1-windows.2` (upstream `d898337d1`), built
   with Zig 0.17.0.
 
@@ -54,6 +54,8 @@ Fixes:
   that way could not follow links such as Scoop's.
 - A click on the empty part of a pane no longer scrolls the text out of view
   when the pane then gets shorter.
+- On a monitor scaled above 100%, `window-width` and `window-height` give the
+  configured columns and rows; the window was smaller before.
 
 See the [changelog](windows-changelog.md#141-windows3) for the commits and the
 [user guide](windows.md) for the options.

@@ -218,18 +218,22 @@ comments on those issues.
 ### Next step
 
 Done: P0 to P8 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`8b598fade`. The second release candidate, `1.4.1-windows.3`, is fixed at
-`846adb1f7` (N64); later commits on `gooztty` must not change a source of the
+`fad902850`. The second release candidate, `1.4.1-windows.3`, is fixed at
+`5f939c360` (N64); later commits on `gooztty` must not change a source of the
 executable before N67, or N64 to N66 start again.
 
 | Candidate build (unsigned, main checkout) | SHA-256 |
 |---|---|
-| `zig-out\n64-candidate-normal\bin\gooztty.exe` | `E2E051A6B491DCA2F433656C8091BDBC10C07965853C1B69CC4A1E697986C945` |
-| `zig-out\n64-candidate-hooks\bin\gooztty.exe` | `25A9259B399A6773A88CA70DFD9E6142EA7C1DA9517EA70DB1D5E0809DBC0065` |
+| `zig-out\n64-candidate-normal\bin\gooztty.exe` | `A3C9B24A4A8230BAB51DEDF9B47F3199F3F3051F0499E034681A61E383EA0A8E` |
+| `zig-out\n64-candidate-hooks\bin\gooztty.exe` | `9BB32FE7177E0778BFD3CBE21FC45F5A4BFA7A318E0812BAD4B90B0276CB153A` |
 
-The [ledger](windows-december-candidate-846adb1.json) has the rest. Do not
+The [ledger](windows-december-candidate-5f939c3.json) has the rest. Do not
 rebuild into these directories. The first candidate, `1.4.1-windows.2`, was
 fixed at `391ad3016` ([ledger](windows-december-candidate-391ad30.json)).
+
+A first candidate at `846adb1f7` was dropped because of N75 (window size on
+scaled monitors, tque #3839). N76 (tque #3840), a Debug assertion when a window
+closes while its font changes, comes after this release.
 
 Next: N65 on this candidate, then N66 (soak) and N67 (artifacts the owner builds
 with `-Sign`).

@@ -1,13 +1,13 @@
 {
-  "Recorded": "2026-12-24T19:14:43+09:00",
+  "Recorded": "2026-12-24T19:53:39+09:00",
   "Task": "N64 (tque #1652)",
   "Status": "Candidate Release builds fixed; audit complete",
   "Candidate": {
     "Product": "Gooztty",
     "Branch": "gooztty",
-    "Commit": "846adb1f7842ec2616a25fedd65bdcca1a70a5e7",
+    "Commit": "5f939c3604b9436da418e925c3f28fc9f845b690",
     "CleanSourceAfterBuild": true,
-    "WindowsMergedAt": "8b598fade",
+    "WindowsMergedAt": "fad902850",
     "UpstreamFixedPoint": "d898337d1"
   },
   "VersionDecision": {
@@ -40,10 +40,10 @@
       "Command": "scripts/build-release.ps1 -OutputDirectory zig-out/n64-candidate-normal",
       "Result": "131/131 build steps succeeded",
       "Log": "zig-out/logs/n64-normal.log",
-      "LogSha256": "FB3662A82014AF681DC0264C44EFE05E5D8844902EDA8247BCDC17759D4BC439",
+      "LogSha256": "F2C2C88C79C85509C30D5103242CBF1EB96ED4675145B455D5EE354BCA9AD4C0",
       "Prefix": "zig-out/n64-candidate-normal",
       "ExecutableBytes": 27235840,
-      "ExecutableSha256": "E2E051A6B491DCA2F433656C8091BDBC10C07965853C1B69CC4A1E697986C945",
+      "ExecutableSha256": "A3C9B24A4A8230BAB51DEDF9B47F3199F3F3051F0499E034681A61E383EA0A8E",
       "BinFiles": [
         "conpty.dll",
         "gooztty.exe",
@@ -64,10 +64,10 @@
       "Command": "scripts/build-release.ps1 -TestHooks -OutputDirectory zig-out/n64-candidate-hooks",
       "Result": "131/131 build steps succeeded",
       "Log": "zig-out/logs/n64-hooks.log",
-      "LogSha256": "F8503123DCF70991C81AAB3F7A213A00C4F87CE63AB2BD6D6684002B1720531D",
+      "LogSha256": "A2B47441D27C0287631F0A9156F5B4AD9F44499C0A4A186C3EBB6A8E7C51A445",
       "Prefix": "zig-out/n64-candidate-hooks",
       "ExecutableBytes": 27256320,
-      "ExecutableSha256": "25A9259B399A6773A88CA70DFD9E6142EA7C1DA9517EA70DB1D5E0809DBC0065",
+      "ExecutableSha256": "9BB32FE7177E0778BFD3CBE21FC45F5A4BFA7A318E0812BAD4B90B0276CB153A",
       "BinFiles": [
         "conpty.dll",
         "gooztty.exe",
@@ -84,9 +84,10 @@
       "TestHooks": true
     }
   ],
+  "Replaces": "846adb1f7, dropped during N65: windows on scaled monitors did not get the configured grid (N75)",
   "Audit": [
     "Install tree: the same 28 file names as candidate 391ad3016; only the executable differs",
-    "Executable strings: none containing ghostty were added since 391ad3016. A first build at f8cef89e6 had one, in the +edit-config message; fixed on windows in 8b598fade",
+    "Executable strings: none containing ghostty were added since 391ad3016. A first build at f8cef89e6 had one, in the +edit-config message; fixed on windows in fad902850",
     "Shell environment (compared at f8cef89e6): GOOZTTY_* names only, TERM=xterm-gooztty, TERM_PROGRAM_VERSION=1.4.1-windows.3",
     "Terminfo: gooztty and xterm-gooztty compiled entries present",
     "+version, +list-keybinds --default, +validate-config and +list-actions exit 0 on both variants; +list-themes reports that no themes were found and exits 1; +edit-config without an editor names Gooztty and exits 1",
@@ -97,8 +98,18 @@
     "src/brand.zig",
     "dist/windows icon files and version.txt"
   ],
+  "AutomatedChecks": {
+    "Task": "N65-1 (tque #3836)",
+    "Date": "2026-12-24",
+    "FullTests": "4580 passed, 94 skipped (started from Explorer)",
+    "LibVtTests": "7514 passed, 68 skipped (started from Explorer)",
+    "Win32HookTests": "213 passed, 1 skipped",
+    "GuiScripts": "24 of 24 runs passed; IPC lifecycle cases on a Debug build of the same source, because the owner's Gooztty holds the endpoint",
+    "Scale150": "window position and size, resize overlay; pointer checks were not possible there because another program covers that monitor with a transparent window",
+    "Summary": "zig-out/logs/n65b-20261224-195416/summary.json"
+  },
   "NotIncluded": [
-    "Common matrix, the operations changed in P4 to P8, physical input, IME, DPI and display acceptance: N65",
+    "High contrast and the owner's physical checks: N65-2 and N65-3",
     "180-minute soak: N66",
     "Signed installer and ZIP made by the owner: N67"
   ]

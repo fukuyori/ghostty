@@ -58,6 +58,10 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
   bar until the pointer moved over it (#74, `a43e6a78b`).
 - After a click on the empty part of a pane, making the pane shorter, for
   example by splitting it down, scrolled its text out of view (`5adf9cbe8`).
+- On a monitor scaled above 100%, a window with `window-width` and
+  `window-height` got fewer columns and rows than configured, also after
+  `reset_window_size` (`fad902850`).
+- The message of `+edit-config` without an editor named Ghostty (`8b598fade`).
 
 ## 1.4.1-windows.2
 
