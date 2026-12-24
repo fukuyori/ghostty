@@ -5,6 +5,33 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Rearranging panes with the mouse (N39, #62)
+
+- `drag-handle` works on Windows. A handle of 80 by 12 logical pixels, the size
+  on macOS, appears at the top center of a pane; dragging it onto another pane
+  of the same tab moves the pane to the nearest side of that one. The half it
+  will take is marked in the system highlight color.
+- `auto` shows the handle only with two or more panes, as documented for Linux,
+  and while the pointer is in the top fifth of the pane, as on macOS. It is
+  also hidden while a pane is zoomed, because no other pane is visible then.
+  `always` and `never` follow the documentation.
+- `SplitTree.move` detaches the leaf and reuses its nodes for the new split, so
+  a move allocates nothing and cannot fail halfway. The new split starts at
+  half, like upstream.
+- The handle and the mark are popups like the dividers and the dimming
+  (`PaneDragHandle.zig`), so the terminal and programs that read the mouse see
+  nothing of a drag. Escape, losing the pointer capture, hiding or closing the
+  pane end a drag; Escape does not reach the terminal.
+- Moving a pane to another tab or window belongs to #75.
+- `scripts/test-windows-pane-drag.ps1` drags with the real pointer: 20 of 20
+  checks passed, and the captures were inspected.
+  `scripts/test-windows-window-state.ps1` and eight other GUI scripts passed.
+- Win32 tests with hooks: 213 passed, one skipped.
+- Full tests: 4,578 passed, 94 skipped, one failed: the link test described
+  under N71 below.
+- Found meanwhile and not changed here: a pane that existed before the first
+  split can lose its visible text when a second split makes it shorter. The
+  build before this change does the same (N74).
 ## 2026-12-24: Idle windows after a GPU reset (N26, #74)
 
 - After a GPU reset (TDR) a window without focus stayed transparent below its

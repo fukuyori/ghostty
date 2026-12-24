@@ -25,6 +25,7 @@ const ConfigActions = @import("ConfigActions.zig");
 const DeferredActions = @import("DeferredActions.zig");
 const DirectComposition = @import("DirectComposition.zig");
 const Surface = @import("Surface.zig");
+const PaneDragHandle = @import("PaneDragHandle.zig");
 const SplitDim = @import("SplitDim.zig");
 const SplitDivider = @import("SplitDivider.zig");
 const TabBarController = @import("TabBarController.zig");
@@ -503,7 +504,7 @@ pub fn run(self: *App) !void {
             }
             break :search false;
         };
-        if (search_handled) continue;
+        if (search_handled or PaneDragHandle.filterMessage(&msg)) continue;
         _ = win32.TranslateMessage(&msg);
         _ = win32.DispatchMessageW(&msg);
     }

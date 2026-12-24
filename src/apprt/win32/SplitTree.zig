@@ -164,6 +164,38 @@ pub fn SplitTree(comptime View: type) type {
             return firstLeaf(sibling);
         }
 
+        /// Move a view beside another one, taking half of its space. The space
+        /// it leaves goes to its sibling. Reuses the nodes, so it cannot fail
+        /// halfway.
+        pub fn move(
+            self: *Self,
+            view: *View,
+            target: *View,
+            direction: Direction,
+            after: bool,
+        ) error{ViewNotFound}!void {
+            if (view == target) return error.ViewNotFound;
+            if (self.find(target) == null) return error.ViewNotFound;
+            const result = self.find(view) orelse return error.ViewNotFound;
+            const parent_slot = result.parent_slot orelse return error.ViewNotFound;
+            const parent_node = parent_slot.*;
+            const leaf_node = result.slot.*;
+            const children = parent_node.split.children;
+            parent_slot.* = if (children[0] == leaf_node) children[1] else children[0];
+
+            const slot = self.find(target).?.slot;
+            const target_node = slot.*;
+            parent_node.* = .{ .split = .{
+                .direction = direction,
+                .children = if (after)
+                    .{ target_node, leaf_node }
+                else
+                    .{ leaf_node, target_node },
+            } };
+            slot.* = parent_node;
+            self.zoomed = null;
+        }
+
         fn firstLeaf(node: *Node) *View {
             return switch (node.*) {
                 .leaf => |view| view,
@@ -1081,6 +1113,52 @@ test "Win32 split removal promotes the sibling branch" {
     try testing.expectEqual(&first, try tree.remove(testing.allocator, &second));
     try testing.expectError(error.LastView, tree.remove(testing.allocator, &first));
     try testing.expectError(error.ViewNotFound, tree.remove(testing.allocator, &third));
+}
+
+test "Win32 split move places a view beside another" {
+    const testing = std.testing;
+    const Tree = SplitTree(u8);
+    var views = [_]u8{ 0, 1, 2, 3 };
+    const bounds: Tree.Rect = .{ .x = 0, .y = 0, .width = 100, .height = 100 };
+
+    var tree = try Tree.init(testing.allocator, &views[0]);
+    defer tree.deinit(testing.allocator);
+    try testing.expectError(error.ViewNotFound, tree.move(&views[0], &views[0], .horizontal, true));
+    try testing.expectError(error.ViewNotFound, tree.move(&views[0], &views[1], .horizontal, true));
+
+    // Swap two siblings: the parent of the view is also that of the target.
+    try tree.split(testing.allocator, &views[0], &views[1], .horizontal, true);
+    try tree.move(&views[0], &views[1], .horizontal, true);
+    var output: [4]Tree.LeafRect = undefined;
+    try testing.expectEqual(@as(usize, 2), tree.layout(bounds, 0, &output));
+    try testing.expectEqual(&views[1], output[0].view);
+    try testing.expectEqual(&views[0], output[1].view);
+
+    // 1 | (0 / 2), then move 1 below 2: 0 / 2 / 1 in one column.
+    try tree.split(testing.allocator, &views[0], &views[2], .vertical, true);
+    tree.zoomed = &views[2];
+    try tree.move(&views[1], &views[2], .vertical, true);
+    try testing.expect(!tree.isZoomed());
+    try testing.expectEqual(@as(usize, 3), tree.layout(bounds, 0, &output));
+    try testing.expectEqual(Tree.LeafRect{
+        .view = &views[0],
+        .rect = .{ .x = 0, .y = 0, .width = 100, .height = 50 },
+    }, output[0]);
+    try testing.expectEqual(Tree.LeafRect{
+        .view = &views[2],
+        .rect = .{ .x = 0, .y = 50, .width = 100, .height = 25 },
+    }, output[1]);
+    try testing.expectEqual(Tree.LeafRect{
+        .view = &views[1],
+        .rect = .{ .x = 0, .y = 75, .width = 100, .height = 25 },
+    }, output[2]);
+
+    // Out of the nested split, before the view at the top.
+    try tree.move(&views[1], &views[0], .horizontal, false);
+    try testing.expectEqual(@as(usize, 3), tree.layout(bounds, 0, &output));
+    try testing.expectEqual(&views[1], output[0].view);
+    try testing.expectEqual(&views[0], output[1].view);
+    try testing.expectEqual(Tree.Rect{ .x = 0, .y = 50, .width = 100, .height = 50 }, output[2].rect);
 }
 
 test "Win32 split focus follows visual and directional neighbors" {

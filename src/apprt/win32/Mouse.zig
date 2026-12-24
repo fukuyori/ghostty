@@ -5,6 +5,7 @@ const input = @import("../../input.zig");
 const App = @import("App.zig");
 const ContextMenu = @import("ContextMenu.zig");
 const Keyboard = @import("Keyboard.zig");
+const PaneDragHandle = @import("PaneDragHandle.zig");
 const QuickTerminal = @import("QuickTerminal.zig");
 const win32 = @import("win32").everything;
 const terminal = @import("../../terminal/main.zig");
@@ -54,6 +55,7 @@ pub fn setVisibility(target: apprt.Target, value: apprt.Action.Value(.mouse_visi
     const surface = App.targetSurface(target) orelse return false;
     surface.mouse_visible = value == .visible;
     refresh(surface);
+    PaneDragHandle.pointerChanged(surface);
     return true;
 }
 
