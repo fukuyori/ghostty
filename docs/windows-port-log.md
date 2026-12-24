@@ -5,6 +5,29 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Window title actions and minimum window size (N28, part of #25)
+
+- `set_window_title` sets the caption of the window over the title of the
+  active tab until an empty title clears it, as GTK does. The bell mark still
+  appears in front of it. The tab, and the name of the pane for assistive
+  technology, keep their own title. A saved session does not keep the window
+  title.
+- `copy_title_to_clipboard` copies the title of the terminal in the pane, not
+  a tab or window title set over it. Without a title it does nothing.
+- `WM_GETMINMAXINFO` limits the window to 10 columns and 4 rows, the core's
+  minimum, for every pane of the active tab, plus dividers, tab bar and
+  frame. It is computed on each request, so it follows the font size, the
+  splits and the DPI. The limit never exceeds the work area of the monitor.
+  The quick terminal is exempt; its size comes from its settings.
+- `scripts/test-windows-title-size.ps1`: 17 of 17 checks passed in three runs
+  in a row, on a monitor at 96 DPI. Two earlier runs stopped because the
+  clipboard could not be opened; the script now retries and names the program
+  that holds it, and the source was not changed for this.
+- `scripts/test-windows-window-state.ps1`, `-window-position.ps1` (10 of 10),
+  `-split-dim.ps1` and `-focus-follows-mouse.ps1` (18 of 18) passed.
+- Full tests: 4,568 passed, 94 skipped, one failed: the link test described
+  under N71 below.
+
 ## 2026-12-24: window-position-x and window-position-y (N29, #56)
 
 - New windows open at the configured position, in device pixels from the

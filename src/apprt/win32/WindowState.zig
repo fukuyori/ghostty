@@ -8,8 +8,10 @@ const win32 = @import("win32").everything;
 const apprt = @import("../../apprt.zig");
 const App = @import("App.zig");
 const WindowLayout = @import("WindowLayout.zig");
+const SplitDivider = @import("SplitDivider.zig");
 const Surface = @import("Surface.zig");
 const TabBar = @import("TabBar.zig");
+const WndProc = @import("WndProc.zig");
 
 const log = std.log.scoped(.win32);
 
@@ -368,6 +370,51 @@ fn resizeClientArea(
     surface: *Surface,
     size: apprt.action.InitialSize,
 ) bool {
+    const max_dimension: u32 = @intCast(std.math.maxInt(i32) / 2);
+    const extent = outerExtent(
+        surface,
+        @intCast(@min(size.width, max_dimension)),
+        @intCast(@min(size.height, max_dimension)),
+    ) orelse return false;
+    return setWindowExtent(surface.windowHwnd(), extent, .{});
+}
+
+/// Keep the panes of the active tab at least as large as the core allows a
+/// terminal to be, unless the monitor is too small for that.
+pub fn applyMinimumSize(hwnd: win32.HWND, info: *win32.MINMAXINFO) void {
+    const surface = WndProc.getSurface(hwnd) orelse return;
+    if (hwnd != surface.windowHwnd()) return;
+    const window = surface.rtApp().windowForHwnd(hwnd) orelse return;
+    // The quick terminal's size comes from its settings.
+    if (window.quick) return;
+
+    const gap = SplitDivider.gap(window);
+    const minimum = outerExtent(
+        surface,
+        window.minimumContentExtent(.horizontal, gap, SplitDivider.splitMinimumExtent(window, .horizontal)),
+        window.minimumContentExtent(.vertical, gap, SplitDivider.splitMinimumExtent(window, .vertical)),
+    ) orelse return;
+    const work = monitorWorkArea(hwnd) orelse return;
+    const limited = clampWindowExtent(minimum, work);
+    info.ptMinTrackSize.x = @max(info.ptMinTrackSize.x, limited.width);
+    info.ptMinTrackSize.y = @max(info.ptMinTrackSize.y, limited.height);
+}
+
+fn monitorWorkArea(hwnd: win32.HWND) ?win32.RECT {
+    const monitor = win32.MonitorFromWindow(hwnd, win32.MONITOR_DEFAULTTONEAREST) orelse return null;
+    var info: win32.MONITORINFO = .{
+        .cbSize = @sizeOf(win32.MONITORINFO),
+        .rcMonitor = std.mem.zeroes(win32.RECT),
+        .rcWork = std.mem.zeroes(win32.RECT),
+        .dwFlags = 0,
+    };
+    if (win32.GetMonitorInfoW(monitor, &info) == 0) return null;
+    return info.rcWork;
+}
+
+/// The window size that gives the panes the content size, with the tab bar,
+/// caption and borders added.
+fn outerExtent(surface: *Surface, width: i32, height: i32) ?WindowExtent {
     const hwnd = surface.windowHwnd();
     const style_bits: u32 = @truncate(@as(
         usize,
@@ -380,13 +427,7 @@ fn resizeClientArea(
     const style: win32.WINDOW_STYLE = @bitCast(style_bits);
     const ex_style: win32.WINDOW_EX_STYLE = @bitCast(ex_style_bits);
 
-    const max_dimension: u32 = @intCast(std.math.maxInt(i32) / 2);
-    var rect: win32.RECT = .{
-        .left = 0,
-        .top = 0,
-        .right = @intCast(@min(size.width, max_dimension)),
-        .bottom = @intCast(@min(size.height, max_dimension)),
-    };
+    var rect: win32.RECT = .{ .left = 0, .top = 0, .right = width, .bottom = height };
     const dpi = dpi: {
         const value = win32.GetDpiForWindow(hwnd);
         break :dpi if (value > 0) value else win32.USER_DEFAULT_SCREEN_DPI;
@@ -407,13 +448,9 @@ fn resizeClientArea(
         dpi,
     ) == 0) {
         log.warn("AdjustWindowRectExForDpi failed: err={d}", .{@backingInt(win32.GetLastError())});
-        return false;
+        return null;
     }
-
-    return setWindowExtent(hwnd, .{
-        .width = rect.right - rect.left,
-        .height = rect.bottom - rect.top,
-    }, .{});
+    return .{ .width = rect.right - rect.left, .height = rect.bottom - rect.top };
 }
 
 /// Resize the window so that the target surface becomes the requested size,

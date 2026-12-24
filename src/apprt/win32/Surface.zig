@@ -359,10 +359,10 @@ pub fn syncTitle(self: *Self) void {
     self.rtApp().syncWindowTitle(self);
 }
 
-pub fn applyTitle(self: *Self, value: [:0]const u8) !void {
+pub fn applyTitle(self: *Self, value: [:0]const u8, window_value: [:0]const u8) !void {
     try self.applyAccessibleTitle(value);
     const alloc = self.rtApp().alloc;
-    const wide = try std.unicode.utf8ToUtf16LeAllocZ(alloc, value);
+    const wide = try std.unicode.utf8ToUtf16LeAllocZ(alloc, window_value);
     defer alloc.free(wide);
     if (win32.SetWindowTextW(self.window_hwnd, wide) == 0) {
         log.err("SetWindowTextW failed: err={d}", .{@backingInt(win32.GetLastError())});

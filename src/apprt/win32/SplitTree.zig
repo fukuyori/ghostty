@@ -404,6 +404,17 @@ pub fn SplitTree(comptime View: type) type {
             return true;
         }
 
+        /// The smallest extent along `axis` that gives every leaf
+        /// `minimum_leaf_extent`, whether or not a leaf is zoomed.
+        pub fn minimumContentExtent(
+            self: *const Self,
+            axis: Direction,
+            divider_gap: i32,
+            minimum_leaf_extent: i32,
+        ) i32 {
+            return minimumExtent(self.root, axis, divider_gap, minimum_leaf_extent);
+        }
+
         /// Size every leaf equally along runs that share the same split axis.
         pub fn equalize(self: *Self) bool {
             switch (self.root.*) {
@@ -979,6 +990,24 @@ test "Win32 split layout divides horizontal and vertical leaves" {
     try testing.expectEqual(Tree.Rect{ .x = 51, .y = 0, .width = 49, .height = 19 }, output[1].rect);
     try testing.expectEqual(&third, output[2].view);
     try testing.expectEqual(Tree.Rect{ .x = 51, .y = 21, .width = 49, .height = 19 }, output[2].rect);
+}
+
+test "Win32 split minimum content extent adds panes along the axis" {
+    const testing = std.testing;
+    const Tree = SplitTree(u8);
+    var views = [_]u8{ 0, 1, 2 };
+
+    var tree = try Tree.init(testing.allocator, &views[0]);
+    defer tree.deinit(testing.allocator);
+    try testing.expectEqual(@as(i32, 80), tree.minimumContentExtent(.horizontal, 2, 80));
+
+    // Two columns, the right one split into two rows.
+    try tree.split(testing.allocator, &views[0], &views[1], .horizontal, true);
+    try tree.split(testing.allocator, &views[1], &views[2], .vertical, true);
+    try testing.expectEqual(@as(i32, 162), tree.minimumContentExtent(.horizontal, 2, 80));
+    try testing.expectEqual(@as(i32, 82), tree.minimumContentExtent(.vertical, 2, 40));
+    tree.zoomed = &views[0];
+    try testing.expectEqual(@as(i32, 162), tree.minimumContentExtent(.horizontal, 2, 80));
 }
 
 test "Win32 split layout preserves before ordering and clamps bounds" {
