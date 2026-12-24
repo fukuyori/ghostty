@@ -1,6 +1,5 @@
 const std = @import("std");
 const builtin = @import("builtin");
-const brand_text = @import("../brand_text.zig");
 const assert = @import("../quirks.zig").inlineAssert;
 const args = @import("args.zig");
 const Allocator = std.mem.Allocator;
@@ -42,6 +41,10 @@ pub const Options = struct {
 /// This command prefers the `$VISUAL` environment variable over `$EDITOR`,
 /// if both are set. If neither are set, it will print an error
 /// and exit.
+///
+/// The command waits for the editor and returns its exit code. On Windows,
+/// `cmd` and PowerShell return to the prompt without waiting, and a terminal
+/// editor opens in a console window of its own.
 pub fn run(alloc: Allocator) !u8 {
     // Implementation note (by @mitchellh): I do proper memory cleanup
     // throughout this command, even though we plan on doing `exec`.
@@ -84,20 +87,6 @@ fn runInner(alloc: Allocator, stderr: *std.Io.Writer) !u8 {
     const path = try configpkg.preferredDefaultFilePath(alloc);
     defer alloc.free(path);
 
-    // We don't currently support Windows because we use the exec syscall.
-    if (comptime builtin.target.os.tag == .windows) {
-        try stderr.print(
-            brand_text.cli(
-                \\The `ghostty +edit-config` command is not supported on Windows.
-                \\Please edit the configuration file manually at the following path:
-                \\
-                \\
-            , &.{}),
-            .{},
-        );
-        return 1;
-    }
-
     const command = internal_os.getConfigEditCommand(alloc, path, .{ .default_editor = .failure }) catch |err| {
         switch (err) {
             error.NoEditorConfigured => {
@@ -117,12 +106,7 @@ fn runInner(alloc: Allocator, stderr: *std.Io.Writer) !u8 {
                     .{},
                 );
 
-                // Output the path using the OSC8 sequence so that it is linked.
-                try stderr.print(
-                    "\x1b]8;;file://{s}\x1b\\{s}\x1b]8;;\x1b\\\n",
-                    .{ path, path },
-                );
-
+                try printPath(stderr, path);
                 return 1;
             },
             error.WriteFailed,
@@ -131,6 +115,20 @@ fn runInner(alloc: Allocator, stderr: *std.Io.Writer) !u8 {
         }
     };
     defer alloc.free(command);
+
+    if (comptime builtin.target.os.tag == .windows) {
+        return runWindows(alloc, command) catch |err| {
+            try stderr.print(
+                \\Failed to execute the editor ({t}).
+                \\
+                \\Command: {s}
+                \\
+            , .{ err, command });
+            try stderr.writeAll("Path: ");
+            try printPath(stderr, path);
+            return 1;
+        };
+    }
 
     // Run/replace process (using execve)
     const argv = [_:null]?[*:0]const u8{
@@ -155,10 +153,107 @@ fn runInner(alloc: Allocator, stderr: *std.Io.Writer) !u8 {
         err,
         command,
     });
-    // Output the path using the OSC8 sequence so that it is linked.
-    try stderr.print(
-        "Path: \x1b]8;;file://{s}\x1b\\{s}\x1b]8;;\x1b\\\n",
-        .{ path, path },
-    );
+    try stderr.writeAll("Path: ");
+    try printPath(stderr, path);
     return 1;
+}
+
+/// Prints the path. Where it can be put in a file URL as it is, it is linked
+/// with an OSC8 sequence.
+fn printPath(stderr: *std.Io.Writer, path: []const u8) !void {
+    if (comptime builtin.target.os.tag == .windows) {
+        try stderr.print("{s}\n", .{path});
+    } else {
+        try stderr.print(
+            "\x1b]8;;file://{s}\x1b\\{s}\x1b]8;;\x1b\\\n",
+            .{ path, path },
+        );
+    }
+}
+
+/// Runs the editor, waits for it and returns its exit code.
+///
+/// The standard handles are not passed on. Our executable uses the GUI
+/// subsystem and has no console, so a terminal editor gets a new console and
+/// must use the handles of that console.
+fn runWindows(alloc: Allocator, command: []const u8) !u8 {
+    const windows = internal_os.windows;
+
+    // CreateProcess only adds ".exe" to a name, but some editors are started
+    // by a batch file, such as "code".
+    const process = for ([_][]const u8{ "", ".cmd", ".bat" }) |ext| {
+        const line = try withProgramExtension(alloc, command, ext);
+        defer alloc.free(line);
+        break spawnWindows(alloc, line) catch |err| switch (err) {
+            error.FileNotFound => continue,
+            else => |e| return e,
+        };
+    } else return error.FileNotFound;
+    defer _ = windows.exp.kernel32.CloseHandle(process);
+
+    if (windows.exp.kernel32.WaitForSingleObject(process, windows.INFINITE) != windows.WAIT_OBJECT_0) {
+        return windows.unexpectedError(windows.GetLastError());
+    }
+    var code: windows.DWORD = undefined;
+    if (windows.exp.kernel32.GetExitCodeProcess(process, &code) == windows.FALSE) {
+        return windows.unexpectedError(windows.GetLastError());
+    }
+    // Exit codes are 32 bits on Windows. Never turn a failure into success.
+    return std.math.cast(u8, code) orelse 1;
+}
+
+fn spawnWindows(alloc: Allocator, line: []const u8) !std.os.windows.HANDLE {
+    const windows = internal_os.windows;
+    const line_w = try std.unicode.utf8ToUtf16LeAllocZ(alloc, line);
+    defer alloc.free(line_w);
+
+    var startup = std.mem.zeroes(windows.STARTUPINFOW);
+    startup.cb = @sizeOf(windows.STARTUPINFOW);
+    var info: windows.PROCESS_INFORMATION = undefined;
+    if (windows.exp.kernel32.CreateProcessW(
+        null,
+        line_w.ptr,
+        null,
+        null,
+        windows.FALSE,
+        0,
+        null,
+        null,
+        &startup,
+        &info,
+    ) == windows.FALSE) return switch (windows.GetLastError()) {
+        .FILE_NOT_FOUND, .PATH_NOT_FOUND => error.FileNotFound,
+        .ACCESS_DENIED => error.AccessDenied,
+        else => |e| windows.unexpectedError(e),
+    };
+    _ = windows.exp.kernel32.CloseHandle(info.hThread);
+    return info.hProcess;
+}
+
+/// Adds an extension to the program, the first token of a command line.
+fn withProgramExtension(
+    alloc: Allocator,
+    command: []const u8,
+    ext: []const u8,
+) Allocator.Error![]u8 {
+    const quoted = command.len > 0 and command[0] == '"';
+    const end = if (quoted)
+        std.mem.findScalarPos(u8, command, 1, '"') orelse command.len
+    else
+        std.mem.findAny(u8, command, " \t") orelse command.len;
+    return std.mem.concat(alloc, u8, &.{ command[0..end], ext, command[end..] });
+}
+
+test "withProgramExtension" {
+    const testing = std.testing;
+    const cases = [_][2][]const u8{
+        .{ "code --wait \"C:\\a b\\c\"", "code.cmd --wait \"C:\\a b\\c\"" },
+        .{ "\"C:\\a b\\code\" -w \"C:\\c\"", "\"C:\\a b\\code.cmd\" -w \"C:\\c\"" },
+        .{ "code", "code.cmd" },
+    };
+    for (cases) |case| {
+        const actual = try withProgramExtension(testing.allocator, case[0], ".cmd");
+        defer testing.allocator.free(actual);
+        try testing.expectEqualStrings(case[1], actual);
+    }
 }

@@ -44,7 +44,8 @@ pub fn run(alloc: std.mem.Allocator) !u8 {
     var stdout_writer = std.Io.File.stdout().writer(global.io(), &buffer);
     const stdout = &stdout_writer.interface;
     const result = runInner(alloc, opts, stdout);
-    try stdout_writer.end();
+    // Not end(): it sets the file length, which fails on a Windows pipe.
+    try stdout_writer.flush();
     return result;
 }
 

@@ -83,7 +83,8 @@ pub fn run(alloc: Allocator) !u8 {
         try stderr_writer.interface.writeAll("Usage: " ++ brand.exe_name ++ " +explain-config <option>\n");
         try stderr_writer.interface.writeAll("       " ++ brand.exe_name ++ " +explain-config --option=<option>\n");
         try stderr_writer.interface.writeAll("       " ++ brand.exe_name ++ " +explain-config --keybind=<action>\n");
-        try stderr_writer.end();
+        // Not end(): it sets the file length, which fails on a Windows pipe.
+        try stderr_writer.flush();
         return 1;
     };
 
