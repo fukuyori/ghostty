@@ -30,6 +30,7 @@ const SplitDivider = @import("SplitDivider.zig");
 const TabBarController = @import("TabBarController.zig");
 const TabBarAccessibility = @import("TabBarAccessibility.zig");
 const TabTitles = @import("TabTitles.zig");
+const Touchpad = @import("Touchpad.zig");
 const Window = @import("Window.zig");
 const WindowState = @import("WindowState.zig");
 const WindowAppearance = @import("WindowAppearance.zig");
@@ -134,6 +135,7 @@ quick_terminal: QuickTerminal.State = .{},
 quit_timer_active: bool = false,
 notifications: Notifications = .{},
 bell_audio: BellAudio = .{},
+touchpad: Touchpad = .{},
 
 pub fn init(
     self: *App,
@@ -206,6 +208,7 @@ pub fn init(
         break :wakeup null;
     };
     errdefer self.destroyWakeupWindow();
+    if (self.wakeup_hwnd) |hwnd| Touchpad.register(hwnd);
     // Before any surface copies the configuration: unregistrable global
     // keybindings are removed from it and reported with its diagnostics.
     _ = self.global_hotkeys.register(self.alloc, self.wakeup_hwnd, self.config);
@@ -429,6 +432,15 @@ fn wakeupWndProc(
         return 0;
     }
     if (msg == IpcHandler.WM_IPC_REQUEST and lparam != 0) return IpcHandler.dispatch(hwnd, lparam);
+    if (msg == win32.WM_INPUT) {
+        const ptr = win32.GetWindowLongPtrW(hwnd, win32.GWLP_USERDATA);
+        if (ptr != 0) {
+            const app: *App = @ptrFromInt(@as(usize, @bitCast(ptr)));
+            app.touchpad.report(win32.GetTickCount64());
+        }
+        // DefWindowProcW releases the raw input.
+        return win32.DefWindowProcW(hwnd, msg, wparam, lparam);
+    }
     if (msg == win32.WM_TIMER and wparam == QuitTimer.timer_id) {
         const ptr = win32.GetWindowLongPtrW(hwnd, win32.GWLP_USERDATA);
         if (ptr != 0) QuitTimer.expired(@ptrFromInt(@as(usize, @bitCast(ptr))));

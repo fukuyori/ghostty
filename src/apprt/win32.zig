@@ -26,6 +26,7 @@ const session_persistence = @import("win32/SessionPersistence.zig");
 const tab_bar_accessibility = @import("win32/TabBarAccessibility.zig");
 const tab_bar_controller = @import("win32/TabBarController.zig");
 const tab_titles = @import("win32/TabTitles.zig");
+const touchpad = @import("win32/Touchpad.zig");
 const window = @import("win32/Window.zig");
 const window_appearance = @import("win32/WindowAppearance.zig");
 const window_commands = @import("win32/WindowCommands.zig");
@@ -60,6 +61,7 @@ test {
     _ = tab_bar_accessibility;
     _ = tab_bar_controller;
     _ = tab_titles;
+    _ = touchpad;
     _ = window;
     _ = window_appearance;
     _ = window_commands;
