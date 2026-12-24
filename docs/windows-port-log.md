@@ -5,6 +5,26 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Overlay scrollbar test on OpenGL builds (N70)
+
+- `scripts/test-windows-window-state.ps1 -TestOverlayScrollbar` had failed on
+  OpenGL builds in 4 of 4 runs at D2. With the correction of N69 it passed in
+  3 of 4 runs beside a full Zig test; the application is unchanged.
+- In the failed run the capture shows 37 of 180 rows. The script waited a
+  fixed 750 ms and then scrolled one page up in a history shorter than a page,
+  which correctly ends at the top.
+- The script now waits for a marker of the shell and then until the thumb has
+  kept its height for 500 ms, in the split panes too. Six of six runs passed
+  with 12 of 16 logical processors kept busy, five on OpenGL and one on D3D11.
+- `alpha-blending = native` shows a brighter background on OpenGL (`282c34`
+  becomes `6e737d`) because the color is encoded as sRGB twice: the shaders
+  write encoded colors in this mode, and the target is always
+  `GL_SRGB8_ALPHA8` with `GL_FRAMEBUFFER_SRGB` enabled. Encoding the three
+  channels once more gives exactly the captured color. Metal and D3D11 select
+  the format by the blending mode.
+- That is upstream's code (`src/renderer/opengl/Target.zig` is identical on
+  `main`) and is not changed here. The default renderer on Windows, D3D11, is
+  not affected.
 ## 2026-12-24: Touchpad scroll multiplier (N33, #53)
 
 - The `precision` value of `mouse-scroll-multiplier` applies to precision
