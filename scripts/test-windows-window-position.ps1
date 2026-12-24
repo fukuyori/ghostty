@@ -22,6 +22,7 @@ $exe = if ([IO.Path]::IsPathRooted($Executable)) {
 }
 $brand = Get-GhosttyBrandForExecutable -Executable $exe -RepositoryRoot $root
 $windowClass = $brand.window_class_prefix + 'Window'
+$overlayClass = $brand.window_class_prefix + 'ResizeOverlay'
 $name = 'window-position-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
 $logs = Join-Path $root 'zig-out/logs'
 $null = New-Item -ItemType Directory -Force -Path $logs
@@ -49,6 +50,9 @@ public static class GhosttyPositionNative {
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int n);
     [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr h,uint m,UIntPtr w,IntPtr l);
     [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr c);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowTextW(IntPtr h,StringBuilder s,int n);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int t,uint f);
+    public static string Text(IntPtr h) { var s=new StringBuilder(256); GetWindowTextW(h,s,256); return s.ToString(); }
     public static RECT Rect(IntPtr h) { RECT r; GetWindowRect(h,out r); return r; }
     public static IntPtr[] Find(uint pid,string cls,IntPtr parent) { var a=new List<IntPtr>(); EnumProc cb=(h,p)=>{ uint id; GetWindowThreadProcessId(h,out id); var s=new StringBuilder(256); GetClassNameW(h,s,256); if(id==pid && s.ToString()==cls && IsWindowVisible(h)) a.Add(h); return true; }; if(parent==IntPtr.Zero) EnumWindows(cb,IntPtr.Zero); else EnumChildWindows(parent,cb,IntPtr.Zero); return a.ToArray(); }
     public class Screen { public RECT Work; public bool Primary; public uint Dpi; }
@@ -83,6 +87,8 @@ function Test-Start([string]$Label, [string[]]$Options, [scriptblock]$Check) {
         '--confirm-close-surface=false'
         '--window-save-state=never'
         '--keybind=f7=new_window'
+        '--keybind=f8=reset_window_size'
+        '--resize-overlay-duration=3s'
     ) + $Options) `
         -RedirectStandardOutput (Join-Path $logs "$name-$starts.stdout.log") `
         -RedirectStandardError (Join-Path $logs "$name-$starts.stderr.log")
@@ -159,7 +165,23 @@ foreach ($screen in $screens) {
         if ($r.L -ne $area.L + 50 -or $r.B -ne $area.B) {
             throw "Unexpected rectangle $($r.L),$($r.T),$($r.R),$($r.B) for the work area $($area.L),$($area.T),$($area.R),$($area.B)"
         }
-        "$($r.L),$($r.T)"
+        # The window starts with 60 x 15 cells of its monitor: after a resize,
+        # reset_window_size names that grid and gives the same size again.
+        $size = "$($r.R - $r.L)x$($r.B - $r.T)"
+        $null = $native::SetWindowPos($window, $zero, 0, 0, $r.R - $r.L + 200, $r.B - $r.T - 80, 0x16)
+        Start-Sleep -Milliseconds 300
+        $pane = $native::Find($process.Id, $windowClass, $window)[0]
+        $null = $native::PostMessageW($pane, 0x100, [UIntPtr]::new(0x77), [IntPtr]::new(1))
+        $null = $native::PostMessageW($pane, 0x101, [UIntPtr]::new(0x77), [IntPtr]::new(0xC0000001L))
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        do {
+            Start-Sleep -Milliseconds 40
+            $r2 = $native::Rect($window)
+            $now = "$($r2.R - $r2.L)x$($r2.B - $r2.T)"
+            $grid = (@($native::Find($process.Id, $overlayClass, $zero)) | ForEach-Object { $native::Text($_) }) -join ','
+        } while (($grid -ne '60 x 15' -or $now -ne $size) -and $timer.Elapsed.TotalSeconds -lt 3)
+        if ($grid -ne '60 x 15' -or $now -ne $size) { throw "Started with $size; reset_window_size gave $now and the grid '$grid'" }
+        "$($r.L),$($r.T) $size, $grid"
     }
 }
 $result = [ordered]@{

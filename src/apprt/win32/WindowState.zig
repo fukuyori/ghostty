@@ -301,8 +301,8 @@ pub fn applyInitialPosition(surface: *Surface) void {
         return;
     }
 
-    // Arriving on a monitor with another DPI resizes the window, so fit it
-    // again with the size it has there.
+    // Arriving on a monitor with another DPI scales the window. Give it its
+    // configured grid with the cells of that DPI and fit it again.
     const hwnd = surface.windowHwnd();
     for (0..2) |_| {
         var rect: win32.RECT = std.mem.zeroes(win32.RECT);
@@ -317,7 +317,11 @@ pub fn applyInitialPosition(surface: *Surface) void {
             .bottom = requested.y + (rect.bottom - rect.top),
         }, info.rcWork);
         if (target.x == rect.left and target.y == rect.top) return;
+        const dpi = win32.GetDpiForWindow(hwnd);
         if (!moveWindow(hwnd, target)) return;
+        if (win32.GetDpiForWindow(hwnd) != dpi) {
+            if (surface.initial_client_size) |size| _ = resizeClientArea(surface, size);
+        }
     }
 }
 

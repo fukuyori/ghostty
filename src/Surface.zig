@@ -18,6 +18,7 @@ pub const Message = apprt.surface.Message;
 const std = @import("std");
 const builtin = @import("builtin");
 const brand = @import("brand.zig");
+const build_config = @import("build_config.zig");
 const assert = @import("quirks.zig").inlineAssert;
 const Allocator = std.mem.Allocator;
 const ArenaAllocator = std.heap.ArenaAllocator;
@@ -1961,8 +1962,12 @@ fn recomputeInitialSize(
     if (self.config.window_height <= 0 or
         self.config.window_width <= 0) return;
 
-    const scale = self.rt_surface.getContentScale() catch
-        return error.ContentScaleUnavailable;
+    // Win32 sizes windows in device pixels, so nothing is scaled there.
+    const scale: apprt.ContentScale = if (comptime build_config.app_runtime == .win32)
+        .{ .x = 1, .y = 1 }
+    else
+        self.rt_surface.getContentScale() catch
+            return error.ContentScaleUnavailable;
     const height = @max(
         self.config.window_height,
         min_window_height_cells,
@@ -3988,6 +3993,13 @@ pub fn contentScaleCallback(self: *Surface, content_scale: apprt.ContentScale) !
     // unbalanced padding since balanced padding is not dependent on DPI.
     if (self.config.window_padding_balance == .false) {
         self.size.padding = self.config.scaledPadding(x_dpi, y_dpi);
+    }
+
+    // setFontSize computed the initial size with the previous padding.
+    if (comptime build_config.app_runtime == .win32) {
+        self.recomputeInitialSize() catch |err| {
+            log.warn("unable to recompute initial window size: {}", .{err});
+        };
     }
 
     // Force a resize event because the change in padding will affect
