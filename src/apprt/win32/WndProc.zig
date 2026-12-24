@@ -14,6 +14,7 @@ const QuickTerminal = @import("QuickTerminal.zig");
 const Recovery = @import("Recovery.zig");
 const App = @import("App.zig");
 const Window = @import("Window.zig");
+const SplitDim = @import("SplitDim.zig");
 const SplitDivider = @import("SplitDivider.zig");
 const Surface = @import("Surface.zig");
 const TabBarAccessibility = @import("TabBarAccessibility.zig");
@@ -186,6 +187,7 @@ pub fn wndProc(
                         if (surface.rtApp().windowForSurface(surface)) |window| {
                             const previous_tab = window.active_tab;
                             _ = window.setFocusedSurface(surface);
+                            SplitDim.update(surface.rtApp(), window);
                             TabBarController.invalidate(window);
                             if (window.active_tab != previous_tab) {
                                 TabBarAccessibility.sync(surface.rtApp(), window, true, false);
@@ -215,6 +217,7 @@ pub fn wndProc(
                             _ = win32.ShowWindow(tab_bar, win32.SW_HIDE);
                         }
                         SplitDivider.hide(window, 0);
+                        SplitDim.hide(window, 0);
                     }
                     var surfaces = window.surfaceIterator();
                     while (surfaces.next()) |candidate| {

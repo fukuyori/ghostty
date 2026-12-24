@@ -6,6 +6,7 @@ const win32 = @import("win32").everything;
 const apprt = @import("../../apprt.zig");
 const App = @import("App.zig");
 const QuickTerminal = @import("QuickTerminal.zig");
+const SplitDim = @import("SplitDim.zig");
 const SplitDivider = @import("SplitDivider.zig");
 const TabBarAccessibility = @import("TabBarAccessibility.zig");
 const TabBarController = @import("TabBarController.zig");
@@ -164,6 +165,7 @@ pub fn gotoSplit(
     WindowLayout.layoutWindow(self, window);
 
     _ = window.setFocusedSurface(focus);
+    SplitDim.update(self, window);
     _ = win32.SetWindowLongPtrW(
         window.hwnd,
         win32.GWLP_USERDATA,

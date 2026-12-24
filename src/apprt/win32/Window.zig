@@ -45,6 +45,7 @@ tab_bar_drag: ?TabBar.Drag = null,
 tab_bar_first_visible: usize = 0,
 split_divider_hwnds: std.ArrayListUnmanaged(win32.HWND) = .empty,
 split_dividers: std.ArrayListUnmanaged(Divider) = .empty,
+split_dim_hwnds: std.ArrayListUnmanaged(win32.HWND) = .empty,
 split_divider_hover: ?Divider = null,
 split_divider_drag: ?SplitDrag = null,
 split_divider_tracking_mouse_leave: bool = false,
@@ -97,6 +98,7 @@ pub fn deinit(self: *Window, alloc: std.mem.Allocator) void {
     }
     self.split_divider_hwnds.deinit(alloc);
     self.split_dividers.deinit(alloc);
+    self.split_dim_hwnds.deinit(alloc);
     self.tabs.deinit(alloc);
     self.* = undefined;
 }

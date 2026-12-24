@@ -126,6 +126,10 @@ fn splitDividerColor(config: *const Config, hovered: bool, high_contrast: bool) 
     }
 
     const foreground = config.@"window-titlebar-foreground" orelse config.foreground;
+    if (config.@"split-divider-color") |color| {
+        // The configured color is exact; only the hover feedback mixes it.
+        return colorRef(if (hovered) mixColor(color, foreground, 50) else color);
+    }
     const percent: u16 = if (hovered) 65 else 30;
     return colorRef(mixColor(config.background, foreground, percent));
 }
@@ -431,6 +435,24 @@ pub fn wndProc(
         },
         else => return win32.DefWindowProcW(hwnd, msg, wparam, lparam),
     }
+}
+
+test "Win32 split divider uses the configured color" {
+    var config = try Config.default(std.testing.allocator);
+    defer config.deinit();
+    config.background = .{ .r = 0, .g = 0, .b = 0 };
+    config.foreground = .{ .r = 100, .g = 100, .b = 100 };
+    config.@"window-titlebar-foreground" = null;
+    try std.testing.expectEqual(@as(u32, 0x1E1E1E), splitDividerColor(&config, false, false));
+
+    config.@"split-divider-color" = .{ .r = 0xFF, .g = 0x80, .b = 0x00 };
+    try std.testing.expectEqual(@as(u32, 0x0080FF), splitDividerColor(&config, false, false));
+    try std.testing.expect(splitDividerColor(&config, true, false) != 0x0080FF);
+    // High contrast keeps the system colors.
+    try std.testing.expectEqual(
+        win32.GetSysColor(win32.COLOR_WINDOWTEXT),
+        splitDividerColor(&config, false, true),
+    );
 }
 
 test "Win32 split divider thickness follows DPI and high contrast" {
