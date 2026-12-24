@@ -7,6 +7,20 @@ known issues, and known limitations of each version; the
 [version update checklist](version-update-checklist.md) describes the
 `X.Y.Z-windows.N` numbering.
 
+## 1.4.1-windows.3
+
+Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
+
+### Added
+
+- `+edit-config` works on Windows: it starts the editor in `VISUAL` or
+  `EDITOR`, waits for it and returns its exit code (#27, `152d52497`).
+
+### Fixed
+
+- `+validate-config` failed with `FileTooBig` when its output was a pipe
+  (#73, `12ebf8358`).
+
 ## 1.4.1-windows.2
 
 Changes after `1.4.1-windows.1` on `windows` and `gooztty`.

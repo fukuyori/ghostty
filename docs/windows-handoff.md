@@ -22,7 +22,7 @@ repository and GitHub before relying on any of it.
 |---|---|
 | Product | Gooztty, a native Windows terminal built from Ghostty. `1.3.2-windows.17` is the first version under this name; `1.3.2-windows.16` and earlier used the name Ghostty. The latest version is `1.4.1-windows.1` (tag `v1.4.1-windows.1`, `a993a4ef8`) |
 | Default branch | `gooztty` |
-| `windows` | Windows port in step with upstream; normally merged into `gooztty` after every change. On 2026-12-23 it is two commits ahead on purpose (Section 5) |
+| `windows` | Windows port in step with upstream; merged into `gooztty` after every change |
 | `main` | Mirror of upstream `ghostty-org/ghostty`; advanced on 2026-12-23 from `fbed180a5` (stage C of the 2026-11 plan) to `d898337d1`, stage D3 and the last of the 2026-12 plan (Section 5) |
 | Toolchain | Zig 0.17.0 (`minimum_zig_version` in `build.zig.zon`). The migration, #50, closed on 2026-10-31. Builds use `zig-out/toolchains/zig-x86_64-windows-0.17.0\zig.exe`; on 2026-12-23 the `zig` on `PATH` (WinGet `zig.zig`) reported 0.17.1, so put the toolchain directory first on `PATH` |
 | Version | `dist/windows/version.txt` holds `1.4.1-windows.2` on `gooztty`; `windows` keeps the value it had at the cutover |
@@ -246,19 +246,11 @@ rebuild into these directories.
    Tagging and publishing need the owner's request. Tag a commit before the
    merge below, because the merge brings source changes that are not in the
    artifacts.
-3. **Then merge `windows` into `gooztty`,** which brings the two fixes below
-   for `1.4.1-windows.3`.
-
-Two fixes wait on `windows` for that merge:
-
-| Commit | Change | Left to do on `gooztty` |
-|---|---|---|
-| `12ebf8358` | N22 (#73): `+validate-config` no longer fails when its output is a pipe | N22-2 (tque #3751): recheck, documents, close #73 |
-| `152d52497` | N27 (#27): `+edit-config` works on Windows and waits for the editor | N27-2 (tque #3753): recheck, correct `docs/windows.md`, which lists it as unsupported, close #27 |
-
-Recheck both with `scripts\test-windows-cli-output.ps1 -Executable <exe>`
-(14 checks, no Gooztty window).
-
+3. **`windows` is merged into `gooztty`** at `8bd9172e3` (2026-12-24), after the
+   tag `v1.4.1-windows.2` (`70a82d8b0`). It brings the fixes N22 (#73,
+   `12ebf8358`) and N27 (#27, `152d52497`) for `1.4.1-windows.3`; the recheck
+   with `scripts\test-windows-cli-output.ps1` passed 14 of 14 on a Debug
+   build. The next work is N71 or P4.
 **N71 (tque #3754) goes into `1.4.1-windows.3`**, as the owner decided on
 2026-12-24; `1.4.1-windows.2` keeps upstream's code and lists it as a known
 issue. Appending the output of a command line action to a file replaces the

@@ -1120,8 +1120,11 @@ OSC 9, OSC 777, and BEL reach Gooztty only through the bundled
   the remote host once as described in "Remote hosts over SSH", or let
   `+ssh` install it once and close the extra window.
 - `gooztty +validate-config` fails with `FileTooBig` when its output is
-  piped, for example to `Select-String` or a file (#73). Run it without a
-  pipe to read the result.
+  piped, for example to `Select-String`, in `1.4.1-windows.2` and earlier
+  (#73). Run it without a pipe to read the result.
+- Appending the output of a command line action to an existing file, as in
+  `gooztty +version >> file`, replaces the existing text. Write the output
+  to a new file instead.
 
 Features that upstream Ghostty has and Gooztty does not yet provide on
 Windows. Each is tracked as an issue and is a gap to close, not a design
@@ -1135,8 +1138,10 @@ decision, unless the issue says otherwise:
 - The IME composition is drawn by the Windows composition window, which
   follows the terminal cursor, not inside the terminal grid (#26; whether to
   draw it inline is undecided).
-- `gooztty +edit-config` is not supported; open
-  `%LOCALAPPDATA%\gooztty\config.gooztty` in an editor instead (#27).
+- `gooztty +edit-config` is not supported in `1.4.1-windows.2` and earlier;
+  open `%LOCALAPPDATA%\gooztty\config.gooztty` in an editor instead (#27).
+  Later versions start the editor named in `VISUAL` or `EDITOR` and wait
+  for it. A terminal editor opens in its own console window.
 - The interface is not localized; messages are in English (#28).
 - Kitty graphics sent through the shared-memory medium are rejected; the
   direct, file and temporary-file media work (#29).

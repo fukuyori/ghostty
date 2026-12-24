@@ -1479,7 +1479,7 @@ under the name Gooztty, was built on 2026-10-25 and the rename
 | Work | Issue | Notes |
 |---|---|---|
 | Window stays transparent after GPU TDR recovery until the pointer moves over it | [#74](https://github.com/fukuyori/ghostty/issues/74) | Found by the real GPU fault check (N13); December candidate N26 |
-| `validate-config` fails with `FileTooBig` when stdout is a pipe | [#73](https://github.com/fukuyori/ghostty/issues/73) | December candidate N22 |
+| `validate-config` fails with `FileTooBig` when stdout is a pipe | [#73](https://github.com/fukuyori/ghostty/issues/73) | Fixed for `1.4.1-windows.3` (N22, `12ebf8358`) |
 | `+ssh` opens the session in a new console window | [#72](https://github.com/fukuyori/ghostty/issues/72) | Documented as a known limitation with plain `ssh` use (N08, option 3); attaching to the parent console or a console helper executable remain for a later fix |
 | Intermittent parity and scrollbar timeouts | [#69](https://github.com/fukuyori/ghostty/issues/69) | Parity now requires an explicit executable (N01) |
 | Configuration options not implemented on Windows | #51-#65 | #52 (light/dark mode) and #57 (font size inheritance) implemented on 2026-11-01; see [configuration support](windows-config-support.md) |
@@ -3018,3 +3018,5 @@ P3A (2026-11-01) brought N08, N09, N10 and N12 into November; all four are done.
 - Physical checks by the owner on the candidate (2026-12-23): keyboard, mouse, Japanese IME, DPI, and images and emoji, no problems. N57 is complete.
 - 180-minute soak on the candidate (N58, 2026-12-24): 1764 of 1764 runs passed, each with a graceful exit, and no candidate process was left (`zig-out/logs/n58-soak-391ad30.json`).
 - Signed installer and ZIP built by the owner (N59, 2026-12-24): signatures valid and timestamped, contents match the candidate (`docs/windows-december-n59-artifacts.json`). R1 is complete.
+
+2026-12 plan, P6 (2026-12-24): N22 (#73) and N27 (#27) are merged at Gooztty `8bd9172e3`. `scripts/test-windows-cli-output.ps1` passed 14 of 14 on a Debug build. On `windows` the full Zig tests passed 4,563 with 94 skipped; `src` differs from it only in `src/brand.zig`.
