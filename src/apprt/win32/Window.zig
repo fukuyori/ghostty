@@ -49,6 +49,8 @@ split_dim_hwnds: std.ArrayListUnmanaged(win32.HWND) = .empty,
 split_divider_hover: ?Divider = null,
 split_divider_drag: ?SplitDrag = null,
 split_divider_tracking_mouse_leave: bool = false,
+/// Last screen position of the pointer over a pane, for focus-follows-mouse.
+focus_mouse_point: ?win32.POINT = null,
 tabs: std.ArrayListUnmanaged(*Tab) = .empty,
 active_tab: *Tab,
 

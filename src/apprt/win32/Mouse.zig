@@ -156,6 +156,34 @@ pub fn trackMouseLeave(surface: *Surface, hwnd: win32.HWND) void {
     surface.tracking_mouse_leave = true;
 }
 
+/// `focus-follows-mouse`: the pane under a moving pointer takes keyboard
+/// focus, but only from another pane of the window the user is working in.
+/// The search bar of the same pane keeps its focus.
+pub fn focusFollows(surface: *Surface, hwnd: win32.HWND, lparam: win32.LPARAM) void {
+    const app = surface.rtApp();
+    const window = app.windowForSurface(surface) orelse return;
+
+    var point = mouseClientPoint(lparam);
+    if (win32.ClientToScreen(hwnd, &point) == 0) return;
+    if (!pointerMoved(&window.focus_mouse_point, point)) return;
+
+    if (!app.config.@"focus-follows-mouse" or
+        window.focusedSurface() == surface or
+        surface.mouse_buttons_down != 0 or
+        win32.GetForegroundWindow() != window.hwnd or
+        QuickTerminal.keyboardDisabled(app, window)) return;
+    _ = win32.SetFocus(hwnd);
+}
+
+/// Windows also sends WM_MOUSEMOVE when a window changes under a pointer at
+/// rest, such as after a keyboard split or a focus change. The first position
+/// after the pointer was away is only recorded.
+fn pointerMoved(previous: *?win32.POINT, point: win32.POINT) bool {
+    defer previous.* = point;
+    const last = previous.* orelse return false;
+    return last.x != point.x or last.y != point.y;
+}
+
 pub fn handleMouseButton(
     surface: *Surface,
     hwnd: win32.HWND,
@@ -302,6 +330,16 @@ test "decode Win32 mouse coordinates and wheel delta" {
 
     try std.testing.expectEqual(@as(i16, 120), wheelDelta(@as(usize, 120) << 16));
     try std.testing.expectEqual(@as(i16, -120), wheelDelta(@as(usize, 0xFF88) << 16));
+}
+
+test "Win32 focus-follows-mouse ignores a pointer at rest" {
+    var previous: ?win32.POINT = null;
+    try std.testing.expect(!pointerMoved(&previous, .{ .x = 10, .y = 20 }));
+    try std.testing.expect(!pointerMoved(&previous, .{ .x = 10, .y = 20 }));
+    try std.testing.expect(pointerMoved(&previous, .{ .x = 11, .y = 20 }));
+    try std.testing.expect(!pointerMoved(&previous, .{ .x = 11, .y = 20 }));
+    previous = null;
+    try std.testing.expect(!pointerMoved(&previous, .{ .x = 50, .y = 60 }));
 }
 
 test "map Win32 mouse buttons" {
