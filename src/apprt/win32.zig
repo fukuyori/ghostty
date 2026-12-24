@@ -13,6 +13,7 @@ const keyboard = @import("win32/Keyboard.zig");
 const lifecycle_test_hooks = @import("win32/LifecycleTestHooks.zig");
 const mouse = @import("win32/Mouse.zig");
 const native_window = @import("win32/NativeWindow.zig");
+const quit_timer = @import("win32/QuitTimer.zig");
 const recovery = @import("win32/Recovery.zig");
 const split_dim = @import("win32/SplitDim.zig");
 const resize_overlay = @import("win32/ResizeOverlay.zig");
@@ -41,6 +42,7 @@ test {
     _ = lifecycle_test_hooks;
     _ = mouse;
     _ = native_window;
+    _ = quit_timer;
     _ = recovery;
     _ = split_dim;
     _ = resize_overlay;

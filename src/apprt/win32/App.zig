@@ -46,6 +46,7 @@ const ColorScheme = @import("ColorScheme.zig");
 const Titlebar = @import("Titlebar.zig");
 const Notifications = @import("Notifications.zig");
 const QuickTerminal = @import("QuickTerminal.zig");
+const QuitTimer = @import("QuitTimer.zig");
 const Keyboard = @import("Keyboard.zig");
 const Mouse = @import("Mouse.zig");
 const NativeWindow = @import("NativeWindow.zig");
@@ -128,6 +129,8 @@ session_state_path: ?[]u8 = null,
 session_persistence_allowed: bool = false,
 global_hotkeys: GlobalHotkeys = .{},
 quick_terminal: QuickTerminal.State = .{},
+/// Quitting after quit-after-last-window-closed-delay. See QuitTimer.zig.
+quit_timer_active: bool = false,
 notifications: Notifications = .{},
 
 pub fn init(
@@ -142,7 +145,9 @@ pub fn init(
     errdefer alloc.destroy(config_ptr);
     config_ptr.* = try Config.load(alloc);
     errdefer config_ptr.deinit();
-    const explicit_startup_options = try hasExplicitStartupOptions(alloc, config_ptr);
+    const startup_arguments = try hasStartupArguments(alloc);
+    const explicit_startup_options = startup_arguments or
+        config_ptr.@"initial-command" != null or config_ptr.hasExplicitWorkingDirectory();
     const session_state_path = SessionPersistence.statePath(alloc) catch |err| state_path: {
         log.warn("session state path unavailable: {}", .{err});
         break :state_path null;
@@ -211,6 +216,22 @@ pub fn init(
     // Before any surface exists, so the first one starts with the
     // conditional configuration for the current Windows mode.
     self.refreshColorScheme();
+    // Asking for a command or a directory asks for a window.
+    if (!self.config.@"initial-window" and !startup_arguments) {
+        if (self.global_hotkeys.count() > 0) {
+            log.info("started without a window", .{});
+            ConfigActions.showConfigDiagnostics(self, .app, self.config);
+            // Without a delay the application waits for its first window.
+            if (self.config.@"quit-after-last-window-closed" and
+                self.config.@"quit-after-last-window-closed-delay" != null) QuitTimer.start(self);
+            return;
+        }
+        self.config._diagnostics.append(self.config.arenaAlloc(), .{
+            .key = "initial-window",
+            .message = "a window was opened because no global keybinding is registered that could open one later",
+        }) catch |err| log.warn("failed to report initial-window: {}", .{err});
+    }
+
     var restored = false;
     log.debug("session startup mode={s} allowed={}", .{
         @tagName(self.config.@"window-save-state"),
@@ -293,6 +314,8 @@ pub fn reregisterGlobalHotkeys(self: *App) void {
 pub fn quitIfUnreachable(self: *App) void {
     if (self.global_hotkeys.count() > 0) return;
     if (self.windows.items.len == 0) {
+        // The configured delay ends it, unless a reload removed the setting.
+        if (self.quit_timer_active and self.config.@"quit-after-last-window-closed") return;
         log.info("no window and no global keybinding remain; quitting", .{});
         win32.PostQuitMessage(0);
         return;
@@ -404,6 +427,11 @@ fn wakeupWndProc(
         return 0;
     }
     if (msg == IpcHandler.WM_IPC_REQUEST and lparam != 0) return IpcHandler.dispatch(hwnd, lparam);
+    if (msg == win32.WM_TIMER and wparam == QuitTimer.timer_id) {
+        const ptr = win32.GetWindowLongPtrW(hwnd, win32.GWLP_USERDATA);
+        if (ptr != 0) QuitTimer.expired(@ptrFromInt(@as(usize, @bitCast(ptr))));
+        return 0;
+    }
     if (msg == win32.WM_HOTKEY or msg == Notifications.WM_NOTIFICATION_ACTIVATED) {
         const ptr = win32.GetWindowLongPtrW(hwnd, win32.GWLP_USERDATA);
         if (ptr != 0) {
@@ -504,8 +532,9 @@ pub fn persistSession(self: *App) void {
     log.debug("session state saved windows={d}", .{self.windows.items.len});
 }
 
-fn hasExplicitStartupOptions(alloc: Allocator, config: *const Config) !bool {
-    if (config.@"initial-command" != null or config.hasExplicitWorkingDirectory()) return true;
+/// Whether the command line asks for a specific terminal, unlike a setting in
+/// the configuration file.
+fn hasStartupArguments(alloc: Allocator) !bool {
     var iter: std.process.Args.Iterator = try .initAllocator(global.args(), alloc);
     defer iter.deinit();
     _ = iter.next(); // argv[0]

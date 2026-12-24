@@ -1,7 +1,6 @@
 //! Action dispatch for the Win32 runtime: the body of `App.performAction`.
 //! Each action is forwarded to the module that owns it.
 
-const win32 = @import("win32").everything;
 const apprt = @import("../../apprt.zig");
 const App = @import("App.zig");
 const CommandPalette = @import("CommandPalette.zig");
@@ -10,6 +9,7 @@ const Bell = @import("Bell.zig");
 const Mouse = @import("Mouse.zig");
 const Notifications = @import("Notifications.zig");
 const QuickTerminal = @import("QuickTerminal.zig");
+const QuitTimer = @import("QuitTimer.zig");
 const Recovery = @import("Recovery.zig");
 const SearchBar = @import("SearchBar.zig");
 const ShellOpen = @import("ShellOpen.zig");
@@ -41,12 +41,10 @@ pub fn perform(
     switch (action) {
         .quit => return WindowLifecycle.queueCloseAll(self, true),
         .quit_timer => {
-            // With a working global keybinding the application keeps running
-            // without windows unless configured to quit, so the binding can
-            // still summon the quick terminal.
-            const stay = !self.config.@"quit-after-last-window-closed" and
-                self.global_hotkeys.count() > 0;
-            if (value == .start and !stay) win32.PostQuitMessage(0);
+            switch (value) {
+                .start => QuitTimer.start(self),
+                .stop => QuitTimer.stop(self),
+            }
             return true;
         },
         .toggle_quick_terminal => return try QuickTerminal.toggle(self),
