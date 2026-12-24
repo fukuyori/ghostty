@@ -52,6 +52,8 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
 - The installer no longer offers to start Gooztty. Shells in a window started
   that way could not follow junctions and symbolic links made without
   elevation, such as Scoop's (`b15b665ec`).
+- After a GPU reset, a window without focus stayed transparent below its title
+  bar until the pointer moved over it (#74, `a43e6a78b`).
 
 ## 1.4.1-windows.2
 

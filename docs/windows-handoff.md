@@ -205,7 +205,7 @@ sequences for a program that reads VT input.
 | P4 | Panes: #55 (N31), #61 (N61) |
 | P5 | Windows: #56 (N29), part of #25 (N28), #63 (N30), #60 (N63) |
 | P6 | Other: #73 (N22), #27 (N27), #51 (N62), #65 (N32), #53 (N33) |
-| P7 | #74 (N26); its reproduction may run alongside P2 |
+| P7 | #74 (N26), done |
 | P8 | #62 (N39), within one tab only |
 | P9 | Second release, `1.4.1-windows.3` (N64-N67) |
 | P10 | Report (N60) |
@@ -218,7 +218,7 @@ comments on those issues.
 ### Next step
 
 Done: P0 to P3 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`0accdf17e`. The first release candidate, `1.4.1-windows.2`, is fixed at
+`a43e6a78b`. The first release candidate, `1.4.1-windows.2`, is fixed at
 `391ad3016`; later commits on `gooztty` change documentation, the third-party
 notices and their script, but no source of the executable.
 
@@ -333,6 +333,15 @@ scrolled before the output had finished. The bright background of OpenGL with
 `alpha-blending = native` is an upstream defect (sRGB encoded twice) and is not
 changed; D3D11 is not affected.
 
+**N26 (tque #1648, #74) is done** (2026-12-24, `windows` `a43e6a78b`, merged at
+`504853b24`), for `1.4.1-windows.3`: idle windows are drawn again after a GPU
+reset. An idle window did not notice the lost device, and the frame presented
+by the recovery was lost because the composition of Windows restarts later.
+`scripts/test-windows-device-loss.ps1` simulates both on a hook build. A real
+reset needs `dxcap -forcetdr` in the owner's elevated terminal; close that
+terminal before other GUI scripts, because synthetic keys are blocked while an
+elevated window is in front.
+
 P4 and later follow the plan; most of it needs the real screen. The
 Kitty drag and drop protocol starts after upstream connects it to the shared
 application layer (Section 6 of the plan). The owner has not decided whether
@@ -382,10 +391,6 @@ What D1 taught:
 
 Notes for later tasks, from reading only (nothing was run or changed):
 
-- **N26 (#74).** First check whether the controlled recovery of a hook build
-  (`-TestGpuRecovery`) shows the same missing redraw; if not, a real
-  `dxcap -forcetdr` needs the owner's elevated prompt (see the
-  [N12 record](windows-november-gpu-fault-plan.md)).
 - Fixes for P4-P8 items change Win32 code on `windows`; check each issue's code
   references against the code at that time, since the synchronization may
   move them.
@@ -430,7 +435,7 @@ the failures and corrections, and the open issues.
   [release notes](windows-release-notes.md#141-windows1), the
   [candidate ledger](windows-november-final-candidate-dfe142a.json) and the
   [N18 artifact ledger](windows-november-n18-artifacts.json).
-- Closed during the 2026-11 plan: #9, #10, #30, #50, #52 and #57. New: #73 and #74.
+- Closed during the 2026-11 plan: #9, #10, #30, #50, #52 and #57. New: #73 and #74 (both closed since).
 - The 180-minute soak (N11) needed four attempts; the first three stopped on
   test script problems, not on the executable. The real GPU fault check
   (N13) found #74. The N18 rebuild in the main checkout differed only in line

@@ -177,7 +177,7 @@ N番号は2026-11の計画までのN47の次から振る。2026-11以前から�
 | 番号 | Issue | 必須先行 | 内容・完了条件 |
 |---|---|---|---|
 | N22 | #73 | N68 | `validate-config`の標準出力がパイプのとき`FileTooBig`になる。有効・無効な設定をパイプへ流して再現し、`File.Writer.end`の仮説をログで確かめてから直す。`explain_config.zig`と`main_build_data.zig`の同じ書き方も確認する |
-| N26 | #74 | — | TDR復旧後にタイトルバー以下が透明のまま。hook版の制御復旧で再現するかを先に確かめ、再現しなければ所有者の`dxcap -forcetdr`で確認する。N57・N58と並行させない |
+| N26 | #74 | — | TDR復旧後にタイトルバー以下が透明のまま。hook版の制御復旧で再現するかを先に確かめ、再現しなければ所有者の`dxcap -forcetdr`で確認する。N57・N58と並行させない。完了（2026-12-24、`windows`=`a43e6a78b`、`gooztty`=マージ`504853b24`） |
 | N27 | #27 | — | `+edit-config`を`CreateProcess`で実装する。エディターの終了を待つかどうかを決める |
 | N28 | #25の一部 | — | `copy_title_to_clipboard`、`set_window_title`、最小ウィンドウサイズ（`WM_GETMINMAXINFO`）。完了（2026-12-24、`windows`=`64eb9c60c`、`gooztty`=マージ`141a40dba`） |
 | N29 | #56 | — | `window-position-x/y`を作業領域とDPIを考慮して適用する。`window-step-resize`は別に判断する。単位は画面の実際のピクセル（決定、2026-12-24）。完了（2026-12-24、`windows`=`a99cfdea0`、`gooztty`=マージ`2d0f59296`） |

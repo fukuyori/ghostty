@@ -1265,7 +1265,7 @@ Follow-up work is tracked as issues:
 - [#5](https://github.com/fukuyori/ghostty/issues/5): verify the GUI at 144 and 192 DPI on real hardware (owner-reported 2026-10-18; closed)
 - [#8](https://github.com/fukuyori/ghostty/issues/8): verify rendering and input after a real sleep and resume (confirmed by the owner on 2026-10-17; closed)
 - [#9](https://github.com/fukuyori/ghostty/issues/9): run a soak test lasting several hours (180-minute soak passed 2026-11-01; closed)
-- [#10](https://github.com/fukuyori/ghostty/issues/10): verify recovery from a real GPU device loss or driver failure (real TDR recovery 2026-11-01; closed, redraw defect in #74)
+- [#10](https://github.com/fukuyori/ghostty/issues/10): verify recovery from a real GPU device loss or driver failure (real TDR recovery 2026-11-01; closed; redraw defect #74 fixed 2026-12-24)
 - [#11](https://github.com/fukuyori/ghostty/issues/11): decide whether background-blur is supported or a limitation
 
 Deferred refactoring (raised in the 2026-09-15 code review):
@@ -1478,7 +1478,7 @@ under the name Gooztty, was built on 2026-10-25 and the rename
 
 | Work | Issue | Notes |
 |---|---|---|
-| Window stays transparent after GPU TDR recovery until the pointer moves over it | [#74](https://github.com/fukuyori/ghostty/issues/74) | Found by the real GPU fault check (N13); December candidate N26 |
+| Window stays transparent after GPU TDR recovery until the pointer moves over it | [#74](https://github.com/fukuyori/ghostty/issues/74) | Fixed for `1.4.1-windows.3` (N26, `a43e6a78b`) |
 | `validate-config` fails with `FileTooBig` when stdout is a pipe | [#73](https://github.com/fukuyori/ghostty/issues/73) | Fixed for `1.4.1-windows.3` (N22, `12ebf8358`) |
 | `+ssh` opens the session in a new console window | [#72](https://github.com/fukuyori/ghostty/issues/72) | Documented as a known limitation with plain `ssh` use (N08, option 3); attaching to the parent console or a console helper executable remain for a later fix |
 | Intermittent parity and scrollbar timeouts | [#69](https://github.com/fukuyori/ghostty/issues/69) | Parity now requires an explicit executable (N01) |
@@ -2099,7 +2099,7 @@ Real-hardware verification in the user's environment:
 - [#7](https://github.com/fukuyori/ghostty/issues/7): tab accessibility with a screen reader (owner-reported 2026-10-18; closed)
 - [#8](https://github.com/fukuyori/ghostty/issues/8): real sleep and resume (confirmed by the owner on 2026-10-17; closed)
 - [#9](https://github.com/fukuyori/ghostty/issues/9): multi-hour soak (passed 2026-11-01; closed)
-- [#10](https://github.com/fukuyori/ghostty/issues/10): real GPU device loss or driver failure (recovered 2026-11-01; closed, #74 open)
+- [#10](https://github.com/fukuyori/ghostty/issues/10): real GPU device loss or driver failure (recovered 2026-11-01; closed; #74 fixed 2026-12-24)
 
 ### Detailed scopes
 
@@ -3042,3 +3042,5 @@ N71 (2026-12-24): appending the output of command line actions keeps the existin
 2026-12 plan, P6, N33 (#53, 2026-12-24): the `precision` value of `mouse-scroll-multiplier`; Windows `f2236433b`, Gooztty `64f3c59ac`. On Debug builds of both, `scripts/test-windows-scroll.ps1` passed 5 of 5 with a synthetic wheel, the GUI scripts of P4 and P5 passed in full, and `scripts/test-windows-window-state.ps1` passed. On the Windows build the owner scrolled on a precision touchpad: all 292 messages were recognized and the rows matched `precision:1` and `precision:4`. Full Zig tests on both: 4,576 passed, 94 skipped, one failed (the link test described under N71).
 
 2026-12 plan, P6, N70 (2026-12-24): the overlay scrollbar check on OpenGL builds; Windows `0accdf17e`, Gooztty `af25bfddb`. The script scrolled before the output had finished; it now waits for it. Six of six runs of `scripts/test-windows-window-state.ps1 -TestOverlayScrollbar` passed under load on the Windows builds (five OpenGL, one D3D11) and one of one on Gooztty (D3D11). The brighter background of OpenGL with `alpha-blending = native` is upstream's double sRGB encoding and is left as it is.
+
+2026-12 plan, P7, N26 (#74, 2026-12-24): idle windows after a GPU reset; Windows `a43e6a78b`, Gooztty `504853b24`. With a real reset (`dxcap -forcetdr`, run by the owner) the Windows build with the fix showed its content in the first capture after the screen returned, while the build before it stayed transparent. On hook builds of both, `scripts/test-windows-device-loss.ps1` passed 7 of 7, and the controlled GPU recovery (five in a row, seven injected failures) and power resume passed; on Debug builds of both, the GUI scripts of P4 to P6 for panes, windows, link previews and scrolling and `scripts/test-windows-window-state.ps1` passed. Win32 hook tests on both: 211 passed, one skipped. Full Zig tests on both: 4,576 passed, 94 skipped, one failed (the link test described under N71). P7 is complete.

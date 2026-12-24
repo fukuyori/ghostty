@@ -1152,8 +1152,9 @@ OSC 9, OSC 777, and BEL reach Gooztty only through the bundled
   controlled recreation of GPU resources with terminal sessions preserved,
   and the controlled resume test are automatically verified. A 180-minute
   soak and recovery from a real GPU timeout (TDR) were verified for
-  `1.4.1-windows.1`. After a real GPU recovery the window stays transparent
-  below the title bar until the mouse pointer moves over it (#74). D3D11
+  `1.4.1-windows.1`. Up to `1.4.1-windows.2`, a window without focus stays
+  transparent below the title bar after a real GPU recovery until the mouse
+  pointer moves over it (#74); later versions redraw it. D3D11
   present HRESULTs and device removal reasons are recorded in the diagnostic
   log.
 - The terminfo database is compiled only when `tic` is available on the build
