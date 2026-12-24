@@ -143,9 +143,9 @@ recorded. △ and ✕ are also judged from the code.
 | `window-titlebar-background` | Titlebar | ○ | Background color of the window titlebar when `window-theme` is `ghostty`. |
 | `window-titlebar-foreground` | Titlebar | ○ | Foreground color of the window titlebar when `window-theme` is `ghostty`. |
 | `drag-handle` | Tabs/Splits | ✕ | When drag handles are shown over splits so they can be rearranged with the mouse. |
-| `resize-overlay` | Window | ✕ | When the transient overlay showing the terminal size during resizing is displayed. |
-| `resize-overlay-position` | Window | ✕ | Position of the resize overlay on the surface, such as `center` or `top-left`. |
-| `resize-overlay-duration` | Window | ✕ | How long the resize overlay stays visible before it is hidden. |
+| `resize-overlay` | Window | ◎ | When the transient overlay showing the terminal size during resizing is displayed. |
+| `resize-overlay-position` | Window | ◎ | Position of the resize overlay on the surface, such as `center` or `top-left`. |
+| `resize-overlay-duration` | Window | ◎ | How long the resize overlay stays visible before it is hidden. |
 | `focus-follows-mouse` | Mouse | ◎ | Whether hovering the mouse over a split pane in the focused window focuses that pane. |
 | `clipboard-read` | Clipboard | ○ | Whether programs in the terminal may read the system clipboard via OSC 52: `ask`, `allow`, or `deny`. |
 | `clipboard-write` | Clipboard | ◎ | Whether programs in the terminal may write the system clipboard via OSC 52: `ask`, `allow`, or `deny`. |

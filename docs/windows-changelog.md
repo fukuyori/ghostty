@@ -28,6 +28,10 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
 - The `set_window_title` and `copy_title_to_clipboard` actions work, and a
   window keeps room for 10 columns and 4 rows in every pane (#25,
   `64eb9c60c`).
+- `resize-overlay`, `resize-overlay-position` and `resize-overlay-duration`:
+  the columns and rows of a pane are shown while it is resized. This is new
+  default behavior; `resize-overlay = never` turns it off (#60,
+  `875f48065`).
 
 ### Fixed
 

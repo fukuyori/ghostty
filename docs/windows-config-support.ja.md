@@ -143,9 +143,9 @@ upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
 | `window-titlebar-background` | タイトルバー | ○ | `window-theme` が `ghostty` のときのウィンドウタイトルバーの背景色。 |
 | `window-titlebar-foreground` | タイトルバー | ○ | `window-theme` が `ghostty` のときのウィンドウタイトルバーの前景色。 |
 | `drag-handle` | タブ・分割 | ✕ | マウスで分割を並べ替えるためのドラッグハンドルを分割上に表示する条件。 |
-| `resize-overlay` | ウィンドウ | ✕ | リサイズ中に端末サイズを示す一時的なオーバーレイを表示する条件。 |
-| `resize-overlay-position` | ウィンドウ | ✕ | リサイズオーバーレイの表示位置(`center`、`top-left` など)。 |
-| `resize-overlay-duration` | ウィンドウ | ✕ | リサイズオーバーレイが非表示になるまでの表示時間。 |
+| `resize-overlay` | ウィンドウ | ◎ | リサイズ中に端末サイズを示す一時的なオーバーレイを表示する条件。 |
+| `resize-overlay-position` | ウィンドウ | ◎ | リサイズオーバーレイの表示位置(`center`、`top-left` など)。 |
+| `resize-overlay-duration` | ウィンドウ | ◎ | リサイズオーバーレイが非表示になるまでの表示時間。 |
 | `focus-follows-mouse` | マウス | ◎ | フォーカス中のウィンドウで、マウスを重ねた分割ペインにフォーカスを移すかどうか。 |
 | `clipboard-read` | クリップボード | ○ | 端末内のプログラムが OSC 52 でシステムクリップボードを読み取れるかどうか(`ask`、`allow`、`deny`)。 |
 | `clipboard-write` | クリップボード | ◎ | 端末内のプログラムが OSC 52 でシステムクリップボードに書き込めるかどうか(`ask`、`allow`、`deny`)。 |

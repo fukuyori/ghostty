@@ -875,6 +875,11 @@ Main settings:
   a tab or window title set over it (both from `1.4.1-windows.3`).
 - Minimum size: a window cannot be made smaller than 10 columns and 4 rows for
   every pane of its current tab (from `1.4.1-windows.3`).
+- `resize-overlay`: While a pane changes its size, its columns and rows are
+  shown over it for a moment (from `1.4.1-windows.3`). `after-first` (default)
+  shows nothing for a new pane, `always` also at startup, `never` turns it
+  off. `resize-overlay-position` sets the place in the pane and
+  `resize-overlay-duration` the time (default `750ms`).
 - `background-opacity`: Applied to background transparency in the D3D11 build.
 - `background-blur`: On Windows, the display quality depends on the
   environment. `false` is recommended at this stage.
