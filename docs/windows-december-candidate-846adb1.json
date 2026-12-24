@@ -1,0 +1,105 @@
+{
+  "Recorded": "2026-12-24T19:14:43+09:00",
+  "Task": "N64 (tque #1652)",
+  "Status": "Candidate Release builds fixed; audit complete",
+  "Candidate": {
+    "Product": "Gooztty",
+    "Branch": "gooztty",
+    "Commit": "846adb1f7842ec2616a25fedd65bdcca1a70a5e7",
+    "CleanSourceAfterBuild": true,
+    "WindowsMergedAt": "8b598fade",
+    "UpstreamFixedPoint": "d898337d1"
+  },
+  "VersionDecision": {
+    "CoreVersion": "1.4.1-dev",
+    "WindowsPreview": "1.4.1-windows.3",
+    "NumericBaseMatches": true,
+    "Sequence": 3,
+    "ExistingPreviewTags": [
+      "v1.4.1-windows.1",
+      "v1.4.1-windows.2"
+    ],
+    "CheckedWith": "gh release list -R fukuyori/ghostty; git ls-remote --tags origin 'v1.4.1*' (2026-12-24)"
+  },
+  "Toolchain": {
+    "ZigVersion": "0.17.0",
+    "ZigSha256": "F54B14F02A4D7D8AC62A94A0663486EB166BBA3745D85B466238C1B93E723D46",
+    "ZIG_GLOBAL_CACHE_DIR": "zig-out/n50-cache",
+    "ZIG_LOCAL_PKG_DIR": "zig-out/n50-pkg-gooztty",
+    "CPU": "baseline",
+    "Optimize": "fast"
+  },
+  "Dependencies": {
+    "BuildZonSha256": "647C7669864FE50EF6047DBF29223000FD2A3EAD81C6DC24031CFCB6D60ADAAD",
+    "ConPtySha256": "39FBA2713E2495117B1591AE8C32A3B904BEA7AA66069CF7815E2844C76D75D8",
+    "OpenConsoleSha256": "B7FD936C2668B87B9ECF7B3366DC6568AFC1C6F981874CBA3E955A1C35CF8160"
+  },
+  "Builds": [
+    {
+      "Variant": "normal Release",
+      "Command": "scripts/build-release.ps1 -OutputDirectory zig-out/n64-candidate-normal",
+      "Result": "131/131 build steps succeeded",
+      "Log": "zig-out/logs/n64-normal.log",
+      "LogSha256": "FB3662A82014AF681DC0264C44EFE05E5D8844902EDA8247BCDC17759D4BC439",
+      "Prefix": "zig-out/n64-candidate-normal",
+      "ExecutableBytes": 27235840,
+      "ExecutableSha256": "E2E051A6B491DCA2F433656C8091BDBC10C07965853C1B69CC4A1E697986C945",
+      "BinFiles": [
+        "conpty.dll",
+        "gooztty.exe",
+        "OpenConsole.exe"
+      ],
+      "FileVersion": "1.4.1-windows.3",
+      "NumericVersion": "1.4.1.3",
+      "PE": "x64 WindowsGui; Debug=false; large and small icons present",
+      "ShellIntegrationFiles": 8,
+      "ThemeFiles": 0,
+      "CompiledTerminfo": true,
+      "TreeFileCount": 28,
+      "Signature": "NotSigned",
+      "TestHooks": false
+    },
+    {
+      "Variant": "hook Release",
+      "Command": "scripts/build-release.ps1 -TestHooks -OutputDirectory zig-out/n64-candidate-hooks",
+      "Result": "131/131 build steps succeeded",
+      "Log": "zig-out/logs/n64-hooks.log",
+      "LogSha256": "F8503123DCF70991C81AAB3F7A213A00C4F87CE63AB2BD6D6684002B1720531D",
+      "Prefix": "zig-out/n64-candidate-hooks",
+      "ExecutableBytes": 27256320,
+      "ExecutableSha256": "25A9259B399A6773A88CA70DFD9E6142EA7C1DA9517EA70DB1D5E0809DBC0065",
+      "BinFiles": [
+        "conpty.dll",
+        "gooztty.exe",
+        "OpenConsole.exe"
+      ],
+      "FileVersion": "1.4.1-windows.3",
+      "NumericVersion": "1.4.1.3",
+      "PE": "x64 WindowsGui; Debug=false; large and small icons present",
+      "ShellIntegrationFiles": 8,
+      "ThemeFiles": 0,
+      "CompiledTerminfo": true,
+      "TreeFileCount": 28,
+      "Signature": "NotSigned",
+      "TestHooks": true
+    }
+  ],
+  "Audit": [
+    "Install tree: the same 28 file names as candidate 391ad3016; only the executable differs",
+    "Executable strings: none containing ghostty were added since 391ad3016. A first build at f8cef89e6 had one, in the +edit-config message; fixed on windows in 8b598fade",
+    "Shell environment (compared at f8cef89e6): GOOZTTY_* names only, TERM=xterm-gooztty, TERM_PROGRAM_VERSION=1.4.1-windows.3",
+    "Terminfo: gooztty and xterm-gooztty compiled entries present",
+    "+version, +list-keybinds --default, +validate-config and +list-actions exit 0 on both variants; +list-themes reports that no themes were found and exits 1; +edit-config without an editor names Gooztty and exits 1",
+    "Dependencies and vendored files: unchanged since v1.4.1-windows.2; THIRD-PARTY-NOTICES.md is up to date",
+    "README option counts: recounted from the support table (155 of 214, 161 with partial support); both languages agree"
+  ],
+  "SourceDiffFromWindows": [
+    "src/brand.zig",
+    "dist/windows icon files and version.txt"
+  ],
+  "NotIncluded": [
+    "Common matrix, the operations changed in P4 to P8, physical input, IME, DPI and display acceptance: N65",
+    "180-minute soak: N66",
+    "Signed installer and ZIP made by the owner: N67"
+  ]
+}

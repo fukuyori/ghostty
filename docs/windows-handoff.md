@@ -217,18 +217,22 @@ comments on those issues.
 
 ### Next step
 
-Done: P0 to P3 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`a4a73fb61`. The first release candidate, `1.4.1-windows.2`, is fixed at
-`391ad3016`; later commits on `gooztty` change documentation, the third-party
-notices and their script, but no source of the executable.
+Done: P0 to P8 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
+`8b598fade`. The second release candidate, `1.4.1-windows.3`, is fixed at
+`846adb1f7` (N64); later commits on `gooztty` must not change a source of the
+executable before N67, or N64 to N66 start again.
 
 | Candidate build (unsigned, main checkout) | SHA-256 |
 |---|---|
-| `zig-out\n56-candidate-normal\bin\gooztty.exe` | `FD35A45F16B315204FA6B6BA148CF29FD145594C2FB4E8E05CBDFF72C4247CFA` |
-| `zig-out\n56-candidate-hooks\bin\gooztty.exe` | `79BB1D38C963E8FA6D1DF4C8418B6275F7AACEE236303E94ADA49089239042A5` |
+| `zig-out\n64-candidate-normal\bin\gooztty.exe` | `E2E051A6B491DCA2F433656C8091BDBC10C07965853C1B69CC4A1E697986C945` |
+| `zig-out\n64-candidate-hooks\bin\gooztty.exe` | `25A9259B399A6773A88CA70DFD9E6142EA7C1DA9517EA70DB1D5E0809DBC0065` |
 
-The [ledger](windows-december-candidate-391ad30.json) has the rest. Do not
-rebuild into these directories.
+The [ledger](windows-december-candidate-846adb1.json) has the rest. Do not
+rebuild into these directories. The first candidate, `1.4.1-windows.2`, was
+fixed at `391ad3016` ([ledger](windows-december-candidate-391ad30.json)).
+
+Next: N65 on this candidate, then N66 (soak) and N67 (artifacts the owner builds
+with `-Sign`).
 
 1. **N58 (tque #1631), the 180-minute soak: done on 2026-12-24.** 1764 of
    1764 runs passed, each with a graceful exit, and no candidate process was
@@ -276,8 +280,7 @@ in `PATH`. `1.4.1-windows.2` lists this as a known issue.
 dimming of unfocused panes (`windows` `2d1b1765e`, merged at `01ea37e86`).
 `scripts\test-windows-split-dim.ps1` reads the colors from the screen, so
 nothing may cover the test window. The display in high contrast is operated
-on the candidate in N65. The README counts options as of
-`1.4.1-windows.2`; recount them from the support table in N64.
+on the candidate in N65.
 
 **N61 (tque #1635, #61) is done** (2026-12-24), for `1.4.1-windows.3`:
 `focus-follows-mouse` (`windows` `efc645f62`, merged at `f0d75c2d2`).

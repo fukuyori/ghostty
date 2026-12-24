@@ -14,7 +14,7 @@ record each version's changes, verification results and limitations.
 
 ## 1.4.1-windows.3
 
-- Source: `gooztty`.
+- Source: `gooztty`. The release candidate was fixed at `846adb1f7`.
 - Base version: unchanged from `1.4.1-windows.2` (upstream `d898337d1`), built
   with Zig 0.17.0.
 
