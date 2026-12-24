@@ -1,8 +1,8 @@
 # Configuration Support on Windows
 
 This table lists every option in upstream Ghostty's configuration
-(`src/config/Config.zig`) with its status in the native Windows build, as of
-`1.4.1-windows.2`. Options appear in the same order as in the upstream
+(`src/config/Config.zig`) with its status in the native Windows build, in
+the source for `1.4.1-windows.3`. Options appear in the same order as in the upstream
 reference, and the description summarizes the upstream documentation. See
 the [user guide](windows.md) for the configuration file location and
 Windows-specific behavior. A Japanese translation is in
@@ -84,9 +84,9 @@ recorded. △ and ✕ are also judged from the code.
 | `background-opacity` | Background | ◎ | Opacity of the window background, from 0 (transparent) to 1 (opaque). |
 | `background-opacity-cells` | Background | ○ | Whether `background-opacity` also applies to cells with an explicit background color. |
 | `background-blur` | Background | △ | Whether and how strongly to blur the background behind a translucent window. |
-| `unfocused-split-opacity` | Tabs/Splits | ✕ | Opacity of unfocused splits, used to fade them so the focused split stands out. |
-| `unfocused-split-fill` | Tabs/Splits | ✕ | Color of the overlay used to dim unfocused splits. |
-| `split-divider-color` | Tabs/Splits | ✕ | Color of the divider between splits. |
+| `unfocused-split-opacity` | Tabs/Splits | ◎ | Opacity of unfocused splits, used to fade them so the focused split stands out. |
+| `unfocused-split-fill` | Tabs/Splits | ◎ | Color of the overlay used to dim unfocused splits. |
+| `split-divider-color` | Tabs/Splits | ◎ | Color of the divider between splits. |
 | `split-preserve-zoom` | Tabs/Splits | ○ | Which operations keep a zoomed split zoomed, such as `navigation` between splits. |
 | `search-foreground` | Colors | ○ | Text color of non-focused search matches. |
 | `search-background` | Colors | ○ | Background color of non-focused search matches. |

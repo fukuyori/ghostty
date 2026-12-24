@@ -218,7 +218,7 @@ comments on those issues.
 ### Next step
 
 Done: P0 to P3 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`b15b665ec`. The first release candidate, `1.4.1-windows.2`, is fixed at
+`2d1b1765e`. The first release candidate, `1.4.1-windows.2`, is fixed at
 `391ad3016`; later commits on `gooztty` change documentation, the third-party
 notices and their script, but no source of the executable.
 
@@ -250,7 +250,8 @@ rebuild into these directories.
    tag `v1.4.1-windows.2` (`70a82d8b0`). It brings the fixes N22 (#73,
    `12ebf8358`) and N27 (#27, `152d52497`) for `1.4.1-windows.3`; the recheck
    with `scripts\test-windows-cli-output.ps1` passed 14 of 14 on a Debug
-   build. The next work is P4 (N31).
+   build. The next
+   work is N61 (#61), the rest of P4.
 **N71 (tque #3754) is done** (2026-12-24, `windows` `196c21e06`, merged at
 `666b03c48`), for `1.4.1-windows.3`. `gooztty +version >> file` and every other
 action measured replaced the text already in the file, because the actions
@@ -266,6 +267,14 @@ elevation (NTSTATUS `0xc00004bc`). In such a window the full Zig tests fail
 `realPath resolves through symlinks` and `zig build` panics on a Scoop
 junction in `PATH`. Close it and start Gooztty from the Start menu before
 running tests. `1.4.1-windows.2` lists this as a known issue.
+
+**N31 (tque #1634, #55) is done** (2026-12-24), for `1.4.1-windows.3`: `split-divider-color` and the
+dimming of unfocused panes (`windows` `2d1b1765e`, merged at `01ea37e86`).
+`scripts\test-windows-split-dim.ps1` reads the colors from the screen, so
+nothing may cover the test window. The quick terminal and the display in high
+contrast are operated on the candidate in N65. The README counts options as of
+`1.4.1-windows.2`; recount them from the support table in N64.
+
 N70 (#3660), the scrollbar check on OpenGL builds, comes after the first
 release. P4 and later follow the plan; most of it needs the real screen. The
 Kitty drag and drop protocol starts after upstream connects it to the shared

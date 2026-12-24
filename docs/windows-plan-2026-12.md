@@ -182,7 +182,7 @@ N番号は2026-11の計画までのN47の次から振る。2026-11以前から�
 | N28 | #25の一部 | — | `copy_title_to_clipboard`、`set_window_title`、最小ウィンドウサイズ（`WM_GETMINMAXINFO`） |
 | N29 | #56 | — | `window-position-x/y`を作業領域とDPIを考慮して適用する。`window-step-resize`は別に判断する |
 | N30 | #63 | — | `quit-after-last-window-closed-delay`と`initial-window = false` |
-| N31 | #55 | — | `split-divider-color`（ハイコントラスト時はシステム色のまま）と、非フォーカスのペインの減光（`unfocused-split-opacity`・`unfocused-split-fill`）。分割、ズーム、設定再読込で確認する |
+| N31 | #55 | — | `split-divider-color`（ハイコントラスト時はシステム色のまま）と、非フォーカスのペインの減光（`unfocused-split-opacity`・`unfocused-split-fill`）。分割、ズーム、設定再読込で確認する。完了（2026-12-24、`windows`=`2d1b1765e`、`gooztty`=マージ`01ea37e86`） |
 | N32 | #65 | — | link previews（ホバー中のURLの表示） |
 | N33 | #53 | — | `mouse-scroll-multiplier`のprecision。高精度タッチパッドの判別を調べてから実装する |
 | N61 | #61 | — | `focus-follows-mouse`。作業中のウィンドウ内だけでフォーカスを移し、他のアプリから奪わない。分割とquick terminalで確認する |

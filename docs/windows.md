@@ -901,6 +901,13 @@ the Windows-managed color scheme.
 | `Ctrl+Shift+Enter` | Toggle zoom of the current pane |
 | Drag a split divider | Resize panes |
 
+From `1.4.1-windows.3`, panes without focus are dimmed.
+`unfocused-split-opacity` (default `0.7`) sets how much, and `1` turns it off.
+`unfocused-split-fill` sets the color laid over them (default: the
+background), and `split-divider-color` the color of the dividers. When
+Windows uses high contrast, panes are not dimmed and the dividers use the
+system colors.
+
 In addition, `Ctrl+Shift+N` opens a new window, `Ctrl+Enter` toggles
 fullscreen, `Alt+F4` closes the window, and `Ctrl+Shift+Q` quits Gooztty.
 

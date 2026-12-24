@@ -15,6 +15,11 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
 
 - `+edit-config` works on Windows: it starts the editor in `VISUAL` or
   `EDITOR`, waits for it and returns its exit code (#27, `152d52497`).
+- `split-divider-color` sets the color of the split dividers (#55,
+  `2d1b1765e`).
+- Unfocused panes of a split are dimmed with `unfocused-split-opacity` and
+  `unfocused-split-fill`. The default opacity of 0.7 applies, as upstream;
+  `unfocused-split-opacity = 1` keeps the previous look (#55, `2d1b1765e`).
 
 ### Fixed
 

@@ -4,7 +4,7 @@
 日本語版です。内容が異なる場合は英語版が正です。
 
 upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
-`1.4.1-windows.2` 時点のネイティブ Windows ビルドでの対応状況をまとめています。
+`1.4.1-windows.3` 向けのソースのネイティブ Windows ビルドでの対応状況をまとめています。
 項目は upstream のリファレンスと同じ順に並べ、内容は upstream の説明を要約した
 ものです。設定ファイルの場所と Windows 固有の動作は[ユーザーガイド](windows.md)
 (英語)を参照してください。
@@ -84,9 +84,9 @@ upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
 | `background-opacity` | 背景 | ◎ | ウィンドウ背景の不透明度（0 で透明、1 で不透明）。 |
 | `background-opacity-cells` | 背景 | ○ | 明示的な背景色を持つセルにも `background-opacity` を適用するかどうか。 |
 | `background-blur` | 背景 | △ | 半透明ウィンドウの背後をぼかすかどうかと、その強さ。 |
-| `unfocused-split-opacity` | タブ・分割 | ✕ | フォーカスのない分割ペインの不透明度（フォーカス中のペインを目立たせるための減光）。 |
-| `unfocused-split-fill` | タブ・分割 | ✕ | フォーカスのない分割ペインを減光する重ね塗りの色。 |
-| `split-divider-color` | タブ・分割 | ✕ | 分割ペイン間の区切り線の色。 |
+| `unfocused-split-opacity` | タブ・分割 | ◎ | フォーカスのない分割ペインの不透明度（フォーカス中のペインを目立たせるための減光）。 |
+| `unfocused-split-fill` | タブ・分割 | ◎ | フォーカスのない分割ペインを減光する重ね塗りの色。 |
+| `split-divider-color` | タブ・分割 | ◎ | 分割ペイン間の区切り線の色。 |
 | `split-preserve-zoom` | タブ・分割 | ○ | ズーム中の分割ペインのズームを維持する操作（分割間の `navigation` など）。 |
 | `search-foreground` | 色 | ○ | フォーカスされていない検索一致箇所の文字色。 |
 | `search-background` | 色 | ○ | フォーカスされていない検索一致箇所の背景色。 |
