@@ -12,6 +12,61 @@ Publication status is maintained in
 [GitHub Releases](https://github.com/fukuyori/ghostty/releases). These notes
 record each version's changes, verification results and limitations.
 
+## 1.4.1-windows.3
+
+- Source: `gooztty`.
+- Base version: unchanged from `1.4.1-windows.2` (upstream `d898337d1`), built
+  with Zig 0.17.0.
+
+### Changes Since 1.4.1-windows.2
+
+New default behavior:
+
+- **Unfocused panes are dimmed**, as in upstream Ghostty.
+  `unfocused-split-opacity = 1` keeps the previous look (#55).
+- **The size of a pane is shown while it is resized.** `resize-overlay = never`
+  turns it off (#60).
+- Holding Ctrl over a link shows its target in a corner of the pane;
+  `link-previews = false` turns it off (#65).
+- With two or more panes, a handle appears at the top of the pane under the
+  pointer. Dragging it onto another pane of the tab moves the pane there;
+  `drag-handle = never` turns it off (#62).
+- The `precision` value of `mouse-scroll-multiplier` applies to precision
+  touchpads, and `discrete` no longer does (#53).
+- A window cannot be made smaller than 10 columns and 4 rows per pane (#25).
+
+New options and actions:
+
+- `split-divider-color` (#55), `focus-follows-mouse` (#61),
+  `window-position-x` and `window-position-y` (#56), `initial-window` and
+  `quit-after-last-window-closed-delay` (#63), and the `audio` bell with
+  `bell-audio-path` and `bell-audio-volume` (#51).
+- `set_window_title` and `copy_title_to_clipboard` (#25).
+- `gooztty +edit-config` starts the editor in `VISUAL` or `EDITOR` (#27).
+
+Fixes:
+
+- After a GPU reset, windows without focus are drawn again without waiting for
+  the pointer (#74).
+- `+validate-config` works when its output is piped (#73), and `>>` appends the
+  output of command line actions instead of replacing the file.
+- The installer no longer offers to start Gooztty. Shells in a window started
+  that way could not follow links such as Scoop's.
+- A click on the empty part of a pane no longer scrolls the text out of view
+  when the pane then gets shorter.
+
+See the [changelog](windows-changelog.md#141-windows3) for the commits and the
+[user guide](windows.md) for the options.
+
+### Verification
+
+Each change was checked on Debug builds of `windows` and `gooztty`; the
+[roadmap](windows-roadmap.md) lists the results under the 2026-12 plan.
+
+### Known Issues
+
+- The known limitations are in the [user guide](windows.md#known-limitations).
+
 ## 1.4.1-windows.2
 
 - Source: `gooztty`. The release candidate was fixed at `391ad3016`.

@@ -36,7 +36,7 @@ Gooztty is a native Windows terminal application built from
 brings Ghostty to Windows for daily use and takes a name of its own at the
 request of the Ghostty project; the terminal itself is Ghostty's.
 
-`1.4.1-windows.2` includes upstream Ghostty through commit
+`1.4.1-windows.3` includes upstream Ghostty through commit
 [`d898337d1`](https://github.com/ghostty-org/ghostty/commit/d898337d17433100ae042a47a91934160f80c758)
 (2026-12-22, version `1.4.1-dev`) and is built with Zig 0.17.0. Later
 upstream changes are taken in at the next synchronization; see the
@@ -50,7 +50,8 @@ Highlights:
 - D3D11 and DirectComposition rendering, background opacity, and automatic
   recovery after GPU device loss and power resume
 - Multiple windows, native tabs, and nested split panes
-- Tab management, reordering, and split-divider resizing by keyboard and mouse
+- Tab management, reordering, split-divider resizing and pane rearranging by
+  keyboard and mouse
 - Windows IME, clipboard, and URL and file handling
 - Per-Monitor V2 DPI, high contrast, and MSAA tab information
 - Loading and reloading `%LOCALAPPDATA%\gooztty\config.gooztty`
@@ -190,30 +191,29 @@ installed at the same time. Nothing is carried over automatically:
 
 Gooztty reads the same configuration file format as upstream Ghostty, from
 `%LOCALAPPDATA%\gooztty\config.gooztty`, but not every option has an effect
-on Windows. As of `1.4.1-windows.2`, 139 of the 214 upstream options (65%,
+on Windows. As of `1.4.1-windows.3`, 155 of the 214 upstream options (72%,
 ◎ and ○) can be used on Windows. Including the options that work in part,
-146 (68%) can be used.
+161 (75%) can be used.
 
 | Status | Options | Meaning |
 |---|---:|---|
-| ◎ | 44 | Works on Windows, verified at runtime |
+| ◎ | 60 | Works on Windows, verified at runtime |
 | ○ | 95 | Works on Windows, judged from the code |
-| △ | 7 | Works in part |
-| ✕ | 23 | Not implemented on Windows |
+| △ | 6 | Works in part |
+| ✕ | 8 | Not implemented on Windows |
 | - | 45 | Not applicable: macOS, GTK, Linux, X11 or Wayland only |
 
 Notable gaps:
 
-- Not implemented: dimming of unfocused splits and `split-divider-color`,
-  initial window position, resize overlay, `focus-follows-mouse`,
-  `undo-timeout`, link previews, custom shaders
-  ([#14](https://github.com/fukuyori/ghostty/issues/14)), and the audio
-  bell.
-- Partial: only the
-  `discrete` value of `mouse-scroll-multiplier` applies, there is no
-  selection clipboard for `copy-on-select = primary` or middle-click paste,
-  the automatic PowerShell integration reports only the working directory,
-  and `bell-features` supports `system`, `attention` and `title`.
+- Not implemented: custom shaders
+  ([#14](https://github.com/fukuyori/ghostty/issues/14)), `undo-timeout`,
+  `window-step-resize`, `window-colorspace`, `window-title-font-family` and
+  the quick terminal animation.
+- Partial: there is no selection clipboard for `copy-on-select = primary` or
+  middle-click paste, the automatic PowerShell integration reports only the
+  working directory, `bell-features` supports everything but `border`, and
+  the effect of `background-blur` varies with the Windows and GPU
+  configuration.
 - Not applicable (45 options): 22 macOS-only options (`macos-*`, automatic
   updates, CoreText font thickening, quick terminal behavior across Spaces),
   18 GTK, X11 or Wayland options (`gtk-*`, `class`, `window-subtitle`,

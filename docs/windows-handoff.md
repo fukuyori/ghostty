@@ -252,7 +252,7 @@ rebuild into these directories.
    with `scripts\test-windows-cli-output.ps1` passed 14 of 14 on a Debug
    build. P4 is
    done (N31 and N61 below); P5 is done too
-   (N29, N28, N63 and N30 below); of P6 only N73 is open; it waits for the owner to restart Gooztty.
+   (N29, N28, N63 and N30 below), and so is P6.
 **N71 (tque #3754) is done** (2026-12-24, `windows` `196c21e06`, merged at
 `666b03c48`), for `1.4.1-windows.3`. `gooztty +version >> file` and every other
 action measured replaced the text already in the file, because the actions
@@ -267,7 +267,10 @@ so in a window started from the last page Windows refused links made without
 elevation (NTSTATUS `0xc00004bc`). In such a window the full Zig tests fail
 `realPath resolves through symlinks` and `zig build` panics on a Scoop
 junction in `PATH`. Close it and start Gooztty from the Start menu before
-running tests. `1.4.1-windows.2` lists this as a known issue.
+running tests, or start the test script with `explorer.exe <file>.cmd`, whose
+children do not inherit the restriction. N73 (tque #3758) checked this way on
+2026-12-24 that the link test passes and that the build works with the junction
+in `PATH`. `1.4.1-windows.2` lists this as a known issue.
 
 **N31 (tque #1634, #55) is done** (2026-12-24), for `1.4.1-windows.3`: `split-divider-color` and the
 dimming of unfocused panes (`windows` `2d1b1765e`, merged at `01ea37e86`).

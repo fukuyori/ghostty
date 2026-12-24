@@ -38,7 +38,7 @@ Windows ネイティブの端末アプリケーションです。Ghostty を日�
 Windows へ移植するフォークとして始まり、Ghostty プロジェクトの求めに応じて
 独自の名前を付けました。端末そのものは Ghostty のものです。
 
-`1.4.1-windows.2` は、upstream の Ghostty をコミット
+`1.4.1-windows.3` は、upstream の Ghostty をコミット
 [`d898337d1`](https://github.com/ghostty-org/ghostty/commit/d898337d17433100ae042a47a91934160f80c758)
 (2026-12-22、版は `1.4.1-dev`)まで取り込み、Zig 0.17.0 でビルドしています。
 それ以降の upstream の変更は、次の同期で取り込みます。各版のもとになった
@@ -52,7 +52,8 @@ upstream の地点は[リリースノート](docs/windows-release-notes.md)(英�
 - D3D11 と DirectComposition による描画、背景の透過、GPU デバイスの喪失や
   スリープ復帰からの自動回復
 - 複数ウィンドウ、ネイティブのタブ、入れ子の分割ペイン
-- キーボードとマウスによるタブの管理・並べ替え、分割の仕切り線でのサイズ変更
+- キーボードとマウスによるタブの管理・並べ替え、分割の仕切り線でのサイズ変更、
+  ペインの並べ替え
 - Windows の IME、クリップボード、URL とファイルの扱い
 - Per-Monitor V2 DPI、ハイコントラスト、MSAA によるタブ情報
 - `%LOCALAPPDATA%\gooztty\config.gooztty` の読み込みと再読み込み
@@ -187,28 +188,28 @@ Gooztty は、Ghostty for Windows のプレビュー版(`1.3.2-windows.16` 以�
 
 Gooztty は upstream の Ghostty と同じ形式の設定ファイルを
 `%LOCALAPPDATA%\gooztty\config.gooztty` から読みますが、すべての設定項目が
-Windows で効くわけではありません。`1.4.1-windows.2` 時点で、upstream の
-全 214 項目のうち Windows で使えるのは 139 項目(65%、◎ と ○)です。
-一部だけ使えるものを含めると 146 項目(68%)です。
+Windows で効くわけではありません。`1.4.1-windows.3` 時点で、upstream の
+全 214 項目のうち Windows で使えるのは 155 項目(72%、◎ と ○)です。
+一部だけ使えるものを含めると 161 項目(75%)です。
 
 | 状態 | 項目数 | 意味 |
 |---|---:|---|
-| ◎ | 44 | Windows で使える。動作確認済み |
+| ◎ | 60 | Windows で使える。動作確認済み |
 | ○ | 95 | Windows で使える(コードから判断) |
-| △ | 7 | 一部だけ使える |
-| ✕ | 23 | Windows では未実装 |
+| △ | 6 | 一部だけ使える |
+| ✕ | 8 | Windows では未実装 |
 | - | 45 | 対象外。macOS、GTK、Linux、X11、Wayland だけの設定 |
 
 主な未対応の点:
 
-- 未実装: フォーカスのない分割ペインを暗くする設定と `split-divider-color`、
-  ウィンドウの初期位置、サイズ変更時のサイズ表示、
-  `focus-follows-mouse`、`undo-timeout`、リンクのプレビュー、カスタムシェーダー
-  ([#14](https://github.com/fukuyori/ghostty/issues/14))、音声のベル。
-- 一部だけ: `mouse-scroll-multiplier` は `discrete` の値だけ効く、`copy-on-select = primary`
-  と中クリックの貼り付けに使う選択範囲用のクリップボードがない、PowerShell の
-  自動統合は作業ディレクトリだけを通知する、`bell-features` は `system`、
-  `attention`、`title` に対応。
+- 未実装: カスタムシェーダー
+  ([#14](https://github.com/fukuyori/ghostty/issues/14))、`undo-timeout`、
+  `window-step-resize`、`window-colorspace`、`window-title-font-family`、
+  Quick terminal のアニメーション。
+- 一部だけ: `copy-on-select = primary` と中クリックの貼り付けに使う選択範囲用の
+  クリップボードがない、PowerShell の自動統合は作業ディレクトリだけを通知する、
+  `bell-features` は `border` 以外に対応、`background-blur` の効果は Windows と
+  GPU の構成によって変わる。
 - 対象外(45 項目): macOS 専用の 22 項目(`macos-*`、自動更新、CoreText の
   フォントの太さ調整、Spaces での Quick terminal の動作)、GTK・X11・Wayland
   専用の 18 項目(`gtk-*`、`class`、`window-subtitle`、アプリ内通知、UI の
