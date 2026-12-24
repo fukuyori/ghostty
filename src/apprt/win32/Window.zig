@@ -357,6 +357,19 @@ pub fn addSplit(
     self.active_tab = tab;
 }
 
+/// Move a pane beside another one of the same tab and focus it.
+pub fn moveSplit(
+    self: *Window,
+    surface: *Surface,
+    target: *Surface,
+    direction: Tab.SplitDirection,
+    after: bool,
+) error{ViewNotFound}!void {
+    const tab = self.tabForSurface(surface) orelse return error.ViewNotFound;
+    try tab.tree.move(surface, target, direction, after);
+    tab.focused_surface = surface;
+}
+
 pub fn removeSurface(
     self: *Window,
     alloc: std.mem.Allocator,

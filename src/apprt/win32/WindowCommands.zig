@@ -8,6 +8,8 @@ const App = @import("App.zig");
 const QuickTerminal = @import("QuickTerminal.zig");
 const SplitDim = @import("SplitDim.zig");
 const SplitDivider = @import("SplitDivider.zig");
+const Surface = @import("Surface.zig");
+const Tab = @import("Tab.zig");
 const TabBarAccessibility = @import("TabBarAccessibility.zig");
 const TabBarController = @import("TabBarController.zig");
 const Window = @import("Window.zig");
@@ -114,6 +116,24 @@ pub fn activateWindowTab(self: *App, window: *Window) void {
     focus.syncTitle();
     if (QuickTerminal.allowsFocus(focus)) _ = win32.SetFocus(focus.hwnd);
     TabBarAccessibility.sync(self, window, true, false);
+}
+
+/// A pane was dropped on another one. See PaneDragHandle.
+pub fn moveSplit(
+    self: *App,
+    window: *Window,
+    surface: *Surface,
+    target: *Surface,
+    direction: Tab.SplitDirection,
+    after: bool,
+) bool {
+    SplitDivider.clearPointer(window);
+    window.moveSplit(surface, target, direction, after) catch |err| {
+        log.warn("failed to move a split: {}", .{err});
+        return false;
+    };
+    activateWindowTab(self, window);
+    return true;
 }
 
 pub fn gotoSplit(

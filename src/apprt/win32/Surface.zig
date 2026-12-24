@@ -61,6 +61,7 @@ search_bar: ?*@import("SearchBar.zig") = null,
 scrollbar: ?*@import("Scrollbar.zig") = null,
 resize_overlay: @import("ResizeOverlay.zig") = .{},
 link_preview: @import("LinkPreview.zig") = .{},
+drag_handle: @import("PaneDragHandle.zig") = .{},
 file_drop_shell: FileDrop.Shell = .unsupported,
 mouse_shape: terminal.MouseShape = .text,
 mouse_visible: bool = true,
@@ -184,6 +185,7 @@ pub fn deinit(self: *Self) void {
     win32.DragAcceptFiles(self.hwnd, 0);
     self.resize_overlay.deinit();
     self.link_preview.deinit();
+    self.drag_handle.deinit();
     if (self.scrollbar) |bar| {
         bar.deinit();
         self.rtApp().alloc.destroy(bar);

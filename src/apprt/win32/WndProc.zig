@@ -12,6 +12,7 @@ const Mouse = @import("Mouse.zig");
 const NativeWindow = @import("NativeWindow.zig");
 const QuickTerminal = @import("QuickTerminal.zig");
 const DeviceLossWatch = @import("DeviceLossWatch.zig");
+const PaneDragHandle = @import("PaneDragHandle.zig");
 const Recovery = @import("Recovery.zig");
 const App = @import("App.zig");
 const Window = @import("Window.zig");
@@ -238,6 +239,7 @@ pub fn wndProc(
                         if (wparam == 0) {
                             candidate.resize_overlay.hide();
                             candidate.link_preview.hide();
+                            candidate.drag_handle.hide();
                         }
                         if (candidate.core_surface) |core| {
                             core.occlusionCallback(wparam != 0) catch |err| {
@@ -290,7 +292,9 @@ pub fn wndProc(
                 if (hwnd == surface.hwnd) {
                     Mouse.trackMouseLeave(surface, hwnd);
                     if (surface.scrollbar) |bar| bar.hoverAt(@intFromFloat(Mouse.mousePoint(lparam).x));
-                    if (SplitDivider.updatePointer(surface, hwnd, lparam)) return 0;
+                    const on_divider = SplitDivider.updatePointer(surface, hwnd, lparam);
+                    PaneDragHandle.pointerChanged(surface);
+                    if (on_divider) return 0;
                     Mouse.focusFollows(surface, hwnd, lparam);
                     Mouse.updateCursorPosition(surface, Mouse.mousePoint(lparam), Keyboard.getModifiers(), false);
                 } else if (hwnd == surface.windowHwnd()) {
@@ -312,6 +316,7 @@ pub fn wndProc(
                             SplitDivider.setHover(window, null);
                         }
                     }
+                    PaneDragHandle.pointerChanged(surface);
                     Mouse.updateCursorPosition(surface, .{ .x = -1, .y = -1 }, Keyboard.getModifiers(), true);
                 } else if (hwnd == surface.windowHwnd()) {
                     if (surface.rtApp().windowForSurface(surface)) |window| {

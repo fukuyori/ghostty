@@ -10,6 +10,7 @@ const App = @import("App.zig");
 const WndProc = @import("WndProc.zig");
 const TabBarController = @import("TabBarController.zig");
 const Surface = @import("Surface.zig");
+const PaneDragHandle = @import("PaneDragHandle.zig");
 const SplitDim = @import("SplitDim.zig");
 const SplitDivider = @import("SplitDivider.zig");
 const TabBar = @import("TabBar.zig");
@@ -111,6 +112,7 @@ pub fn layoutWindow(self: *App, window: *Window) void {
             if (surface.scrollbar) |bar| bar.hide();
             surface.resize_overlay.hide();
             surface.link_preview.hide();
+            surface.drag_handle.hide();
         }
     }
 
@@ -119,6 +121,7 @@ pub fn layoutWindow(self: *App, window: *Window) void {
     for (rects[0..count]) |entry| {
         entry.view.resize_overlay.layout(self, entry.view, entry.rect.width, entry.rect.height);
         entry.view.link_preview.layout(entry.view);
+        PaneDragHandle.layout(entry.view);
     }
 }
 
