@@ -863,6 +863,12 @@ Main settings:
   command palette or a keybinding such as
   `keybind = ctrl+shift+f12=set_window_theme:dark`. It changes the title bars
   and the variant of `theme = light:X,dark:Y`.
+- `window-position-x`, `window-position-y`: Where new windows open, in device
+  pixels from the top-left corner of the primary monitor (from
+  `1.4.1-windows.3`). Set both; one alone is ignored. The position includes
+  the invisible resize border of the window. A window that would not fit is
+  moved inside the work area of the nearest monitor. Restored sessions and the
+  quick terminal keep their own positions.
 - `background-opacity`: Applied to background transparency in the D3D11 build.
 - `background-blur`: On Windows, the display quality depends on the
   environment. `false` is recommended at this stage.

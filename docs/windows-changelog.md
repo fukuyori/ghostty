@@ -22,6 +22,9 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
   `unfocused-split-opacity = 1` keeps the previous look (#55, `2d1b1765e`).
 - `focus-follows-mouse` moves keyboard focus to the pane under the pointer,
   within the window in use (#61, `efc645f62`).
+- `window-position-x` and `window-position-y` set where new windows open, in
+  device pixels from the top-left corner of the primary monitor (#56,
+  `a99cfdea0`).
 
 ### Fixed
 

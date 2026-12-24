@@ -180,7 +180,7 @@ N番号は2026-11の計画までのN47の次から振る。2026-11以前から�
 | N26 | #74 | — | TDR復旧後にタイトルバー以下が透明のまま。hook版の制御復旧で再現するかを先に確かめ、再現しなければ所有者の`dxcap -forcetdr`で確認する。N57・N58と並行させない |
 | N27 | #27 | — | `+edit-config`を`CreateProcess`で実装する。エディターの終了を待つかどうかを決める |
 | N28 | #25の一部 | — | `copy_title_to_clipboard`、`set_window_title`、最小ウィンドウサイズ（`WM_GETMINMAXINFO`） |
-| N29 | #56 | — | `window-position-x/y`を作業領域とDPIを考慮して適用する。`window-step-resize`は別に判断する |
+| N29 | #56 | — | `window-position-x/y`を作業領域とDPIを考慮して適用する。`window-step-resize`は別に判断する。単位は画面の実際のピクセル（決定、2026-12-24）。完了（2026-12-24、`windows`=`a99cfdea0`、`gooztty`=マージ`2d0f59296`） |
 | N30 | #63 | — | `quit-after-last-window-closed-delay`と`initial-window = false` |
 | N31 | #55 | — | `split-divider-color`（ハイコントラスト時はシステム色のまま）と、非フォーカスのペインの減光（`unfocused-split-opacity`・`unfocused-split-fill`）。分割、ズーム、設定再読込で確認する。完了（2026-12-24、`windows`=`2d1b1765e`、`gooztty`=マージ`01ea37e86`） |
 | N32 | #65 | — | link previews（ホバー中のURLの表示） |

@@ -133,8 +133,8 @@ upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
 | `window-colorspace` | 描画 | ✕ | 端末の色を解釈する色空間(`srgb` または `display-p3`)。 |
 | `window-height` | ウィンドウ | ◎ | ウィンドウの初期の高さ(端末グリッドのセル数)。`window-width` も設定する必要がある。 |
 | `window-width` | ウィンドウ | ◎ | ウィンドウの初期の幅(端末グリッドのセル数)。`window-height` も設定する必要がある。 |
-| `window-position-x` | ウィンドウ | ✕ | プライマリモニターの左上を基準とした、ウィンドウの初期の横位置(ピクセル)。`window-position-y` も必要。 |
-| `window-position-y` | ウィンドウ | ✕ | プライマリモニターの左上を基準とした、ウィンドウの初期の縦位置(ピクセル)。`window-position-x` も必要。 |
+| `window-position-x` | ウィンドウ | ◎ | プライマリモニターの左上を基準とした、ウィンドウの初期の横位置(ピクセル)。`window-position-y` も必要。 |
+| `window-position-y` | ウィンドウ | ◎ | プライマリモニターの左上を基準とした、ウィンドウの初期の縦位置(ピクセル)。`window-position-x` も必要。 |
 | `window-save-state` | セッション | ◎ | 位置、サイズ、タブ、分割などのウィンドウ状態を保存・復元するかどうか。 |
 | `window-step-resize` | ウィンドウ | ✕ | ウィンドウをピクセル単位ではなくフォーカス中のサーフェスのセルサイズ単位でリサイズするかどうか。 |
 | `window-new-tab-position` | タブ・分割 | ○ | 新しいタブを挿入する位置(`current` のタブの後ろ、または `end`)。 |

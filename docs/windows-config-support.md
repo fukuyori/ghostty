@@ -133,8 +133,8 @@ recorded. △ and ✕ are also judged from the code.
 | `window-colorspace` | Rendering | ✕ | Color space used to interpret terminal colors: `srgb` or `display-p3`. |
 | `window-height` | Window | ◎ | Initial window height in terminal grid cells; requires `window-width` to also be set. |
 | `window-width` | Window | ◎ | Initial window width in terminal grid cells; requires `window-height` to also be set. |
-| `window-position-x` | Window | ✕ | Initial horizontal window position in pixels from the primary monitor's top-left; requires `window-position-y`. |
-| `window-position-y` | Window | ✕ | Initial vertical window position in pixels from the primary monitor's top-left; requires `window-position-x`. |
+| `window-position-x` | Window | ◎ | Initial horizontal window position in pixels from the primary monitor's top-left; requires `window-position-y`. |
+| `window-position-y` | Window | ◎ | Initial vertical window position in pixels from the primary monitor's top-left; requires `window-position-x`. |
 | `window-save-state` | Session | ◎ | Whether window state such as position, size, tabs, and splits is saved and restored. |
 | `window-step-resize` | Window | ✕ | Whether the window resizes in increments of the focused surface's cell size instead of pixels. |
 | `window-new-tab-position` | Tabs/Splits | ○ | Where new tabs are inserted: after the `current` tab or at the `end`. |
