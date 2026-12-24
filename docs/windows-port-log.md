@@ -5,6 +5,19 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: The installer no longer starts the terminal (N72)
+
+- A terminal started from the last page of the installer refused to follow
+  junctions and symbolic links made without elevation, such as Scoop's
+  (NTSTATUS `0xc00004bc`), and so did every shell in it.
+- Cause: Inno Setup (6.7.3 here) enables RedirectionGuard on Setup by default,
+  and child processes inherit it. The window that appeared five seconds after
+  the uninstaller was written had the policy enforced; one started from
+  Explorer did not. This is also why the link test failed under N71 below.
+- `ghostty.iss` has no `[Run]` entry any more (owner's decision), so
+  RedirectionGuard stays on for Setup itself. ISCC compiled the script with
+  output disabled; no installer was built.
+
 ## 2026-12-24: Appending the output of command line actions (N71)
 
 - `ghostty +version >> file` replaced the text already in the file. The

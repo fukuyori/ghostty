@@ -146,8 +146,10 @@ Name: "{autodesktop}\{#GhosttyAppName}"; Filename: "{app}\bin\{#GhosttyExeName}.
 Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#GhosttyAppUserModelId}"; Flags: uninsdeletekey dontcreatekey
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\{#GhosttyAppUserModelId}"; Flags: uninsdeletekey dontcreatekey
 
-[Run]
-Filename: "{app}\bin\{#GhosttyExeName}.exe"; Description: "{cm:LaunchProgram,{#GhosttyAppName}}"; Flags: nowait postinstall skipifsilent
+; There is no [Run] entry to start the terminal when Setup finishes. Setup
+; enables RedirectionGuard on its own process and child processes inherit it,
+; so every shell in that window failed to follow junctions and symbolic links
+; made without elevation, such as Scoop's.
 
 [Code]
 // PATH is edited in the registry hive that matches the install mode:
