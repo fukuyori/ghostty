@@ -272,6 +272,7 @@ pub fn wndProc(
                     Mouse.trackMouseLeave(surface, hwnd);
                     if (surface.scrollbar) |bar| bar.hoverAt(@intFromFloat(Mouse.mousePoint(lparam).x));
                     if (SplitDivider.updatePointer(surface, hwnd, lparam)) return 0;
+                    Mouse.focusFollows(surface, hwnd, lparam);
                     Mouse.updateCursorPosition(surface, Mouse.mousePoint(lparam), Keyboard.getModifiers(), false);
                 } else if (hwnd == surface.windowHwnd()) {
                     if (surface.rtApp().windowForSurface(surface)) |window| {
@@ -287,6 +288,7 @@ pub fn wndProc(
                 if (hwnd == surface.hwnd) {
                     surface.tracking_mouse_leave = false;
                     if (surface.rtApp().windowForSurface(surface)) |window| {
+                        window.focus_mouse_point = null;
                         if (window.split_divider_drag == null) {
                             SplitDivider.setHover(window, null);
                         }

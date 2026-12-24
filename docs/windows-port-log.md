@@ -5,6 +5,26 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: focus-follows-mouse (N61, #61)
+
+- With `focus-follows-mouse = true`, moving the pointer over another pane of
+  the foreground window gives that pane keyboard focus. Windows in the
+  background and other applications keep theirs. A quick terminal with
+  `quick-terminal-keyboard-interactivity = none` takes no focus.
+- Windows sends `WM_MOUSEMOVE` to a pointer at rest when a window changes
+  under it, so only a changed screen position counts, as GTK does with the
+  position in the pane. A focus change made with a key therefore stays.
+- Different from upstream: the search bar keeps its focus while the pointer
+  moves in the same pane. The GTK and macOS code returns it to the terminal.
+- `scripts/test-windows-focus-follows-mouse.ps1` moves the real pointer: 18
+  of 18 checks passed, including the quick terminal and its dimmed pane,
+  which N31 below had left open. The first run stopped after 16 checks: its
+  last wait accepted a focus change still in progress. With a wait for the
+  final state it passed, without a change to the source.
+- `scripts/test-windows-split-dim.ps1` passed 15 of 15, and
+  `scripts/test-windows-window-state.ps1` passed. Full tests: 4,566 passed,
+  94 skipped, one failed: the link test described under N71 below.
+
 ## 2026-12-24: Split divider color and dimming of unfocused panes (N31, #55)
 
 - `split-divider-color` sets the divider color. Under the pointer the color
