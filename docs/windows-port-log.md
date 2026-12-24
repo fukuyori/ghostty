@@ -5,6 +5,27 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Appending the output of command line actions (N71)
+
+- `ghostty +version >> file` replaced the text already in the file. The
+  actions wrote with `File.writer`, which is positional and starts at offset
+  0, instead of the position `cmd` leaves the file at. All 15 actions and
+  error messages measured did so, on standard output and standard error, and
+  so did two commands sharing one `>`. Upstream has the same code.
+- The writers on the standard output and standard error in `src/cli` and
+  `src/main_ghostty.zig` are now `writerStreaming`, as upstream already uses
+  in `helpgen.zig` and `main_build_data.zig`. The pipe to the pager and
+  writers on ordinary files are unchanged.
+- `scripts/test-windows-cli-output.ps1` appends with `>>` and `2>>` from a
+  batch file: the 16 new checks all failed before the fix; 30 of 30 checks
+  pass after it.
+- Full tests: 4,562 passed, 94 skipped, one failed. `realPath resolves
+  through symlinks` failed with NTSTATUS `0xc00004bc` (untrusted mount
+  point), and fails the same way on Gooztty `1875d6c56` without this change.
+  The session's processes ran with the redirection trust policy enforced,
+  under which Windows refused a new symbolic link from PowerShell too. The
+  same status stopped `zig build` at a Scoop junction on `PATH`; the entry
+  was left out of `PATH` for the build.
 ## 2026-12-23: +edit-config on Windows (N27, #27)
 
 - `+edit-config` starts the editor in `VISUAL` or `EDITOR` with

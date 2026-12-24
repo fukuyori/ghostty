@@ -125,7 +125,7 @@ pub const Action = enum {
 
                     if (std.mem.eql(u8, field, @tagName(self))) {
                         var buffer: [1024]u8 = undefined;
-                        var stdout_writer = std.Io.File.stdout().writer(
+                        var stdout_writer = std.Io.File.stdout().writerStreaming(
                             global.io(),
                             &buffer,
                         );
