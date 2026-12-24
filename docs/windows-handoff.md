@@ -217,7 +217,7 @@ comments on those issues.
 
 ### Next step
 
-Done: P0 to P3, N56, N57 and N58. `main` is at `d898337d1` (D3), `windows` at
+Done: P0 to P3 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
 `152d52497`. The first release candidate, `1.4.1-windows.2`, is fixed at
 `391ad3016`; later commits on `gooztty` change documentation, the third-party
 notices and their script, but no source of the executable.
@@ -240,11 +240,14 @@ rebuild into these directories.
    ```
 
    The screen is in use throughout, and the machine must not lock or sleep.
-2. **N59 (#1632), acceptance.** The owner builds the installer and archive
-   with `-Sign`; then check the artifacts and the release documents against
-   the [checklist](version-update-checklist.md).
-3. **After the acceptance of N59,** merge `windows` into `gooztty`. Until
-   then do not merge it, so that the candidate stays as verified.
+2. **N59 (#1632), acceptance: done on 2026-12-24.** The owner built the
+   installer and archive with `-Sign`; the
+   [artifact ledger](windows-december-n59-artifacts.json) has the checks.
+   Tagging and publishing need the owner's request. Tag a commit before the
+   merge below, because the merge brings source changes that are not in the
+   artifacts.
+3. **Then merge `windows` into `gooztty`,** which brings the two fixes below
+   for `1.4.1-windows.3`.
 
 Two fixes wait on `windows` for that merge:
 
@@ -265,7 +268,7 @@ the published `1.4.1-windows.1` and on the candidate. The actions in
 `File.writer`, which is positional and starts at offset 0; `writerStreaming`
 is the likely fix. Only `+version` was measured. Upstream has the same code
 at `3b9972e41` (2026-12-24), and a search found no pull request that fixes
-it. Work starts on `windows` after N59; nothing has been changed for it.
+it. The work belongs on `windows`; nothing has been changed for it.
 
 N70 (#3660), the scrollbar check on OpenGL builds, comes after the first
 release. P4 and later follow the plan; most of it needs the real screen. The

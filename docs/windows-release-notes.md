@@ -41,6 +41,38 @@ record each version's changes, verification results and limitations.
 - Upstream changes through `d898337d1` (2026-12-22) are included;
   the [Changelog](windows-changelog.md#141-windows2) lists them.
 
+### Verification
+
+Acceptance of the fixed candidate `391ad3016` (ledger
+`docs/windows-december-candidate-391ad30.json`), unsigned Release SHA-256
+`FD35A45F16B315204FA6B6BA148CF29FD145594C2FB4E8E05CBDFF72C4247CFA`:
+
+- Full Zig suite: 4,562 passed, 94 skipped. `test-lib-vt`: 7,514 passed, 68
+  skipped. Hook Win32 tests: 197 passed, one skipped.
+- Window state, controlled GPU recovery and power resume, both parity modes,
+  config diagnostics, IME position, theme and tab checks (28/28) and `+ssh`
+  (7/7) passed.
+- Lifecycle: 33 of 37 cases passed on the hook Release build. The other four
+  need the IPC endpoint that the owner's running Gooztty held; all 38 cases
+  passed on a Debug build of the same source.
+- Owner checks on 2026-12-23: keyboard, mouse, Japanese IME, DPI, images and
+  emoji, no problems.
+- 180-minute soak on 2026-12-24: 1764 of 1764 runs passed, each with a
+  graceful exit, and no candidate process was left.
+
+Distribution checks of the artifacts the owner built with `-Sign` on
+2026-12-24 (ledger `docs/windows-december-n59-artifacts.json`):
+
+- The release tree matches the candidate in all 28 files.
+- `gooztty-1.4.1-windows.2-x64-setup.exe` (SHA-256
+  `936B4387EF4D8F305803474A02543ACEAE5F20E8335A9354BE9FF3E57ED2F668`): the
+  installer and the executable packed into it are signed (`Valid`,
+  timestamped); the other packed files match the release tree.
+- `gooztty-1.4.1-windows.2-x64-portable.zip` (SHA-256
+  `085EA4071131E0F7C0F085C58051F9BC5E44F808DD274DAAE3CFE2113B169044`): 30
+  files under one folder. Apart from the signed executable and the added
+  `LICENSE` and third-party notices, it matches the release tree.
+
 ### Known Issues
 
 - Appending the output of a command line action to an existing file, as in
