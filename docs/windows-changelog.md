@@ -20,6 +20,8 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
 - Unfocused panes of a split are dimmed with `unfocused-split-opacity` and
   `unfocused-split-fill`. The default opacity of 0.7 applies, as upstream;
   `unfocused-split-opacity = 1` keeps the previous look (#55, `2d1b1765e`).
+- `focus-follows-mouse` moves keyboard focus to the pane under the pointer,
+  within the window in use (#61, `efc645f62`).
 
 ### Fixed
 

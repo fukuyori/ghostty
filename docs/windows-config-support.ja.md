@@ -146,7 +146,7 @@ upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
 | `resize-overlay` | ウィンドウ | ✕ | リサイズ中に端末サイズを示す一時的なオーバーレイを表示する条件。 |
 | `resize-overlay-position` | ウィンドウ | ✕ | リサイズオーバーレイの表示位置(`center`、`top-left` など)。 |
 | `resize-overlay-duration` | ウィンドウ | ✕ | リサイズオーバーレイが非表示になるまでの表示時間。 |
-| `focus-follows-mouse` | マウス | ✕ | フォーカス中のウィンドウで、マウスを重ねた分割ペインにフォーカスを移すかどうか。 |
+| `focus-follows-mouse` | マウス | ◎ | フォーカス中のウィンドウで、マウスを重ねた分割ペインにフォーカスを移すかどうか。 |
 | `clipboard-read` | クリップボード | ○ | 端末内のプログラムが OSC 52 でシステムクリップボードを読み取れるかどうか(`ask`、`allow`、`deny`)。 |
 | `clipboard-write` | クリップボード | ◎ | 端末内のプログラムが OSC 52 でシステムクリップボードに書き込めるかどうか(`ask`、`allow`、`deny`)。 |
 | `clipboard-write-limit-bytes` | クリップボード | ○ | Kitty クリップボードプロトコル(OSC 5522)による1回のクリップボード書き込みの最大バイト数。 |

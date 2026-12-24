@@ -908,6 +908,11 @@ background), and `split-divider-color` the color of the dividers. When
 Windows uses high contrast, panes are not dimmed and the dividers use the
 system colors.
 
+With `focus-follows-mouse = true` (from `1.4.1-windows.3`), moving the pointer
+over another pane of the window in use gives it keyboard focus. Other windows
+and applications keep theirs, and so does the search bar while the pointer
+stays in its pane.
+
 In addition, `Ctrl+Shift+N` opens a new window, `Ctrl+Enter` toggles
 fullscreen, `Alt+F4` closes the window, and `Ctrl+Shift+Q` quits Gooztty.
 
