@@ -229,7 +229,10 @@ pub fn wndProc(
                     }
                     var surfaces = window.surfaceIterator();
                     while (surfaces.next()) |candidate| {
-                        if (wparam == 0) candidate.resize_overlay.hide();
+                        if (wparam == 0) {
+                            candidate.resize_overlay.hide();
+                            candidate.link_preview.hide();
+                        }
                         if (candidate.core_surface) |core| {
                             core.occlusionCallback(wparam != 0) catch |err| {
                                 log.err("visibility callback error: {}", .{err});

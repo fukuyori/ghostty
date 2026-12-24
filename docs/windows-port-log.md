@@ -5,6 +5,31 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Link previews (N32, #65)
+
+- While Ctrl is held over a link, its target appears in the bottom left corner
+  of the pane, as in GTK and macOS. `link-previews` (`true`, `false`, `osc8`)
+  decides in the core which links have a preview.
+- When the pointer is where the label would be, the label moves to the bottom
+  right corner, as in GTK, and to the top left one when a long target covers
+  both. A target wider than the pane ends in an ellipsis; its host stays
+  visible.
+- Control characters, zero-width characters and bidirectional controls are
+  replaced by U+FFFD, so that a link cannot look like another one.
+- `OverlayLabel.zig` is the popup of the resize overlay (N63) taken out of
+  `ResizeOverlay.zig`; both labels use it. High contrast uses the system
+  colors.
+- `scripts/test-windows-link-preview.ps1`: 21 of 21 checks passed with the
+  real pointer and a synthetic right Ctrl; the captures were inspected. On the
+  test PC the synthetic left Ctrl does not arrive, for a reason outside
+  Ghostty; the script reports it when Ctrl does not go down.
+- A unit test found that a byte that is not UTF-8 was shown as another letter;
+  it now becomes U+FFFD.
+- `scripts/test-windows-resize-overlay.ps1` (20 of 20), the other GUI scripts
+  of 2026-12-24 and `scripts/test-windows-window-state.ps1` passed.
+- Full tests: 4,574 passed, 94 skipped, one failed: the link test described
+  under N71 below.
+
 ## 2026-12-24: Bell sound (N62, #51)
 
 - The `audio` bell feature plays `bell-audio-path` at `bell-audio-volume`
