@@ -4,6 +4,7 @@ const assert = @import("../quirks.zig").inlineAssert;
 const args = @import("args.zig");
 const Allocator = std.mem.Allocator;
 const Action = @import("ghostty.zig").Action;
+const brand = @import("../brand.zig");
 const configpkg = @import("../config.zig");
 const internal_os = @import("../os/main.zig");
 const Config = configpkg.Config;
@@ -92,7 +93,7 @@ fn runInner(alloc: Allocator, stderr: *std.Io.Writer) !u8 {
             error.NoEditorConfigured => {
                 try stderr.print(
                     \\The $EDITOR or $VISUAL environment variable is not set or is empty.
-                    \\This environment variable is required to edit the Ghostty configuration
+                    \\This environment variable is required to edit the {s} configuration
                     \\via this CLI command.
                     \\
                     \\Please set the environment variable to your preferred terminal
@@ -103,7 +104,7 @@ fn runInner(alloc: Allocator, stderr: *std.Io.Writer) !u8 {
                     \\
                     \\
                 ,
-                    .{},
+                    .{brand.display_name},
                 );
 
                 try printPath(stderr, path);

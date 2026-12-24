@@ -5,6 +5,12 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Name in a message of +edit-config (N64)
+
+- The message that no editor is set named Ghostty literally. It now takes the
+  name from `src/brand.zig`. The audit of the `1.4.1-windows.3` candidate
+  found it by comparing the strings of the executable.
+
 ## 2026-12-24: Text pushed out of view by a click and a resize (N74)
 
 - Clicking the empty part of a pane and then making the pane shorter, for
