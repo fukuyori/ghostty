@@ -2912,16 +2912,20 @@ Write-Host 'RENDERER WAKEUP COMPLETE'
         Write-Verbose "Validated tab bar and divider on $($screen.DeviceName)."
     }
 
-    if (-not [GhosttyWindowStateNative]::SetWindowPos(
-        $windowHandle,
-        [IntPtr]::Zero,
-        $initial.X,
-        $initial.Y,
-        $initial.Width,
-        $initial.Height,
-        $swpNoZOrder -bor $swpNoActivate
-    )) {
-        throw "SetWindowPos failed while restoring the initial placement."
+    # Coming back from a monitor with another DPI, the window scales its size
+    # during the first call. The second one sets the size at the final DPI.
+    foreach ($attempt in 1, 2) {
+        if (-not [GhosttyWindowStateNative]::SetWindowPos(
+            $windowHandle,
+            [IntPtr]::Zero,
+            $initial.X,
+            $initial.Y,
+            $initial.Width,
+            $initial.Height,
+            $swpNoZOrder -bor $swpNoActivate
+        )) {
+            throw "SetWindowPos failed while restoring the initial placement."
+        }
     }
 
     # Initial grid phase. The bug this guards against (the core keeping its

@@ -24,7 +24,9 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
   0.1 at volume 1, 0.025 at volume 0.25. WAV, MP3 and AAC (m4a) are checked;
   FLAC and Ogg Vorbis also played on this Windows 11 installation.
 - The GUI scripts of 2026-12-24 and `scripts/test-windows-window-state.ps1`
-  passed.
+  passed. The latter failed on builds that had passed before once a monitor was
+  set to 150%: Windows scales the window on its way back to a 96 DPI monitor.
+  The script now sets the size again at the final DPI; the source is unchanged.
 - Full tests: 4,573 passed, 94 skipped, one failed: the link test described
   under N71 below.
 
