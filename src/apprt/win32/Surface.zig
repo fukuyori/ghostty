@@ -59,6 +59,7 @@ cursor_pos: apprt.CursorPos = .{ .x = 0, .y = 0 },
 title: ?[:0]const u8 = null,
 search_bar: ?*@import("SearchBar.zig") = null,
 scrollbar: ?*@import("Scrollbar.zig") = null,
+resize_overlay: @import("ResizeOverlay.zig") = .{},
 file_drop_shell: FileDrop.Shell = .unsupported,
 mouse_shape: terminal.MouseShape = .text,
 mouse_visible: bool = true,
@@ -180,6 +181,7 @@ pub fn deinit(self: *Self) void {
     @import("Keyboard.zig").stopImeComposition(self);
     ImeDiagnostics.stop(self);
     win32.DragAcceptFiles(self.hwnd, 0);
+    self.resize_overlay.deinit();
     if (self.scrollbar) |bar| {
         bar.deinit();
         self.rtApp().alloc.destroy(bar);

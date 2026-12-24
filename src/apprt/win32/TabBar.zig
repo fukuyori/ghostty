@@ -568,7 +568,7 @@ fn fontHeightForDpi(dpi: u32) i32 {
     ));
 }
 
-fn createFontForDpi(dpi: u32) ?win32.HFONT {
+pub fn createFontForDpi(dpi: u32) ?win32.HFONT {
     return win32.CreateFontW(
         -fontHeightForDpi(dpi),
         0,

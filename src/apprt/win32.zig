@@ -15,6 +15,7 @@ const mouse = @import("win32/Mouse.zig");
 const native_window = @import("win32/NativeWindow.zig");
 const recovery = @import("win32/Recovery.zig");
 const split_dim = @import("win32/SplitDim.zig");
+const resize_overlay = @import("win32/ResizeOverlay.zig");
 const split_divider = @import("win32/SplitDivider.zig");
 const split_tree = @import("win32/SplitTree.zig");
 const session_state = @import("win32/SessionState.zig");
@@ -42,6 +43,7 @@ test {
     _ = native_window;
     _ = recovery;
     _ = split_dim;
+    _ = resize_overlay;
     _ = split_divider;
     _ = split_tree;
     _ = session_state;

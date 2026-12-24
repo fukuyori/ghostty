@@ -109,11 +109,15 @@ pub fn layoutWindow(self: *App, window: *Window) void {
         }
         if (!visible) {
             if (surface.scrollbar) |bar| bar.hide();
+            surface.resize_overlay.hide();
         }
     }
 
     SplitDivider.layout(self, window, content_bounds, divider_gap);
     SplitDim.update(self, window);
+    for (rects[0..count]) |entry| {
+        entry.view.resize_overlay.layout(self, entry.view, entry.rect.width, entry.rect.height);
+    }
 }
 
 pub fn tabBarVisible(self: *const App, window: *const Window) bool {
