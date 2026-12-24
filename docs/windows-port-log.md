@@ -5,6 +5,41 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Text pushed out of view by a click and a resize (N74)
+
+- Clicking the empty part of a pane and then making the pane shorter, for
+  example by splitting it down, moved its text into the scrollback.
+- Fewer rows remove the blank rows at the bottom first, but
+  `PageList.trimTrailingBlankRows` stops at a row with a tracked pin, and the
+  last click is one. Clicks at 0%, 60% and 90% of the height showed the
+  relation. Upstream has the same code (`3b9972e41`).
+- `Surface.forgetBlankClick` drops the click before a resize when its row is
+  blank. It stays while the button is held and while there is a selection,
+  which Shift+click extends from there. The change is limited to Windows, and
+  `PageList.zig` is unchanged. Check it at a synchronization that touches the
+  selection gesture or the trimming.
+- A test covers a blank row, a row with text and a selection. Captures of the
+  same clicks and splits show the text gone before and kept after the change.
+- Win32 tests with hooks: 213 passed, one skipped. Nine other GUI scripts
+  passed with this change and the next entry.
+- Full tests: 4,579 passed, 94 skipped, one failed: the link test described
+  under N71 below.
+## 2026-12-24: Quick drags and a handle that stayed (N39)
+
+- `scripts/test-windows-pane-drag.ps1` failed in some runs, which showed two
+  defects of the entry below. Neither has been released.
+- The drag started from the pointer position at the time the button message was
+  handled, not from the one in the message. When the pointer had already
+  reached the target, the drag counted as a click. The press and the release
+  now use the position in their message.
+- The handle can appear under a pointer at rest, for example after a split.
+  Windows then reports no leave, and the handle stayed until the pointer came
+  back. While `auto` shows a handle, a timer checks the pointer ten times a
+  second. Asking for the leave message again each time was tried and dropped:
+  the messages repeated without end and held back the mouse buttons.
+- The script has a check that presses, moves and releases at once (21 checks
+  now) and reports the pointer, the handles and a capture when it fails. It
+  passed in 20 of 20 runs; the previous build fails.
 ## 2026-12-24: Rearranging panes with the mouse (N39, #62)
 
 - `drag-handle` works on Windows. A handle of 80 by 12 logical pixels, the size

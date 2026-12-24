@@ -9,6 +9,7 @@ const std = @import("std");
 const brand = @import("../../brand.zig");
 const win32 = @import("win32").everything;
 const App = @import("App.zig");
+const Mouse = @import("Mouse.zig");
 const OverlayLabel = @import("OverlayLabel.zig");
 const QuickTerminal = @import("QuickTerminal.zig");
 const Surface = @import("Surface.zig");
@@ -24,6 +25,11 @@ var classes_registered = false;
 /// Same size as on macOS.
 const handle_width = 80;
 const handle_height = 12;
+
+/// Checks where the pointer is while `auto` shows the handle. The handle can
+/// appear under a pointer at rest, and Windows then reports no leave.
+const pointer_timer = 1;
+const pointer_interval_ms = 100;
 
 /// The handle being dragged. A process has one pointer capture.
 var active: ?*Surface = null;
@@ -58,7 +64,10 @@ pub fn hide(self: *PaneDragHandle) void {
     if (!self.shown) return;
     self.shown = false;
     self.hovered = false;
-    if (self.hwnd) |hwnd| _ = win32.ShowWindow(hwnd, win32.SW_HIDE);
+    if (self.hwnd) |hwnd| {
+        _ = win32.KillTimer(hwnd, pointer_timer);
+        _ = win32.ShowWindow(hwnd, win32.SW_HIDE);
+    }
 }
 
 /// The visible pane moved, changed its size or got another configuration.
@@ -148,6 +157,11 @@ fn place(self: *PaneDragHandle, surface: *Surface) void {
         return;
     }
     self.shown = true;
+    if (surface.rtApp().config.@"drag-handle" == .auto) {
+        _ = win32.SetTimer(hwnd, pointer_timer, pointer_interval_ms, null);
+    } else {
+        _ = win32.KillTimer(hwnd, pointer_timer);
+    }
 }
 
 fn updateAlpha(self: *const PaneDragHandle, surface: *Surface) void {
@@ -180,9 +194,15 @@ pub fn filterMessage(msg: *const win32.MSG) bool {
     return true;
 }
 
-fn beginPress(self: *PaneDragHandle, surface: *Surface) void {
-    var point: win32.POINT = undefined;
-    if (win32.GetCursorPos(&point) == 0) return;
+/// Where the pointer was at a button message. A quick drag has moved it on by
+/// the time the message is handled.
+fn messagePoint(hwnd: win32.HWND, lparam: win32.LPARAM) win32.POINT {
+    var point = Mouse.mouseClientPoint(lparam);
+    _ = win32.ClientToScreen(hwnd, &point);
+    return point;
+}
+
+fn beginPress(self: *PaneDragHandle, surface: *Surface, point: win32.POINT) void {
     if (QuickTerminal.allowsFocus(surface)) _ = win32.SetFocus(surface.hwnd);
     self.press = point;
     active = surface;
@@ -201,29 +221,29 @@ fn endDrag(self: *PaneDragHandle) void {
     if (win32.GetCapture() == self.hwnd) _ = win32.ReleaseCapture();
 }
 
+/// The pointer went far enough from the press to drag instead of click.
+fn movedTo(self: *PaneDragHandle, point: win32.POINT) bool {
+    if (self.dragging) return true;
+    const start = self.press orelse return false;
+    const dx: i32 = @intCast(@abs(point.x - start.x));
+    const dy: i32 = @intCast(@abs(point.y - start.y));
+    self.dragging = dx >= win32.GetSystemMetrics(win32.SM_CXDRAG) or
+        dy >= win32.GetSystemMetrics(win32.SM_CYDRAG);
+    return self.dragging;
+}
+
 fn drag(self: *PaneDragHandle, surface: *Surface) void {
-    const start = self.press orelse return;
     var point: win32.POINT = undefined;
     if (win32.GetCursorPos(&point) == 0) return;
-    if (!self.dragging) {
-        const dx: i32 = @intCast(@abs(point.x - start.x));
-        const dy: i32 = @intCast(@abs(point.y - start.y));
-        if (dx < win32.GetSystemMetrics(win32.SM_CXDRAG) and
-            dy < win32.GetSystemMetrics(win32.SM_CYDRAG)) return;
-        self.dragging = true;
-    }
+    if (!self.movedTo(point)) return;
     const drop = dropAt(surface, point);
     _ = win32.SetCursor(win32.LoadCursorW(null, if (drop == null) win32.IDC_NO else win32.IDC_SIZEALL));
     self.markTarget(surface, drop);
 }
 
-fn release(self: *PaneDragHandle, surface: *Surface) void {
+fn release(self: *PaneDragHandle, surface: *Surface, point: win32.POINT) void {
     if (self.press == null) return;
-    var point: win32.POINT = undefined;
-    const drop = if (self.dragging and win32.GetCursorPos(&point) != 0)
-        dropAt(surface, point)
-    else
-        null;
+    const drop = if (self.movedTo(point)) dropAt(surface, point) else null;
     self.endDrag();
     self.updateAlpha(surface);
     if (drop) |value| {
@@ -384,8 +404,9 @@ fn handleProc(
             paint(surface, hwnd, hdc);
             return 0;
         },
-        win32.WM_LBUTTONDOWN => self.beginPress(surface),
-        win32.WM_LBUTTONUP => self.release(surface),
+        win32.WM_TIMER => pointerChanged(surface),
+        win32.WM_LBUTTONDOWN => self.beginPress(surface, messagePoint(hwnd, lparam)),
+        win32.WM_LBUTTONUP => self.release(surface, messagePoint(hwnd, lparam)),
         win32.WM_CAPTURECHANGED => {
             self.endDrag();
             self.updateAlpha(surface);
