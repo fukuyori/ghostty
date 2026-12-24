@@ -37,9 +37,51 @@ pub fn syncWindowTitle(self: *App, surface: *Surface) void {
     const ringing = if (window) |w| if (w.tabForSurface(surface)) |tab| tab.bellRinging() else false else false;
     const value = Bell.decorate(self.alloc, base, ringing) catch base;
     defer if (value.ptr != base.ptr) self.alloc.free(value);
-    surface.applyTitle(value) catch |err| {
+
+    // A window title replaces the tab's title in the caption only. The pane
+    // keeps its own name for assistive technology.
+    const window_base = if (window) |w| w.title_override orelse base else base;
+    const window_value = if (window_base.ptr == base.ptr)
+        value
+    else
+        Bell.decorate(self.alloc, window_base, ringing) catch window_base;
+    defer if (window_value.ptr != value.ptr and window_value.ptr != window_base.ptr) self.alloc.free(window_value);
+
+    surface.applyTitle(value, window_value) catch |err| {
         log.warn("failed to synchronize focused surface title: {}", .{err});
     };
+}
+
+/// `set_window_title`: an empty title returns to the active tab's title.
+pub fn setWindowTitle(
+    self: *App,
+    target: apprt.Target,
+    value: apprt.action.SetTitle,
+) !bool {
+    const surface = App.targetSurface(target) orelse {
+        log.warn("set_window_title targeted the application", .{});
+        return false;
+    };
+    const window = self.windowForSurface(surface) orelse {
+        log.warn("set_window_title targeted an unowned surface", .{});
+        return false;
+    };
+    try window.setTitleOverride(self.alloc, value.title);
+    window.focusedSurface().syncTitle();
+    return true;
+}
+
+/// `copy_title_to_clipboard`: the terminal's title, not a tab or window title
+/// set over it. An empty title has no effect.
+pub fn copyTitleToClipboard(target: apprt.Target) bool {
+    const surface = App.targetSurface(target) orelse return false;
+    const title = surface.title orelse return false;
+    if (title.len == 0) return false;
+    surface.setClipboard(.standard, &.{.{ .mime = "text/plain", .data = title }}, false) catch |err| {
+        log.warn("failed to copy the title: {}", .{err});
+        return false;
+    };
+    return true;
 }
 
 pub fn setTitle(target: apprt.Target, value: apprt.action.SetTitle) !bool {

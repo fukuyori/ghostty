@@ -208,7 +208,8 @@ fn scaledSplitHitSlop(window: *const Window) i32 {
     ));
 }
 
-fn splitMinimumExtent(
+/// The extent of the smallest pane of the active tab that stays usable.
+pub fn splitMinimumExtent(
     window: *const Window,
     direction: Window.ResizeDirection,
 ) i32 {

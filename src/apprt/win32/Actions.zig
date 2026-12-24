@@ -52,6 +52,8 @@ pub fn perform(
         .toggle_quick_terminal => return try QuickTerminal.toggle(self),
         .set_title => return try TabTitles.setTitle(target, value),
         .set_tab_title => return try TabTitles.setTabTitle(self, target, value),
+        .set_window_title => return try TabTitles.setWindowTitle(self, target, value),
+        .copy_title_to_clipboard => return TabTitles.copyTitleToClipboard(target),
         .start_search => return try SearchBar.startSearch(self, target, value),
         .end_search => return SearchBar.endSearch(self, target),
         .search_total, .search_selected => return SearchBar.updateResults(target, action, value),
@@ -89,6 +91,9 @@ pub fn perform(
         .float_window => return WindowState.floatWindow(target, value),
         .initial_size => return WindowState.setInitialSize(target, value),
         .reset_window_size => return WindowState.resetWindowSize(target),
+        // WM_GETMINMAXINFO computes the limit from the current cell size, which
+        // follows the font size and the DPI. There is no maximum.
+        .size_limit => return true,
         .resize_window => return WindowState.resizeWindow(target, value),
         .open_url => return ShellOpen.openUrl(self, target, value),
         .open_config => return try ConfigActions.openConfig(self, target, value),

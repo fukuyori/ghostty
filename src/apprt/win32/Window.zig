@@ -67,6 +67,8 @@ taskbar_progress_applied_valid: bool = false,
 session_close_snapshot: bool = false,
 /// This is the quick terminal window. See QuickTerminal.zig.
 quick: bool = false,
+/// Set by `set_window_title`; shown instead of the active tab's title.
+title_override: ?[:0]u8 = null,
 
 pub fn init(
     alloc: std.mem.Allocator,
@@ -98,6 +100,7 @@ pub fn deinit(self: *Window, alloc: std.mem.Allocator) void {
         tab.deinit(alloc);
         alloc.destroy(tab);
     }
+    if (self.title_override) |title| alloc.free(title);
     self.split_divider_hwnds.deinit(alloc);
     self.split_dividers.deinit(alloc);
     self.split_dim_hwnds.deinit(alloc);
@@ -179,6 +182,31 @@ pub fn setTabTitle(
     const tab = self.tabForSurface(surface) orelse return false;
     try tab.setTitleOverride(alloc, value);
     return true;
+}
+
+/// Set the title of the window, or clear it with an empty value.
+pub fn setTitleOverride(
+    self: *Window,
+    alloc: std.mem.Allocator,
+    value: []const u8,
+) !void {
+    const replacement = if (value.len == 0)
+        null
+    else
+        try alloc.dupeSentinel(u8, value, 0);
+    if (self.title_override) |previous| alloc.free(previous);
+    self.title_override = replacement;
+}
+
+/// The smallest content extent along `axis` that gives every pane of the
+/// active tab `leaf_extent`.
+pub fn minimumContentExtent(
+    self: *const Window,
+    axis: Tab.SplitDirection,
+    divider_gap: i32,
+    leaf_extent: i32,
+) i32 {
+    return self.active_tab.tree.minimumContentExtent(axis, divider_gap, leaf_extent);
 }
 
 pub fn stateSurface(self: *const Window) *Surface {

@@ -21,6 +21,7 @@ const TabBarAccessibility = @import("TabBarAccessibility.zig");
 const TabBarController = @import("TabBarController.zig");
 const WindowAppearance = @import("WindowAppearance.zig");
 const WindowLayout = @import("WindowLayout.zig");
+const WindowState = @import("WindowState.zig");
 const WindowLifecycle = @import("WindowLifecycle.zig");
 
 const log = std.log.scoped(.win32);
@@ -128,6 +129,13 @@ pub fn wndProc(
         Recovery.WM_TEST_RECOVER_RENDERER => return Recovery.testRecoverRenderer(hwnd, msg, wparam, lparam),
         Recovery.WM_TEST_RECOVERY_STATUS => return Recovery.testRecoveryStatus(hwnd, msg, wparam, lparam),
         win32.WM_POWERBROADCAST => return Recovery.powerBroadcast(hwnd, wparam),
+        win32.WM_GETMINMAXINFO => {
+            const result = win32.DefWindowProcW(hwnd, msg, wparam, lparam);
+            if (lparam != 0) {
+                WindowState.applyMinimumSize(hwnd, @ptrFromInt(@as(usize, @bitCast(lparam))));
+            }
+            return result;
+        },
         win32.WM_SIZE => return WindowLayout.sizeChanged(hwnd, lparam),
         win32.WM_MOVE => return WindowLayout.moved(hwnd),
         win32.WM_DPICHANGED => {
