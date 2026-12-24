@@ -79,6 +79,11 @@ Distribution checks of the artifacts the owner built with `-Sign` on
   `gooztty +version >> file`, writes from the start of the file and replaces
   the existing text. Write the output to a new file instead. This also
   affects `1.4.1-windows.1`; the fix is planned for `1.4.1-windows.3`.
+- In a window that the installer opened with "Launch Gooztty" on its last
+  page, programs reached through junctions or symbolic links made without
+  elevation, such as Scoop's, may fail to start or open. Close Gooztty and
+  start it again from the Start menu. The installer of `1.4.1-windows.3`
+  will no longer offer to start it.
 - The known issues listed for `1.4.1-windows.1` still apply.
 
 ## 1.4.1-windows.1

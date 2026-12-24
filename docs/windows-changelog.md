@@ -22,6 +22,9 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
   (#73, `12ebf8358`).
 - Appending the output of a command line action with `>>` replaced the text
   already in the file (`196c21e06`).
+- The installer no longer offers to start Gooztty. Shells in a window started
+  that way could not follow junctions and symbolic links made without
+  elevation, such as Scoop's (`b15b665ec`).
 
 ## 1.4.1-windows.2
 

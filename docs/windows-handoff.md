@@ -218,7 +218,7 @@ comments on those issues.
 ### Next step
 
 Done: P0 to P3 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`196c21e06`. The first release candidate, `1.4.1-windows.2`, is fixed at
+`b15b665ec`. The first release candidate, `1.4.1-windows.2`, is fixed at
 `391ad3016`; later commits on `gooztty` change documentation, the third-party
 notices and their script, but no source of the executable.
 
@@ -258,13 +258,14 @@ wrote from offset 0; they now use `writerStreaming`. `1.4.1-windows.2`
 lists it as a known issue. `scripts\test-windows-cli-output.ps1` covers it
 (30 of 30 checks).
 
-**Links refused by Windows (2026-12-24).** The agent session's processes ran
-with the redirection trust policy enforced, and Windows refused to follow
-some links (NTSTATUS `0xc00004bc`, untrusted mount point). The full Zig tests
-then fail `realPath resolves through symlinks`, with or without N71, and
-`zig build` panics on a Scoop junction in `PATH`
-(`scoop\apps\mpv\current`); leave that entry out of `PATH` for the build.
-Where the policy comes from is not known.
+**N72 (tque #3757) is done** (2026-12-24, `windows` `b15b665ec`, merged at
+`266165a35`), for `1.4.1-windows.3`: the installer no longer starts Gooztty.
+Inno Setup enables RedirectionGuard on Setup and child processes inherit it,
+so in a window started from the last page Windows refused links made without
+elevation (NTSTATUS `0xc00004bc`). In such a window the full Zig tests fail
+`realPath resolves through symlinks` and `zig build` panics on a Scoop
+junction in `PATH`. Close it and start Gooztty from the Start menu before
+running tests. `1.4.1-windows.2` lists this as a known issue.
 N70 (#3660), the scrollbar check on OpenGL builds, comes after the first
 release. P4 and later follow the plan; most of it needs the real screen. The
 Kitty drag and drop protocol starts after upstream connects it to the shared
@@ -340,7 +341,7 @@ Worktrees under `.worktrees` (do not reset or clean them without the owner):
 
 | Worktree | Use |
 |---|---|
-| `windows-nov` | `windows` branch, at `196c21e06`; work for `windows` happens here |
+| `windows-nov` | `windows` branch, at `b15b665ec`; work for `windows` happens here |
 | `n51-d1-opengl` | Detached at `500e73182`; the D1 OpenGL build used for comparison in N51, evidence only |
 | `main-nov` | `main` branch, at `d898337d1` (D3); the next synchronization starts here |
 | `upstream-preflight-d1/d2/d3` | Detached at the three fixed points of the 2026-12 plan; N48 evidence only |
