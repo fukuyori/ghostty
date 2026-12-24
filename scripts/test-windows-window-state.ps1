@@ -145,6 +145,9 @@ $gridMarkerPath = Join-Path $sessionDirectory "grid-at-start.txt"
 $gridResizedMarkerPath = Join-Path $sessionDirectory "grid-after-resize.txt"
 $gpuRecoveryMarkerPath = Join-Path $sessionDirectory "gpu-recovery.txt"
 $powerResumeMarkerPath = Join-Path $sessionDirectory "power-resume.txt"
+$overlayMarkerPath = Join-Path $sessionDirectory "overlay-output.txt"
+$originalMarkerPath = Join-Path $sessionDirectory "original-split-output.txt"
+$splitMarkerPath = Join-Path $sessionDirectory "split-output.txt"
 $rendererOutputScript = Join-Path $sessionDirectory "renderer-output.ps1"
 $rendererOutputMarker = Join-Path $sessionDirectory "renderer-output.txt"
 $rendererScreenshot = Join-Path $logDirectory "$sessionName.renderer.png"
@@ -1794,6 +1797,52 @@ function Wait-ForOverlayScrollbarThumb {
     throw "Timed out waiting for $Description. Last measurement error: $lastError"
 }
 
+# Prints 180 rows and then creates a marker file.
+function Send-ScrollbackOutput {
+    param(
+        [Parameter(Mandatory)]
+        [IntPtr]$PaneHandle,
+        [Parameter(Mandatory)]
+        [string]$Prefix,
+        [Parameter(Mandatory)]
+        [string]$MarkerPath
+    )
+
+    Send-TestText -Handle $PaneHandle -Text "(for /L %i in (1,1,180) do @echo $Prefix-%i) & echo complete>`"$MarkerPath`""
+    Send-TestKey -Handle $PaneHandle -VirtualKey $vkReturn -Description "$Prefix output"
+}
+
+# The shell can finish before the terminal has consumed its output. Scrolling
+# before that starts from a shorter history, so also wait until the thumb has
+# kept its height for half a second.
+function Wait-ForScrollbackOutput {
+    param(
+        [Parameter(Mandatory)]
+        [IntPtr]$PaneHandle,
+        [Parameter(Mandatory)]
+        [IntPtr]$BarHandle,
+        [Parameter(Mandatory)]
+        [string]$MarkerPath
+    )
+
+    Wait-ForCondition -Description "scrollback output completion" -Condition {
+        Test-MarkerContent -Path $MarkerPath -Expected "complete"
+    }
+    $state = @{ Height = -1; Since = [System.Diagnostics.Stopwatch]::StartNew() }
+    $null = Wait-ForOverlayScrollbarThumb `
+        -PaneHandle $PaneHandle `
+        -BarHandle $BarHandle `
+        -Condition {
+            param($thumb)
+            if ($thumb.Height -ne $state.Height) {
+                $state.Height = $thumb.Height
+                $state.Since.Restart()
+            }
+            $state.Since.ElapsedMilliseconds -ge 500
+        } `
+        -Description "a constant scrollbar thumb height after the output"
+}
+
 function Start-OverlayScrollbarDrag {
     param(
         [Parameter(Mandatory)]
@@ -2230,9 +2279,8 @@ try {
             throw "Overlay scrollbar child was not created."
         }
         Set-TestWindowTopmost -Handle $windowHandle, $barHandle
-        Send-TestText -Handle $surfaceHandle -Text 'for /L %i in (1,1,180) do @echo overlay-row-%i'
-        Send-TestKey -Handle $surfaceHandle -VirtualKey $vkReturn -Description "overlay scrollback output"
-        Start-Sleep -Milliseconds 750
+        Send-ScrollbackOutput -PaneHandle $surfaceHandle -Prefix "overlay-row" -MarkerPath $overlayMarkerPath
+        Wait-ForScrollbackOutput -PaneHandle $surfaceHandle -BarHandle $barHandle -MarkerPath $overlayMarkerPath
         $null = [GhosttyWindowStateNative]::SetForegroundWindow($windowHandle)
         $surfaceRect = [GhosttyWindowStateNative+RECT]::new()
         if (-not [GhosttyWindowStateNative]::GetClientRect($surfaceHandle, [ref]$surfaceRect)) {
@@ -2779,12 +2827,9 @@ Write-Host 'RENDERER WAKEUP COMPLETE'
         # empty state. Produce fresh output in both panes so each recreated
         # bar receives a post-reload scrollbar update from its own terminal.
         Send-TestClick -Handle $surfaceHandle -Description "original pane scrollbar setup"
-        Send-TestText -Handle $surfaceHandle -Text 'for /L %i in (1,1,180) do @echo original-split-overlay-row-%i'
-        Send-TestKey -Handle $surfaceHandle -VirtualKey $vkReturn -Description "original pane post-reload scrollback output"
+        Send-ScrollbackOutput -PaneHandle $surfaceHandle -Prefix "original-split-overlay-row" -MarkerPath $originalMarkerPath
         Send-TestClick -Handle $splitPane -Description "split pane scrollbar setup"
-        Send-TestText -Handle $splitPane -Text 'for /L %i in (1,1,180) do @echo split-overlay-row-%i'
-        Send-TestKey -Handle $splitPane -VirtualKey $vkReturn -Description "split pane scrollback output"
-        Start-Sleep -Milliseconds 750
+        Send-ScrollbackOutput -PaneHandle $splitPane -Prefix "split-overlay-row" -MarkerPath $splitMarkerPath
         Wait-ForCondition -Description "one overlay scrollbar per split pane" -Condition {
             @(
                 [GhosttyWindowStateNative]::FindWindows(
@@ -2813,6 +2858,8 @@ Write-Host 'RENDERER WAKEUP COMPLETE'
             $initialOverlayLayouts |
                 Where-Object { $_.PaneHandle -eq $splitPane }
         )[0]
+        Wait-ForScrollbackOutput -PaneHandle $surfaceHandle -BarHandle $originalOverlay.BarHandle -MarkerPath $originalMarkerPath
+        Wait-ForScrollbackOutput -PaneHandle $splitPane -BarHandle $splitOverlay.BarHandle -MarkerPath $splitMarkerPath
 
         Show-OnlyPaneScrollbar `
             -PaneHandle $surfaceHandle `
@@ -3450,6 +3497,9 @@ Write-Host 'RENDERER WAKEUP COMPLETE'
             if ([System.IO.File]::Exists($rendererFile)) {
                 [System.IO.File]::Delete($rendererFile)
             }
+        }
+        foreach ($outputMarker in $overlayMarkerPath, $originalMarkerPath, $splitMarkerPath) {
+            [System.IO.File]::Delete($outputMarker)
         }
         if ([System.IO.File]::Exists($inputMarkerPath)) {
             [System.IO.File]::Delete($inputMarkerPath)
