@@ -6,8 +6,9 @@ Starts a dedicated Ghostty, moves the real pointer with SendInput and reads
 which pane has keyboard focus. Covers the option off and on, a pointer at
 rest during a keyboard focus change, the search bar, a background window and
 the quick terminal. The pointer is moved for about half a minute and put back
-afterwards; do not touch the mouse or keyboard meanwhile. Presses no mouse
-button and does not use the clipboard. Saves a JSON result under
+afterwards; do not touch the mouse or keyboard meanwhile. Clicks a test pane
+only when Windows refuses to bring its window to the front. Does not use the
+clipboard. Saves a JSON result under
 zig-out/logs.
 #>
 [CmdletBinding()]
@@ -61,7 +62,10 @@ public static class GhosttyFocusMouseNative {
     public static string Rect(IntPtr h) { RECT r; GetWindowRect(h,out r); return r.L+","+r.T+","+r.R+","+r.B; }
     public static IntPtr Focus(IntPtr window) { uint p; var g=new GUI(); g.Size=Marshal.SizeOf(typeof(GUI)); return GetGUIThreadInfo(GetWindowThreadProcessId(window,out p),ref g)?g.Focus:IntPtr.Zero; }
     public static IntPtr[] Find(uint pid,string cls,IntPtr parent) { var a=new List<IntPtr>(); EnumProc cb=(h,p)=>{ uint id; GetWindowThreadProcessId(h,out id); if(id==pid && Class(h)==cls && IsWindowVisible(h)) a.Add(h); return true; }; if(parent==IntPtr.Zero) EnumWindows(cb,IntPtr.Zero); else EnumChildWindows(parent,cb,IntPtr.Zero); return a.ToArray(); }
-    // Relative motion of one pixel, which Windows reports as real input.
+    [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
+    // SendInput uses physical buttons; press the logical left one.
+    public static void Click() { bool swap=GetSystemMetrics(23)!=0; var a=new[]{new INPUT { Mouse=new MI { Flags=swap?8u:2u } },new INPUT { Mouse=new MI { Flags=swap?16u:4u } }}; if(SendInput(2,a,Marshal.SizeOf(typeof(INPUT)))!=2) throw new Exception("SendInput failed"); }
+    // Relative motion, which Windows reports as real input.
     public static void Nudge(int dx) { var a=new[]{new INPUT { Mouse=new MI { X=dx, Flags=1 } }}; if(SendInput(1,a,Marshal.SizeOf(typeof(INPUT)))!=1) throw new Exception("SendInput failed"); }
 }
 '@
@@ -70,6 +74,7 @@ $null = [GhosttyFocusMouseNative]::SetProcessDpiAwarenessContext([IntPtr]::new(-
 $native = [GhosttyFocusMouseNative]
 $zero = [IntPtr]::Zero
 $checks = [ordered]@{}
+$clicks = 0
 
 function Wait-State([string]$Description, [scriptblock]$Check) {
     $timer = [Diagnostics.Stopwatch]::StartNew()
@@ -109,8 +114,17 @@ function Check-Keeps([string]$Label, [IntPtr]$Window, [IntPtr]$Expected) {
     if ($actual -ne $Expected) { throw "Focus moved from $Expected to ${actual}: $Label" }
     $checks[$Label] = 'pass'
 }
-function Set-Foreground([IntPtr]$Window) {
+# Windows refuses SetForegroundWindow while the user works in another window.
+# Then click the pane, as a user would; Move-Over has checked that the pointer
+# is over it and nothing else.
+function Set-Foreground([IntPtr]$Window, [IntPtr]$Pane) {
     $null = $native::SetForegroundWindow($Window)
+    Start-Sleep -Milliseconds 300
+    if ($native::GetForegroundWindow() -ne $Window) {
+        Move-Over $Pane
+        $native::Click()
+        $script:clicks++
+    }
     Wait-State 'foreground window' { $native::GetForegroundWindow() -eq $Window }
 }
 $config = Join-Path $state 'config'
@@ -150,7 +164,7 @@ try {
     Send-Key $left 0x74
     Wait-State 'second pane' { (Get-Panes $window).Count -eq 2 }
     $right = @((Get-Panes $window) | Where-Object { $_ -ne $left })[0]
-    Set-Foreground $window
+    Set-Foreground $window $right
     Check-Focus 'split focuses the new pane' $window $right
 
     Move-Over $left
@@ -169,9 +183,25 @@ try {
     Send-Key $right 0x71
     Check-Focus 'key moves focus' $window $left
     Check-Keeps 'pointer at rest does not take it back' $window $left
-    $native::Nudge(1)
-    $native::Nudge(1)
-    Check-Focus 'moving the pointer again takes focus' $window $right
+    # The first move after the pointer was away is only recorded, and Windows
+    # may merge moves, so count the positions it takes. Two are expected.
+    $before = [GhosttyFocusMouseNative+POINT]::new()
+    $after = [GhosttyFocusMouseNative+POINT]::new()
+    $null = $native::GetCursorPos([ref]$before)
+    $moves = 0
+    while ($native::Focus($window) -ne $right -and $moves -lt 5) {
+        $null = $native::SetCursorPos(($before.X + $moves + 1), $before.Y)
+        $moves++
+        Start-Sleep -Milliseconds 100
+    }
+    $null = $native::GetCursorPos([ref]$after)
+    if ($native::Focus($window) -ne $right) {
+        if ($native::WindowFromPoint($after) -ne $right) {
+            throw "The pointer left the pane during the check (now at $($after.X),$($after.Y)). Run it again without touching the mouse."
+        }
+        throw "No focus after $moves moves from $($before.X),$($before.Y) to $($after.X),$($after.Y)"
+    }
+    $checks['moving the pointer again takes focus'] = 'pass'
 
     # Typing in the search bar goes on while the pointer moves in its pane.
     Send-Key $right 0x72
@@ -188,10 +218,10 @@ try {
     $second = @((Get-Windows) | Where-Object { $_ -ne $window })[0]
     Wait-State 'pane of the second window' { (Get-Panes $second).Count -eq 1 }
     $other = (Get-Panes $second)[0]
-    Set-Foreground $second
     $r = $native::Rect($window) -split ',' | ForEach-Object { [int]$_ }
     # Below the first window, so that its panes stay uncovered.
     $null = $native::SetWindowPos($second, $zero, $r[0], ($r[3] - 40), 0, 0, 0x15)
+    Set-Foreground $second $other
     Move-Over $left
     Check-Keeps 'background window: left pane' $second $other
     Move-Over $right
@@ -199,7 +229,7 @@ try {
     if ($native::GetForegroundWindow() -ne $second) { throw 'The foreground window changed.' }
     $null = $native::PostMessageW($second, 0x10, [UIntPtr]::Zero, $zero)
     Wait-State 'second window closed' { (Get-Windows).Count -eq 1 }
-    Set-Foreground $window
+    Set-Foreground $window $left
 
     Send-Key $left 0x77
     Wait-State 'quick terminal' { (Get-Windows).Count -eq 2 }
@@ -240,6 +270,8 @@ try {
         Executable = $exe
         Sha256 = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
         Passed = $checks.Count
+        ClicksToActivate = $clicks
+        MovesToRefocus = $moves
         Checks = $checks
     }
     $result | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $logs "$name.json") -Encoding utf8

@@ -21,6 +21,11 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
   which N31 below had left open. The first run stopped after 16 checks: its
   last wait accepted a focus change still in progress. With a wait for the
   final state it passed, without a change to the source.
+- The same script on the merged Gooztty build passed 18 of 18. Three other
+  runs there stopped: Windows refused to bring the test window to the front
+  (the script now clicks a pane in that case); the pointer had left the test
+  window (at -45,434, on another monitor); and one in the same check without
+  a recorded position. The pointer must not be touched during the run.
 - `scripts/test-windows-split-dim.ps1` passed 15 of 15, and
   `scripts/test-windows-window-state.ps1` passed. Full tests: 4,566 passed,
   94 skipped, one failed: the link test described under N71 below.
