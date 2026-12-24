@@ -5,6 +5,14 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-24: Scroll test on Release builds (N65)
+
+- `scripts/test-windows-scroll.ps1` read the wheel direction from a debug log
+  line, which Release builds do not write, and stopped there. Without the line
+  it now takes the direction from the reports and requires that down and up
+  differ. Five of five checks passed on Release and Debug builds. The
+  application is unchanged; `-Touchpad` still needs a Debug build.
+
 ## 2026-12-24: Name in a message of +edit-config (N64)
 
 - The message that no editor is set named Ghostty literally. It now takes the
