@@ -183,7 +183,7 @@ N番号は2026-11の計画までのN47の次から振る。2026-11以前から�
 | N29 | #56 | — | `window-position-x/y`を作業領域とDPIを考慮して適用する。`window-step-resize`は別に判断する。単位は画面の実際のピクセル（決定、2026-12-24）。完了（2026-12-24、`windows`=`a99cfdea0`、`gooztty`=マージ`2d0f59296`） |
 | N30 | #63 | — | `quit-after-last-window-closed-delay`と`initial-window = false`。`global:`のキーが登録されていないときはウィンドウを開いて理由を表示する（決定、2026-12-24）。完了（2026-12-24、`windows`=`a57ab9bdc`、`gooztty`=マージ`abac6e56a`） |
 | N31 | #55 | — | `split-divider-color`（ハイコントラスト時はシステム色のまま）と、非フォーカスのペインの減光（`unfocused-split-opacity`・`unfocused-split-fill`）。分割、ズーム、設定再読込で確認する。完了（2026-12-24、`windows`=`2d1b1765e`、`gooztty`=マージ`01ea37e86`） |
-| N32 | #65 | — | link previews（ホバー中のURLの表示） |
+| N32 | #65 | — | link previews（ホバー中のURLの表示）。完了（2026-12-24、`windows`=`789754ada`、`gooztty`=マージ`ec2b6faeb`） |
 | N33 | #53 | — | `mouse-scroll-multiplier`のprecision。高精度タッチパッドの判別を調べてから実装する |
 | N61 | #61 | — | `focus-follows-mouse`。作業中のウィンドウ内だけでフォーカスを移し、他のアプリから奪わない。分割とquick terminalで確認する。完了（2026-12-24、`windows`=`efc645f62`、`gooztty`=マージ`f0d75c2d2`） |
 | N62 | #51 | — | ベルの音を先に実装する。ベル時の枠表示は音の後に別に進める。再生はMedia Foundationを使う（決定、2026-12-24）。完了（2026-12-24、`windows`=`53c75f199`、`gooztty`=マージ`98bef3003`） |

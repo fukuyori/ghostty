@@ -880,6 +880,10 @@ Main settings:
   shows nothing for a new pane, `always` also at startup, `never` turns it
   off. `resize-overlay-position` sets the place in the pane and
   `resize-overlay-duration` the time (default `750ms`).
+- `link-previews`: While Ctrl is held over a link, its target is shown in a
+  corner of the pane (from `1.4.1-windows.3`). `true` (default) covers every
+  link, `osc8` only links whose text can differ from their target, and `false`
+  none.
 - `background-opacity`: Applied to background transparency in the D3D11 build.
 - `background-blur`: On Windows, the display quality depends on the
   environment. `false` is recommended at this stage.

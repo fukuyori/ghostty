@@ -108,7 +108,7 @@ recorded. △ and ✕ are also judged from the code.
 | `link` | Links | ✕ | Regular expressions matched against terminal text that make matches clickable with an action; not yet settable. |
 | `link-url` | Links | ◎ | Whether URLs are detected and opened with the default application when clicked with a modifier. |
 | `link-osc8` | Links | ◎ | Whether hyperlinks created with the OSC 8 escape sequence are enabled. |
-| `link-previews` | Links | ✕ | Whether to show link previews for matched URLs: `true`, `false`, or `osc8` only. |
+| `link-previews` | Links | ◎ | Whether to show link previews for matched URLs: `true`, `false`, or `osc8` only. |
 | `maximize` | Window | ◎ | Whether new windows start maximized. |
 | `fullscreen` | Window | ◎ | Whether new windows start in fullscreen, including macOS non-native fullscreen modes. |
 | `title` | Window | ◎ | A fixed window title that overrides titles set by programs through escape sequences. |
