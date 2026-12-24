@@ -25,6 +25,9 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
 - `window-position-x` and `window-position-y` set where new windows open, in
   device pixels from the top-left corner of the primary monitor (#56,
   `a99cfdea0`).
+- The `set_window_title` and `copy_title_to_clipboard` actions work, and a
+  window keeps room for 10 columns and 4 rows in every pane (#25,
+  `64eb9c60c`).
 
 ### Fixed
 

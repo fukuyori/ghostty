@@ -218,7 +218,7 @@ comments on those issues.
 ### Next step
 
 Done: P0 to P3 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`a99cfdea0`. The first release candidate, `1.4.1-windows.2`, is fixed at
+`64eb9c60c`. The first release candidate, `1.4.1-windows.2`, is fixed at
 `391ad3016`; later commits on `gooztty` change documentation, the third-party
 notices and their script, but no source of the executable.
 
@@ -252,7 +252,7 @@ rebuild into these directories.
    with `scripts\test-windows-cli-output.ps1` passed 14 of 14 on a Debug
    build. P4 is
    done (N31 and N61 below); P5 is in progress: N29
-   is done, N28 (part of #25) is next.
+   and N28 are done, N30 (#63) and N63 (#60) remain.
 **N71 (tque #3754) is done** (2026-12-24, `windows` `196c21e06`, merged at
 `666b03c48`), for `1.4.1-windows.3`. `gooztty +version >> file` and every other
 action measured replaced the text already in the file, because the actions
@@ -287,6 +287,13 @@ pointer moves in the same pane.
 `2d0f59296`). A monitor with another DPI is checked in N65 with
 `scripts\test-windows-window-position.ps1`; the owner sets one monitor to 150%.
 `window-step-resize` stays open in #56.
+
+**N28 (tque #1638, part of #25) is done** (2026-12-24), for `1.4.1-windows.3`:
+`set_window_title`, `copy_title_to_clipboard` and the minimum window size
+(`windows` `64eb9c60c`, merged at `141a40dba`).
+`scripts\test-windows-title-size.ps1` checks them in about ten seconds; it
+uses the clipboard and puts the previous content back. A saved session does
+not keep the window title. #25 stays open for the other actions.
 
 N70 (#3660), the scrollbar check on OpenGL builds, comes after the first
 release. P4 and later follow the plan; most of it needs the real screen. The

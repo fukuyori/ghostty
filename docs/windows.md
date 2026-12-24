@@ -869,6 +869,12 @@ Main settings:
   the invisible resize border of the window. A window that would not fit is
   moved inside the work area of the nearest monitor. Restored sessions and the
   quick terminal keep their own positions.
+- Window title: `set_window_title:<text>` in a keybinding sets the title of
+  the window over the titles of its tabs; `set_window_title:` without text
+  removes it. `copy_title_to_clipboard` copies the title of the terminal, not
+  a tab or window title set over it (both from `1.4.1-windows.3`).
+- Minimum size: a window cannot be made smaller than 10 columns and 4 rows for
+  every pane of its current tab (from `1.4.1-windows.3`).
 - `background-opacity`: Applied to background transparency in the D3D11 build.
 - `background-blur`: On Windows, the display quality depends on the
   environment. `false` is recommended at this stage.
@@ -1149,10 +1155,11 @@ Windows. Each is tracked as an issue and is a gap to close, not a design
 decision, unless the issue says otherwise:
 
 - The terminal inspector cannot be opened (#18).
-- Some smaller actions do nothing: `copy_title_to_clipboard`,
-  `set_window_title`, `move_tab_to_new_window`, `toggle_tab_overview`, the
-  readonly, key sequence and key table indicators, `export_terminal_io`,
-  the on-screen keyboard, and the minimum window size (#25).
+- Some smaller actions do nothing: `move_tab_to_new_window`,
+  `toggle_tab_overview`, the readonly, key sequence and key table indicators,
+  `export_terminal_io` and the on-screen keyboard (#25). In
+  `1.4.1-windows.2` and earlier, also `copy_title_to_clipboard`,
+  `set_window_title` and the minimum window size.
 - The IME composition is drawn by the Windows composition window, which
   follows the terminal cursor, not inside the terminal grid (#26; whether to
   draw it inline is undecided).
