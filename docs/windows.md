@@ -1123,8 +1123,8 @@ OSC 9, OSC 777, and BEL reach Gooztty only through the bundled
   piped, for example to `Select-String`, in `1.4.1-windows.2` and earlier
   (#73). Run it without a pipe to read the result.
 - Appending the output of a command line action to an existing file, as in
-  `gooztty +version >> file`, replaces the existing text. Write the output
-  to a new file instead.
+  `gooztty +version >> file`, replaces the existing text in
+  `1.4.1-windows.2` and earlier. Write the output to a new file instead.
 
 Features that upstream Ghostty has and Gooztty does not yet provide on
 Windows. Each is tracked as an issue and is a gap to close, not a design

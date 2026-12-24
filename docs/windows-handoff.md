@@ -218,7 +218,7 @@ comments on those issues.
 ### Next step
 
 Done: P0 to P3 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`152d52497`. The first release candidate, `1.4.1-windows.2`, is fixed at
+`196c21e06`. The first release candidate, `1.4.1-windows.2`, is fixed at
 `391ad3016`; later commits on `gooztty` change documentation, the third-party
 notices and their script, but no source of the executable.
 
@@ -250,18 +250,21 @@ rebuild into these directories.
    tag `v1.4.1-windows.2` (`70a82d8b0`). It brings the fixes N22 (#73,
    `12ebf8358`) and N27 (#27, `152d52497`) for `1.4.1-windows.3`; the recheck
    with `scripts\test-windows-cli-output.ps1` passed 14 of 14 on a Debug
-   build. The next work is N71 or P4.
-**N71 (tque #3754) goes into `1.4.1-windows.3`**, as the owner decided on
-2026-12-24; `1.4.1-windows.2` keeps upstream's code and lists it as a known
-issue. Appending the output of a command line action to a file replaces the
-existing text: `gooztty +version >> file` did so from `cmd` and Git Bash, on
-the published `1.4.1-windows.1` and on the candidate. The actions in
-`src/cli`, and `src/main_ghostty.zig`, create their output with
-`File.writer`, which is positional and starts at offset 0; `writerStreaming`
-is the likely fix. Only `+version` was measured. Upstream has the same code
-at `3b9972e41` (2026-12-24), and a search found no pull request that fixes
-it. The work belongs on `windows`; nothing has been changed for it.
+   build. The next work is P4 (N31).
+**N71 (tque #3754) is done** (2026-12-24, `windows` `196c21e06`, merged at
+`666b03c48`), for `1.4.1-windows.3`. `gooztty +version >> file` and every other
+action measured replaced the text already in the file, because the actions
+wrote from offset 0; they now use `writerStreaming`. `1.4.1-windows.2`
+lists it as a known issue. `scripts\test-windows-cli-output.ps1` covers it
+(30 of 30 checks).
 
+**Links refused by Windows (2026-12-24).** The agent session's processes ran
+with the redirection trust policy enforced, and Windows refused to follow
+some links (NTSTATUS `0xc00004bc`, untrusted mount point). The full Zig tests
+then fail `realPath resolves through symlinks`, with or without N71, and
+`zig build` panics on a Scoop junction in `PATH`
+(`scoop\apps\mpv\current`); leave that entry out of `PATH` for the build.
+Where the policy comes from is not known.
 N70 (#3660), the scrollbar check on OpenGL builds, comes after the first
 release. P4 and later follow the plan; most of it needs the real screen. The
 Kitty drag and drop protocol starts after upstream connects it to the shared
@@ -337,7 +340,7 @@ Worktrees under `.worktrees` (do not reset or clean them without the owner):
 
 | Worktree | Use |
 |---|---|
-| `windows-nov` | `windows` branch, at `152d52497`; work for `windows` happens here |
+| `windows-nov` | `windows` branch, at `196c21e06`; work for `windows` happens here |
 | `n51-d1-opengl` | Detached at `500e73182`; the D1 OpenGL build used for comparison in N51, evidence only |
 | `main-nov` | `main` branch, at `d898337d1` (D3); the next synchronization starts here |
 | `upstream-preflight-d1/d2/d3` | Detached at the three fixed points of the 2026-12 plan; N48 evidence only |

@@ -3020,3 +3020,5 @@ P3A (2026-11-01) brought N08, N09, N10 and N12 into November; all four are done.
 - Signed installer and ZIP built by the owner (N59, 2026-12-24): signatures valid and timestamped, contents match the candidate (`docs/windows-december-n59-artifacts.json`). R1 is complete.
 
 2026-12 plan, P6 (2026-12-24): N22 (#73) and N27 (#27) are merged at Gooztty `8bd9172e3`. `scripts/test-windows-cli-output.ps1` passed 14 of 14 on a Debug build. On `windows` the full Zig tests passed 4,563 with 94 skipped; `src` differs from it only in `src/brand.zig`.
+
+N71 (2026-12-24): appending the output of command line actions keeps the existing text; Windows `196c21e06`, Gooztty `666b03c48`. `scripts/test-windows-cli-output.ps1` passed 30 of 30 on both. Full Zig tests on `windows`: 4,562 passed, 94 skipped, one failed (`realPath resolves through symlinks`); the same test fails on Gooztty `1875d6c56` without the change, because Windows refused symbolic links in that session.

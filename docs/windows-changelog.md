@@ -20,6 +20,8 @@ Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
 
 - `+validate-config` failed with `FileTooBig` when its output was a pipe
   (#73, `12ebf8358`).
+- Appending the output of a command line action with `>>` replaced the text
+  already in the file (`196c21e06`).
 
 ## 1.4.1-windows.2
 
