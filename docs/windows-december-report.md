@@ -105,6 +105,9 @@ Checked for this report on 2026-12-25:
   `src/config/Config.zig` has options (◎60 ○95 △6 ✕8 -45). The README counts
   match. The Japanese table now says that themes are not bundled, and both name
   DECCOLM for `vt-window-resize-allowed`.
+  DECCOLM was measured on the candidate build `5f939c360`: a window of 70
+  columns went to 132 with `CSI ? 40 h` and `CSI ? 3 h`, and to 80 with
+  `CSI ? 3 l`; with the option off it stayed at 70.
 - [Changelog](windows-changelog.md): every commit since `v1.4.1-windows.2` that
   changes the product is listed. The five that are not listed change test
   scripts or the version number.
