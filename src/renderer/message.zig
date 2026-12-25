@@ -107,6 +107,8 @@ pub const Message = union(enum) {
         };
     }
 
+    /// Free resources owned by a message that will not be processed.
+    /// The message is invalid after this call.
     pub fn deinit(self: *const Message) void {
         switch (self.*) {
             .change_config => |v| {
@@ -115,7 +117,71 @@ pub const Message = union(enum) {
                 v.alloc.destroy(v.thread);
             },
 
+            // The surface owns the new grid from the moment it sends this.
+            .font_grid => |v| v.set.deref(v.old_key),
+
+            .search_viewport_matches => |v| v.arena.deinit(),
+            .search_selected_match => |v| if (v) |m| m.arena.deinit(),
+
             else => {},
         }
     }
 };
+
+test "deinit font_grid releases the old grid" {
+    const testing = std.testing;
+    const alloc = testing.allocator;
+
+    var set = try font.SharedGridSet.init(alloc);
+    defer set.deinit();
+    var cfg = try configpkg.Config.default(alloc);
+    defer cfg.deinit();
+    var keycfg = try font.SharedGridSet.DerivedConfig.init(alloc, &cfg);
+    defer keycfg.deinit();
+
+    const old_key, _ = try set.ref(&keycfg, .{ .points = 12 });
+    const new_key, const grid = try set.ref(&keycfg, .{ .points = 16 });
+    try testing.expectEqual(@as(usize, 2), set.count());
+
+    const msg: Message = .{ .font_grid = .{
+        .grid = grid,
+        .set = &set,
+        .old_key = old_key,
+        .new_key = new_key,
+    } };
+    msg.deinit();
+    try testing.expectEqual(@as(usize, 1), set.count());
+
+    set.deref(new_key);
+    try testing.expectEqual(@as(usize, 0), set.count());
+}
+
+test "deinit frees owned memory" {
+    const testing = std.testing;
+    const alloc = testing.allocator;
+
+    // The testing allocator reports anything that is left.
+    var cfg = try configpkg.Config.default(alloc);
+    defer cfg.deinit();
+    const change: Message = try .initChangeConfig(alloc, &cfg);
+    change.deinit();
+
+    var arena: ArenaAllocator = .init(alloc);
+    const matches = try arena.allocator().alloc(terminal.highlight.Flattened, 1);
+    const viewport: Message = .{ .search_viewport_matches = .{
+        .arena = arena,
+        .matches = matches,
+    } };
+    viewport.deinit();
+
+    arena = .init(alloc);
+    _ = try arena.allocator().alloc(u8, 16);
+    const selected: Message = .{ .search_selected_match = .{
+        .arena = arena,
+        .match = undefined,
+    } };
+    selected.deinit();
+
+    const none: Message = .{ .search_selected_match = null };
+    none.deinit();
+}
