@@ -1,4 +1,4 @@
-# Ghostty Windows Production-Readiness Roadmap
+# Gooztty Windows Production-Readiness Roadmap
 
 - Last updated: 2026-12-25
 - Current state: `1.4.1-windows.3`, based on upstream `d898337d1` (`1.4.1-dev`) with Zig 0.17.0, was released on 2026-12-25. The plan started in 2026-12 is complete; see its [report](windows-december-report.md). Open work is listed in Section 7, and [`windows-handoff.md`](windows-handoff.md) summarizes how to continue
@@ -85,9 +85,9 @@ contains examples and fix/PR routing rules.
   Upstream no longer builds or tests core on
   Windows ([ghostty-org/ghostty#14608](https://github.com/ghostty-org/ghostty/pull/14608)),
   so each synchronization must restore the Windows build and tests itself.
-- Keep the GitHub repository named `fukuyori/ghostty` for now (decided
-  2026-10-11); the product name change does not include a repository rename.
-  See Section 5 of the [rebranding plan](windows-rebranding-plan.md).
+- The GitHub repository is `fukuyori/gooztty`; the owner renamed it on
+  2026-12-25. The decision of 2026-10-11 had kept `fukuyori/ghostty` during
+  the product rename. See Section 5 of the [rebranding plan](windows-rebranding-plan.md).
 - The 2026-09-22 integration targets upstream `bd1c82bc5`, via local `main`.
   It adds 142 upstream commits to the working tree after the distributed
   `1.3.2-windows.10` preview; it does not move that release's tag. The ConPTY

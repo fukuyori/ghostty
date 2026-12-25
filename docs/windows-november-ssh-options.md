@@ -5,7 +5,7 @@
 
 ## 確認した事実
 
-- [#72](https://github.com/fukuyori/ghostty/issues/72)には、Gooztty内のPowerShellから`+ssh`を実行すると別のWindows Terminal窓へ接続したという所有者の実測がある。今回その接続先へ再接続はしていない。
+- [#72](https://github.com/fukuyori/gooztty/issues/72)には、Gooztty内のPowerShellから`+ssh`を実行すると別のWindows Terminal窓へ接続したという所有者の実測がある。今回その接続先へ再接続はしていない。
 - `src/build/GhosttyExe.zig:47`はWindowsアプリをGUI subsystemで構築する。`src/cli/ssh.zig`のchildExecはstdin/stdout/stderrをinheritにしてspawnし、子の終了を待つ。src内にAttachConsole/AllocConsoleの呼出しはない。
 - Microsoftは、GUIプロセスは作成時にconsoleへattachされず、AttachConsoleで親consoleへ接続できると説明している。標準ハンドルには親の継承方法による例外がある。[AttachConsole](https://learn.microsoft.com/en-us/windows/console/attachconsole)、[Creation of a Console](https://learn.microsoft.com/en-us/windows/console/creation-of-a-console)。
 - BのSSH変更はTERMを子の環境へ渡してユーザーのSetEnvを保持する変更であり、console接続処理は追加していない。外部接続しないprobeによる6条件の成功は引数と環境の検証であり、同一paneの対話入出力の検証ではない。

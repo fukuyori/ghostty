@@ -9,7 +9,7 @@ numbering rules, the [User Guide](windows.md) for configuration and known
 limitations, and the [Roadmap](windows-roadmap.md) for implementation status.
 
 Publication status is maintained in
-[GitHub Releases](https://github.com/fukuyori/ghostty/releases). These notes
+[GitHub Releases](https://github.com/fukuyori/gooztty/releases). These notes
 record each version's changes, verification results and limitations.
 
 ## 1.4.1-windows.3
