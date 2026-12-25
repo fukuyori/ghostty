@@ -2448,7 +2448,7 @@ Final pass required by roadmap Section 7 (goal 4), on `windows` at
   - Not exercised: an IPC request exceeding the 5 s UI timeout and injected
     creation failures (rollback paths), which need fault injection not
     present in the build (the rollback work is tracked as
-    [#49](https://github.com/fukuyori/ghostty/issues/49)).
+    [#49](https://github.com/fukuyori/gooztty/issues/49)).
   - Grouped manual checks (roadmap Section 7, "Verification": input,
     display and IPC, batched by area). Covered in this pass: keyboard and
     Japanese IME, AltGr (below), divider and tab-bar dragging (owner-reported),
@@ -2709,7 +2709,7 @@ the Phase 1 restructuring on `windows` is complete. Creating `gooztty`
   is positioned only at composition start, and the moved code is unchanged,
   but the previous executable was not run with the same steps. The cause is
   not yet confirmed. Tracked separately as
-  [#48](https://github.com/fukuyori/ghostty/issues/48).
+  [#48](https://github.com/fukuyori/gooztty/issues/48).
 - Grouped manual acceptance has not been exercised. AltGr on the German
   layout was checked later in the final verification pass (see that entry).
 
@@ -2823,7 +2823,7 @@ the Phase 1 restructuring on `windows` is complete. Creating `gooztty`
 - No test processes from `zig-out` remained (process query from the session; its output was not saved). Tested executable SHA-256
   `BC13A3462FEC07D1CC87DD366BF095D0874AD3831FE53395E4A2CD0A7E86689A`.
 - Not exercised: physical input, injected creation failures (rollback
-  paths, tracked as [#49](https://github.com/fukuyori/ghostty/issues/49)),
+  paths, tracked as [#49](https://github.com/fukuyori/gooztty/issues/49)),
   and grouped manual acceptance.
 
 ### Handoff
@@ -3935,7 +3935,7 @@ and Vim were not checked.
 - **Split commit:** window state handling (maximize, fullscreen, decorations,
   always-on-top, sizing) moved from `App.zig` to `WindowState.zig` without
   behavior changes, the first incremental split for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Verified with
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Verified with
   `zig build test` (exit 0) and `scripts/test-windows-window-state.ps1`.
 - **Change:** `WindowState.resizeWindow` handles `.resize_window`. It resizes
   the window by the difference between the requested size and the surface's
@@ -3982,7 +3982,7 @@ and `WindowHeight` inside the shell reported 100×30 in every case, including
 the ones where Ghostty kept its size. When the request is ignored, the
 console size the shell sees can therefore differ from Ghostty's grid until
 the next resize. Tracked as
-[#46](https://github.com/fukuyori/ghostty/issues/46).
+[#46](https://github.com/fukuyori/gooztty/issues/46).
 
 ## 2026-10-12: Upstream synchronization (rebranding plan Phase 0)
 
@@ -4040,6 +4040,6 @@ preserved.
   handle it, so the request is ignored. It is gated by
   `vt-window-resize-allowed`, which defaults to `false`, so default behavior
   is unchanged. To be implemented on `windows`
-  ([#45](https://github.com/fukuyori/ghostty/issues/45)).
+  ([#45](https://github.com/fukuyori/gooztty/issues/45)).
 
 
