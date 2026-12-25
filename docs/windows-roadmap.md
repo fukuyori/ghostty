@@ -3064,3 +3064,5 @@ N71 (2026-12-24): appending the output of command line actions keeps the existin
 2026-12 plan, P9, N66 (2026-12-25), 180-minute soak on the candidate `5f939c360`: 1734 of 1734 runs passed, each with a graceful exit, no candidate process was left, and the hash of the executable is unchanged (`zig-out/logs/n66-soak-5f939c3.json`). N66 is complete.
 
 2026-12 plan, P9, N67 (2026-12-25): signed installer and ZIP of `1.4.1-windows.3` built by the owner; signatures valid and timestamped, contents match the candidate `5f939c360` ([ledger](windows-december-n67-artifacts.json)). N67 is complete.
+
+2026-12 plan, P9, N76 (#78, 2026-12-25): messages left when a window closes early are freed, among them the old font grid; Windows `a0b746ad5`, Gooztty `43c39d3e3`. `scripts/test-windows-early-close.ps1` failed 14 of 50 runs on a Debug build before the change. After it 50 of 50 passed on Debug builds of both branches and on a Release build of Windows, and `scripts/test-windows-window-state.ps1` passed on the same builds. Full Zig tests on both: 4,582 passed, 94 skipped; Win32 hook tests on Windows: 213 passed, one skipped. The change is not in `1.4.1-windows.3`.

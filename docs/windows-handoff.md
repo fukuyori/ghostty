@@ -222,7 +222,7 @@ comments on those issues.
 ### Next step
 
 Done: P0 to P8 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`94c0203ce`. The second release candidate, `1.4.1-windows.3`, is fixed at
+`a0b746ad5`. The second release candidate, `1.4.1-windows.3`, is fixed at
 `5f939c360` (N64); the signed artifacts were built from it.
 
 | Candidate build (unsigned, main checkout) | SHA-256 |
@@ -236,12 +236,12 @@ fixed at `391ad3016` ([ledger](windows-december-candidate-391ad30.json)).
 
 A first candidate at `846adb1f7` was dropped because of N75 (window size on
 scaled monitors, tque #3839). N76 (tque #3840), a Debug assertion when a window
-closes while its font changes, was left for the next version.
+closes while its font changes, was fixed after this release.
 
 N65 is complete on this candidate (2026-12-24): 24 of 24 GUI runs, the full,
 `lib-vt` and Win32 tests, high contrast, a theme change without a window, and
 the owner's physical operation, all recorded in the roadmap. The remaining
-work starts at item 4:
+work starts at item 5:
 
 1. **N66 (tque #1654), the 180-minute soak, is done** (2026-12-25): 1734 of
    1734 runs passed, each with a graceful exit, no candidate process was left
@@ -253,9 +253,11 @@ work starts at item 4:
    ledger and the release notes hold their hashes.
 3. **The release of `1.4.1-windows.3` is done** (2026-12-25): tagged at
    `36a996956`, with the installer and ZIP of N67 attached.
-4. **N76 (tque #3840, #78)**, on `windows` first. The cause is suspected, not
-   confirmed: confirm it with a log before changing the code. The release notes
-   of `1.4.1-windows.3` do not list this defect.
+4. **N76 (tque #3840, #78) is done** (2026-12-25, `windows` `a0b746ad5`, merged
+   at `43c39d3e3`), for the version after `1.4.1-windows.3`: the renderer thread
+   frees the messages left in its mailbox when a window closes.
+   `scripts\test-windows-early-close.ps1` covers it; only a Debug build detects
+   the defect.
 5. **N60 (tque #1657)**, the report that closes the plan.
 
 R1 is finished: N58 and N59 were done on 2026-12-24, and `1.4.1-windows.2` was

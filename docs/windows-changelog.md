@@ -7,6 +7,16 @@ known issues, and known limitations of each version; the
 [version update checklist](version-update-checklist.md) describes the
 `X.Y.Z-windows.N` numbering.
 
+## Unreleased
+
+Changes after `1.4.1-windows.3` on `windows` and `gooztty`.
+
+### Fixed
+
+- A window closed right after a font size change, or right after it opened on
+  a monitor with another scale, left the old font data in memory until Gooztty
+  exited; Debug builds ended with exit code 3 (#78, `a0b746ad5`).
+
 ## 1.4.1-windows.3
 
 Changes after `1.4.1-windows.2` on `windows` and `gooztty`.
