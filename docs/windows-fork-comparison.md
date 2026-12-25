@@ -10,7 +10,7 @@ keylimesoda/ghostty に関する追記は、ローカルの D:\home\source\zig\k
 (main = 4653f2c24、2026-03-22。上流との差分 31 ファイル +2034/-119、基点 1d54a94ce)と
 GitHub Releases(最新 v1.3.1-windows.3、2026-03-22)から確認した。ビルド・実行による動作確認はしていない。
 -->
-https://github.com/fukuyori/ghostty
+https://github.com/fukuyori/gooztty
 
 ### 1. プロジェクトの目的と概要
 
@@ -27,7 +27,7 @@ https://github.com/fukuyori/ghostty
 
 なお、公式アップストリームではAIの濫用に対する制限が厳密に定められており、PRやIssueの作成を含め厳格な運用ポリシーが存在します。GoozttyではアップストリームへのPRやIssue作成を行わない運用をとっています。
 
-本プロジェクト（[`fukuyori/gooztty`](https://github.com/fukuyori/ghostty) / `gooztty` ブランチ）は、バイブコーディングによって進められており、サードパーティ製のGUIフレームワークを使用せず、Win32 API および Direct3D 11 (D3D11) / DirectComposition を直接用いたWindowsネイティブ移植を行っています。
+本プロジェクト（[`fukuyori/gooztty`](https://github.com/fukuyori/gooztty) / `gooztty` ブランチ）は、バイブコーディングによって進められており、サードパーティ製のGUIフレームワークを使用せず、Win32 API および Direct3D 11 (D3D11) / DirectComposition を直接用いたWindowsネイティブ移植を行っています。
 
 本実装では、Phase 1（基本ランタイム・IME追従）から Phase 6（リリーススクリプト完備）までのロードマップを実装済みです。専用ConPTYホストの同梱による Kitty Graphics Protocol（画像表示）対応、日本語IMEのカーソル位置インライン追従、Win32ネイティブのタブバー、画面分割線のマウスドラッグ操作、マルチモニターDPI（Dynamic DPI）追従、ハイコントラスト対応、および Inno Setup インストーラー作成スクリプト（`build-installer.ps1`）が含まれます。
 
@@ -231,7 +231,7 @@ Windows環境で広く利用されている代表的なターミナル製品（W
 
 ### リンク
 
-- `fukuyori/gooztty`：https://github.com/fukuyori/ghostty
+- `fukuyori/gooztty`：https://github.com/fukuyori/gooztty
 - 公式アップストリーム (`ghostty-org/ghostty`)：https://github.com/ghostty-org/ghostty
 - `noctty`：https://github.com/amanthanvi/noctty
 - `liamsmith86/ghostty-windows`：https://github.com/liamsmith86/ghostty-windows

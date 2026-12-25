@@ -383,7 +383,7 @@ Includes changes through `9c89f4057`; release-artifact verification is recorded 
 
 - Add opt-in lifecycle failure injection and
   `scripts/test-windows-lifecycle.ps1` for creation rollback
-  ([#49](https://github.com/fukuyori/ghostty/issues/49)) and IPC UI timeout.
+  ([#49](https://github.com/fukuyori/gooztty/issues/49)) and IPC UI timeout.
   The checks exercise 33 creation cases and four real IPC client cases;
   ordinary builds ignore the test controls. See the
   [port log](windows-port-log.md#2026-10-15-creation-rollback-and-ipc-ui-timeout-49)
@@ -397,7 +397,7 @@ Includes changes through `9c89f4057`; release-artifact verification is recorded 
   `.15` preparation included that correction: 4040 passed, 62 skipped,
   91/91 steps, exit 0. Issue #49 remains open as of 2026-10-16.
 - Handle upstream's `resize_window` action (`CSI 8 ; rows ; cols t`) on Win32
-  ([#45](https://github.com/fukuyori/ghostty/issues/45)). With
+  ([#45](https://github.com/fukuyori/gooztty/issues/45)). With
   `vt-window-resize-allowed = true`, a window with a single terminal resizes
   to the requested grid; an omitted or zero dimension keeps its size, and
   only the requested dimensions are limited to the work area. The request is
@@ -406,7 +406,7 @@ Includes changes through `9c89f4057`; release-artifact verification is recorded 
   `IsWindowArranged` where Windows provides it, and otherwise by comparing
   the window size with its restore size. Move the Win32 window
   state handling from `App.zig` to `WindowState.zig` first, as the first step
-  of [#12](https://github.com/fukuyori/ghostty/issues/12).
+  of [#12](https://github.com/fukuyori/gooztty/issues/12).
 
 ### Fixed
 
@@ -445,23 +445,23 @@ Includes changes through `9c89f4057`; release-artifact verification is recorded 
   `scripts/test-windows-config-diagnostics.ps1`; evidence is in the
   [port log](windows-port-log.md).
 - Keep the console size the shell sees in step with Ghostty's grid after a
-  `CSI 8 t` resize request ([#46](https://github.com/fukuyori/ghostty/issues/46)).
+  `CSI 8 t` resize request ([#46](https://github.com/fukuyori/gooztty/issues/46)).
   The bundled OpenConsole resizes its console for the request before passing
   it on, so a request Ghostty disabled or ignored left the shell at the
   requested size. Ghostty now reasserts its actual size to ConPTY after every
   request. The inbox conhost, used only when the bundled files are missing,
   does not pass the request on and is not covered.
 - Stop Ctrl+clicking a link from freezing every window
-  ([#36](https://github.com/fukuyori/ghostty/issues/36)). Opening a link ran
+  ([#36](https://github.com/fukuyori/gooztty/issues/36)). Opening a link ran
   `ShellExecuteW`, and the confirmation or blocked-link dialog for OSC 8
   links, on the UI thread while the core held its renderer lock; a key or
   focus message dispatched meanwhile re-entered the core and deadlocked the
   thread. Link requests now run from the message loop after the core
   callback returns, and the shell runs on a worker thread with COM
   initialized. Move the URL-opening code from `App.zig` to `ShellOpen.zig`
-  first, as part of [#12](https://github.com/fukuyori/ghostty/issues/12).
+  first, as part of [#12](https://github.com/fukuyori/gooztty/issues/12).
 - Stop a Debug build from panicking when a plain-text URL is Ctrl+clicked
-  ([#47](https://github.com/fukuyori/ghostty/issues/47)). The link text was
+  ([#47](https://github.com/fukuyori/gooztty/issues/47)). The link text was
   joined to the working directory and checked as a file; for a URL that is
   not a valid Windows path, and Zig's std panics on that error in Debug
   builds. Such a path is now rejected before the check. Release builds were
@@ -470,7 +470,7 @@ Includes changes through `9c89f4057`; release-artifact verification is recorded 
 ### Changed
 
 - Complete the Win32 apprt restructuring
-  ([#12](https://github.com/fukuyori/ghostty/issues/12)): every group in the
+  ([#12](https://github.com/fukuyori/gooztty/issues/12)): every group in the
   layout has its own file and `App.zig` keeps the application lifecycle and
   wiring. The final pass ran the full Zig test suite, window-state (including
   the overlay scrollbar checks), parity, context-menu, a 20-run soak, and an
@@ -486,50 +486,50 @@ Includes changes through `9c89f4057`; release-artifact verification is recorded 
   and the saved follow-up results addressing the review findings.
 - Extract the CLI IPC entry point, UI request ownership and dispatch, and
   results into `IpcHandler.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12); the transport stays in
+  [#12](https://github.com/fukuyori/gooztty/issues/12); the transport stays in
   `IpcTransport.zig`. Debug build, Win32 tests, IPC `+new-tab` and no-server
   comparisons with the previous executable, window-state with palette checks,
   parity, modal-action and config-diagnostic regressions passed. See the
   [port log](windows-port-log.md).
 - Extract the parent and terminal window procedure and the userdata lookup
   into `WndProc.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Debug build, Win32
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Debug build, Win32
   tests, window-state (with palette checks, and GPU/power recovery on a hook
   build), the split/tab command check, parity, modal-action,
   config-diagnostic and context-menu regressions passed. See the
   [port log](windows-port-log.md).
 - Move the action dispatch (`performAction` body) into `Actions.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12); App keeps the apprt
+  [#12](https://github.com/fukuyori/gooztty/issues/12); App keeps the apprt
   entry point. Debug build, Win32 tests, window-state with palette checks,
   the split/tab command check, parity, modal-action and config-diagnostic
   regressions passed. See the [port log](windows-port-log.md).
 - Move the startup show, terminal presentation, visibility toggling and
   window-state transfer from App into `WindowState.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Debug build, Win32
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Debug build, Win32
   tests, window-state (with palette checks), the split/tab command check,
   parity and modal-action regressions passed. See the
   [port log](windows-port-log.md).
 - Extract key translation, key/character/IME message handling, character
   suppression with its reset on focus loss, and IME composition placement
   into `Keyboard.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Move the ten keyboard
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Move the ten keyboard
   tests. Debug build, Win32 tests, window-state (input, IME process keys,
   palette), parity and modal-action regressions passed with synthetic
   messages, and an owner-operated physical keyboard and Japanese IME check
   passed. That check found that a partial IME commit leaves the remaining
   composition over the committed text
-  ([#48](https://github.com/fukuyori/ghostty/issues/48), tracked separately).
+  ([#48](https://github.com/fukuyori/gooztty/issues/48), tracked separately).
   See the [port log](windows-port-log.md).
 - Extract window, tab and split navigation, tab reordering, split
   resize/equalize/zoom, and tab activation into `WindowCommands.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Debug build, Win32
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Debug build, Win32
   tests, window-state (with palette checks), parity and modal-action
   regressions passed; a dedicated split/tab command check matched the
   previous executable at every step. See the [port log](windows-port-log.md).
 - Extract window, tab, and split creation (including core surface
   initialization and rollback), close requests and confirmation, tab/window
   removal, and shutdown teardown into `WindowLifecycle.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). App keeps the
+  [#12](https://github.com/fukuyori/gooztty/issues/12). App keeps the
   `requestSurfaceClose` entry point; deferred modal closes and stable
   surface-ID targets are unchanged. Move the close-tab mode test. Debug build,
   Win32 tests, window-state, modal-action, config-diagnostic and parity
@@ -537,7 +537,7 @@ Includes changes through `9c89f4057`; release-artifact verification is recorded 
   [port log](windows-port-log.md).
 - Extract tab-bar paint preparation, pointer/drag/wheel handling, viewport,
   invalidation, and the native window procedure into `TabBarController.zig`
-  for [#12](https://github.com/fukuyori/ghostty/issues/12). Keep drawing and
+  for [#12](https://github.com/fukuyori/gooztty/issues/12). Keep drawing and
   geometry in `TabBar.zig` and state in `Window.zig`; preserve action and
   accessibility dispatch order. Source comparison, Debug build, Win32 tests,
   window-state, title and synthetic tab interaction checks passed; captures
@@ -553,68 +553,68 @@ Includes changes through `9c89f4057`; release-artifact verification is recorded 
   remains open. See the [port log](windows-port-log.md).
 - Extract divider placement, painting, hit testing, drag/capture, cursor,
   and native window procedure handling into `SplitDivider.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Preserve input
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Preserve input
   arbitration and teardown order; move the existing DPI/high-contrast
   thickness test. Verification is in the [port log](windows-port-log.md).
 - Extract pane/search/scrollbar/tab-bar placement, content bounds, and native
   size/move/DPI handling into `WindowLayout.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Preserve layout and
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Preserve layout and
   callback order; update search, config, appearance, and resize callers.
   Move existing tab-visibility and DPI-decoding tests. Verification and the
   intermediate verification failures are recorded in the [port log](windows-port-log.md).
 - Extract Win32 class registration, icons, creation styles, and raw HWND
   creation into `NativeWindow.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). App supplies the existing
+  [#12](https://github.com/fukuyori/gooztty/issues/12). App supplies the existing
   window procedures and retains userdata, ownership, fallback, and cleanup
   sequencing. Move the existing style and icon tests; verification is in the
   [port log](windows-port-log.md).
 - Move accessible-name synchronization, WinEvent notifications, provider lookup,
   and detachment from `App.zig` into `TabBarAccessibility.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Preserve notification
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Preserve notification
   and teardown order; title actions call the owning module directly. Move the
   existing name-format test too. Verification is in the [port log](windows-port-log.md).
 - Move terminal mouse buttons, motion, capture release, wheel handling,
   coordinate helpers, and cursor actions from `App.zig` into `Mouse.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Preserve focus/capture
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Preserve focus/capture
   ordering, context-menu behavior, and divider arbitration. Existing tests
   move with their helpers; verification is in the [port log](windows-port-log.md).
 - Move native file-drop path collection, paste handling, and warning display
   from `App.zig` into the existing `FileDrop.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Preserve shell quoting,
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Preserve shell quoting,
   pane targeting, paste confirmation, and cleanup order. Verification is in
   the [port log](windows-port-log.md).
 - Move Win32 palette requests and App-side presentation into the existing
-  `CommandPalette.zig` for [#12](https://github.com/fukuyori/ghostty/issues/12).
+  `CommandPalette.zig` for [#12](https://github.com/fukuyori/gooztty/issues/12).
   Preserve posted opening, snapshot ownership, the single-palette guard,
   and Surface ownership/ID checks before restoring focus or executing a
   selected command or jump. Verification is in the [port log](windows-port-log.md).
 - Move Win32 search start/end and result-update actions from `App.zig` into
   the existing `SearchBar.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Preserve allocation,
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Preserve allocation,
   pane ownership, layout, focus, and result-update order. Verification is
   recorded in the [port log](windows-port-log.md).
 - Extract background-blur policy, cleanup and fallback, high-contrast
   detection, and theme-change refresh into `WindowAppearance.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Move the existing
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Move the existing
   blur-policy test with the code, retaining state ownership and call order.
   Verification status is recorded in the [port log](windows-port-log.md).
 - Extract Win32 GPU recovery scheduling and its cycle budget, power
   suspend/resume handling, and recovery test-message handlers into
-  `Recovery.zig` for [#12](https://github.com/fukuyori/ghostty/issues/12).
+  `Recovery.zig` for [#12](https://github.com/fukuyori/gooztty/issues/12).
   Move the existing power-event classification test with the code; retain
   App/Surface state, startup hook settings, message IDs, and compile-time
   and runtime test gates. Verification is recorded in the
   [port log](windows-port-log.md).
 - Extract Win32 configuration reload and update, diagnostics, configuration
   editor launch, and scrollbar configuration into `ConfigActions.zig` for
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Move the four existing
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Move the four existing
   diagnostics and editor-command tests with the implementation, preserving
   behavior and App's ownership of the active configuration. Verification is
   recorded in the [port log](windows-port-log.md).
 - Extract Win32 title actions, the tab-title dialog, focused-window title
   synchronization, and title-change notification from `App.zig` into
   `TabTitles.zig`, preserving behavior as part of
-  [#12](https://github.com/fukuyori/ghostty/issues/12). Keep the App entry
+  [#12](https://github.com/fukuyori/gooztty/issues/12). Keep the App entry
   points as forwarding methods and retain the shared tab-bar rendering and
   accessibility helpers for their later splits. Verification is recorded in
   the [port log](windows-port-log.md).
@@ -630,27 +630,27 @@ Includes changes through `9c89f4057`; release-artifact verification is recorded 
 
 - Select the [ghoultty image](../dist/windows/ghoultty-icon-candidate.png)
   as the Gooztty application icon
-  ([#31](https://github.com/fukuyori/ghostty/issues/31)) on 2026-10-13.
+  ([#31](https://github.com/fukuyori/gooztty/issues/31)) on 2026-10-13.
   Production icon resource generation and display validation remain part of
   implementation.
-- Record the final product name **Gooztty** for [#31](https://github.com/fukuyori/ghostty/issues/31),
+- Record the final product name **Gooztty** for [#31](https://github.com/fukuyori/gooztty/issues/31),
   replacing the provisional name Gozitty. Update the rebranding plan, roadmap,
   and port log to use Gooztty and the planned `gooztty` branch and identifiers.
-- Plan three branch tiers for [#31](https://github.com/fukuyori/ghostty/issues/31):
+- Plan three branch tiers for [#31](https://github.com/fukuyori/gooztty/issues/31):
   `main` mirrors upstream, `windows` keeps the port in step with upstream, and
   a long-lived `gozitty` branch carries the rename and Gozitty's own features.
   Restructure `src/apprt/win32` incrementally on `windows` and finish it
   before `gozitty` is created
-  ([#12](https://github.com/fukuyori/ghostty/issues/12)). Decide to place the
+  ([#12](https://github.com/fukuyori/gooztty/issues/12)). Decide to place the
   name indirection on `windows` with `ghostty` values. Add
   `docs/windows-port-log.md` for synchronization results and port-fix
   evidence on `windows`.
 
-- Add [#44](https://github.com/fukuyori/ghostty/issues/44) to the roadmap as
+- Add [#44](https://github.com/fukuyori/gooztty/issues/44) to the roadmap as
   an investigation of `kitten icat`, `diff`, `themes`, `hints`, and `transfer`;
   distinguish existing Ghostty features from unverified kitten compatibility
   and record the design and verification decisions required before implementation.
-- Change the chosen product name for [#31](https://github.com/fukuyori/ghostty/issues/31)
+- Change the chosen product name for [#31](https://github.com/fukuyori/gooztty/issues/31)
   from ghoultty to gozitty and decide to create a new icon instead of using the
   ghoultty candidate. Update the rebranding plan and roadmap, and create the
   `rebrand/gozitty` work branch locally from `windows`. Keep the repository
@@ -882,7 +882,7 @@ Windows preview published 2026-09-22. Includes the upstream merge
 and Windows usability changes below. Verification results are recorded in
 the release notes and roadmap. This preview retains the current product
 name; renaming and rebranding are the highest priority starting with the
-next release, tracked in [#31](https://github.com/fukuyori/ghostty/issues/31).
+next release, tracked in [#31](https://github.com/fukuyori/gooztty/issues/31).
 
 ### Windows terminal usability (2026-09-22, `969d637e3`)
 

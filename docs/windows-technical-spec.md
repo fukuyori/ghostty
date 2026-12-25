@@ -1,4 +1,4 @@
-# Ghostty Native Windows Port (fukuyori/ghostty): Technical Specification and Comparison
+# Ghostty Native Windows Port (fukuyori/gooztty): Technical Specification and Comparison
 
 > This analysis was written on 2026-10-16, before the product was renamed to
 > Gooztty, and keeps the names of that time: `ghostty.exe`, `config.ghostty`
@@ -13,7 +13,7 @@
 
 Upstream has strict policies concerning AI misuse, including issue and pull-request activity. This repository's policy is not to open issues or pull requests upstream.
 
-This project ([`fukuyori/ghostty`](https://github.com/fukuyori/ghostty), `windows` branch) is developed with AI-assisted coding. It builds a native Windows port directly on Win32, Direct3D 11 (D3D11), and DirectComposition, without a third-party GUI framework.
+This project ([`fukuyori/gooztty`](https://github.com/fukuyori/gooztty), `windows` branch) is developed with AI-assisted coding. It builds a native Windows port directly on Win32, Direct3D 11 (D3D11), and DirectComposition, without a third-party GUI framework.
 
 The implementation covers roadmap Phases 1 (basic runtime and IME tracking) through 6 (release scripts). It includes Kitty Graphics Protocol image display through a bundled dedicated ConPTY host, inline Japanese IME candidate positioning, a native Win32 tab bar, mouse-draggable split dividers, dynamic DPI handling across monitors, high contrast, and an Inno Setup installer script (`build-installer.ps1`).
 
@@ -63,7 +63,7 @@ The following table compares this fork with related community implementations.
 
 #### Port Implementation Matrix
 
-| Area | This fork (`fukuyori/ghostty`) | `noctty` (formerly `winghostty`) | `liamsmith86/ghostty-windows` | `zcg/ghostty-win` | `mattn/ghostty` (reference) |
+| Area | This fork (`fukuyori/gooztty`) | `noctty` (formerly `winghostty`) | `liamsmith86/ghostty-windows` | `zcg/ghostty-win` | `mattn/ghostty` (reference) |
 |---|---|---|---|---|---|
 | Rendering API | Direct3D 11 + DirectComposition; some OpenGL compatibility | OpenGL (WGL 4.3+) | OpenGL (WGL) | Direct3D 11 / Direct2D | OpenGL (WGL) |
 | Code layout | Functional modules under `src/apprt/win32/` | Separate custom runtime | Extended single `src/apprt/win32.zig` | Custom entry-point integration | Early Win32 prototype |
@@ -113,7 +113,7 @@ This table compares the implementations' technical approaches, not measured perf
 
 #### Product Technology Matrix
 
-| Area | This fork (`fukuyori/ghostty`) | Windows Terminal | Alacritty | WezTerm |
+| Area | This fork (`fukuyori/gooztty`) | Windows Terminal | Alacritty | WezTerm |
 |---|---|---|---|---|
 | Language | Zig | C++ / C# (WinRT) | Rust | Rust |
 | GUI stack | Win32 API + DirectComposition | WinUI 2 / XAML Islands | winit (Win32 abstraction) | Custom `window` crate |

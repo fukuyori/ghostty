@@ -53,7 +53,7 @@ order, or status changes.
 
 | Branch | Purpose | Status |
 |---|---|---|
-| `main` | Mirror upstream `main` without Windows-specific changes | At `d898337d1` (2026-12-22, `1.4.1-dev`), fixed point D3 and the last of the [2026-12 plan](windows-plan-2026-12.md), merged into `windows` (`32465aaba`) and `gooztty` (`5dab56cdb`) on 2026-12-23. `1.4.1-windows.1` is based on `fbed180a5`, the fixed point C of the November plan (Zig 0.17 migration, [#50](https://github.com/fukuyori/ghostty/issues/50), closed). Later upstream changes belong to the next plan |
+| `main` | Mirror upstream `main` without Windows-specific changes | At `d898337d1` (2026-12-22, `1.4.1-dev`), fixed point D3 and the last of the [2026-12 plan](windows-plan-2026-12.md), merged into `windows` (`32465aaba`) and `gooztty` (`5dab56cdb`) on 2026-12-23. `1.4.1-windows.1` is based on `fbed180a5`, the fixed point C of the November plan (Zig 0.17 migration, [#50](https://github.com/fukuyori/gooztty/issues/50), closed). Later upstream changes belong to the next plan |
 | `windows` | Track upstream via `main`, implement upstream Ghostty features on Windows (including F4-F8), and fix port defects. This responsibility continues after `gooztty` is created. Publishes nothing and edits only the port log among the documentation | Merged into `gooztty` after each change |
 | `gooztty` | Long-lived branch created from `windows`: the rename, features or behavior extensions not provided by upstream Ghostty, product distribution, and user-facing documentation | Created on 2026-10-25 from `842825597`; GitHub default branch and current working branch. The rename is complete (`1.3.2-windows.17`) |
 | `rebrand/gozitty` | Provisional rename branch, superseded by `gooztty` | Local branch from `windows` at `d440594ab`; not pushed; deleted only on request |
@@ -172,7 +172,7 @@ upgrade, uninstallation, and reinstallation evidence is recorded in Phase 7
 and the release notes. The signed installer is available on
 [GitHub Releases](https://github.com/fukuyori/ghostty/releases/tag/v1.3.2-windows.12).
 This preview retains the current product name;
-rebranding remains tracked separately in [#31](https://github.com/fukuyori/ghostty/issues/31).
+rebranding remains tracked separately in [#31](https://github.com/fukuyori/gooztty/issues/31).
 
 The latest Windows preview is `1.3.2-windows.16` (tag `v1.3.2-windows.16`),
 including F4-F8 and the #48 IME correction before the Gooztty rename, for the
@@ -295,7 +295,7 @@ Known quality issues after phase completion:
   incomplete blur and does not meet the quality bar. The currently
   recommended state is blur disabled.
 - Reliably mapping the `background-blur` value to the appearance on Windows
-  is incomplete and is tracked in [#11](https://github.com/fukuyori/ghostty/issues/11).
+  is incomplete and is tracked in [#11](https://github.com/fukuyori/gooztty/issues/11).
 
 Completion criteria:
 
@@ -562,11 +562,11 @@ Key commits:
 
 Follow-up work is tracked as issues:
 
-- [#4](https://github.com/fukuyori/ghostty/issues/4): right-click does not open a context menu (fixed for `1.3.2-windows.6`)
-- [#6](https://github.com/fukuyori/ghostty/issues/6): verify the GUI with high contrast enabled (verified 2026-10-14; closed)
-- [#5](https://github.com/fukuyori/ghostty/issues/5): verify the GUI at 144 and 192 DPI on real hardware (owner-reported 2026-10-18; closed)
-- [#7](https://github.com/fukuyori/ghostty/issues/7): verify tab accessibility with a screen reader (owner-reported 2026-10-18; closed)
-- [#8](https://github.com/fukuyori/ghostty/issues/8): verify rendering and input after a real sleep and resume (confirmed by the owner on 2026-10-17; closed)
+- [#4](https://github.com/fukuyori/gooztty/issues/4): right-click does not open a context menu (fixed for `1.3.2-windows.6`)
+- [#6](https://github.com/fukuyori/gooztty/issues/6): verify the GUI with high contrast enabled (verified 2026-10-14; closed)
+- [#5](https://github.com/fukuyori/gooztty/issues/5): verify the GUI at 144 and 192 DPI on real hardware (owner-reported 2026-10-18; closed)
+- [#7](https://github.com/fukuyori/gooztty/issues/7): verify tab accessibility with a screen reader (owner-reported 2026-10-18; closed)
+- [#8](https://github.com/fukuyori/gooztty/issues/8): verify rendering and input after a real sleep and resume (confirmed by the owner on 2026-10-17; closed)
 
 Completion criteria:
 
@@ -1227,7 +1227,7 @@ Recent verification:
   exit. Verified that with the hook-less executable the script stops with a
   clear error instead of waiting. Real-hardware verification with other
   keyboard layouts has not been done. Splitting App.zig and direct back
-  buffer rendering were deferred (now [#12](https://github.com/fukuyori/ghostty/issues/12) and [#13](https://github.com/fukuyori/ghostty/issues/13)).
+  buffer rendering were deferred (now [#12](https://github.com/fukuyori/gooztty/issues/12) and [#13](https://github.com/fukuyori/gooztty/issues/13)).
 - 2026-09-15: Fixed the 4 medium severity code review items. Non-fatal tab
   bar creation failure, focus retention when closing a split in a background
   tab, the confirmation dialog for `quit`, and isolation of the regression
@@ -1262,16 +1262,16 @@ published as a release asset.
 
 Follow-up work is tracked as issues:
 
-- [#5](https://github.com/fukuyori/ghostty/issues/5): verify the GUI at 144 and 192 DPI on real hardware (owner-reported 2026-10-18; closed)
-- [#8](https://github.com/fukuyori/ghostty/issues/8): verify rendering and input after a real sleep and resume (confirmed by the owner on 2026-10-17; closed)
-- [#9](https://github.com/fukuyori/ghostty/issues/9): run a soak test lasting several hours (180-minute soak passed 2026-11-01; closed)
-- [#10](https://github.com/fukuyori/ghostty/issues/10): verify recovery from a real GPU device loss or driver failure (real TDR recovery 2026-11-01; closed; redraw defect #74 fixed 2026-12-24)
-- [#11](https://github.com/fukuyori/ghostty/issues/11): decide whether background-blur is supported or a limitation
+- [#5](https://github.com/fukuyori/gooztty/issues/5): verify the GUI at 144 and 192 DPI on real hardware (owner-reported 2026-10-18; closed)
+- [#8](https://github.com/fukuyori/gooztty/issues/8): verify rendering and input after a real sleep and resume (confirmed by the owner on 2026-10-17; closed)
+- [#9](https://github.com/fukuyori/gooztty/issues/9): run a soak test lasting several hours (180-minute soak passed 2026-11-01; closed)
+- [#10](https://github.com/fukuyori/gooztty/issues/10): verify recovery from a real GPU device loss or driver failure (real TDR recovery 2026-11-01; closed; redraw defect #74 fixed 2026-12-24)
+- [#11](https://github.com/fukuyori/gooztty/issues/11): decide whether background-blur is supported or a limitation
 
 Deferred refactoring (raised in the 2026-09-15 code review):
 
-- [#12](https://github.com/fukuyori/ghostty/issues/12): split `src/apprt/win32/App.zig` by responsibility. On 2026-10-12 this became a required step before `gooztty` is created; see "Win32 apprt restructuring" in Section 7
-- [#13](https://github.com/fukuyori/ghostty/issues/13): render directly to the back buffer when no custom shader is used
+- [#12](https://github.com/fukuyori/gooztty/issues/12): split `src/apprt/win32/App.zig` by responsibility. On 2026-10-12 this became a required step before `gooztty` is created; see "Win32 apprt restructuring" in Section 7
+- [#13](https://github.com/fukuyori/gooztty/issues/13): render directly to the back buffer when no custom shader is used
 
 Completion criteria:
 
@@ -1302,14 +1302,14 @@ checks; this roadmap owns ordering and status.
 
 | Order | ID | Feature and upstream contract | Issue | Status | Entry and acceptance gate |
 |---|---|---|---|---|---|
-| 1 | F1 | Command palette: `toggle_command_palette`, `command-palette-entry` | [#17](https://github.com/fukuyori/ghostty/issues/17) | Done | Controlled display, Up/Down, dismiss/focus, IME process-key suppression, config reload, and owner-window closure checks passed; owner confirmed real Up/Down, new-tab action, open-tab jump, physical Japanese IME conversion Enter without command execution, readable high contrast, and scaled unclipped controls at 125% DPI |
-| 2 | F2 | Per-pane scrollbar: `scrollbar = system / never`, `scroll_to_row` | [#23](https://github.com/fukuyori/ghostty/issues/23) | Done | Controlled reveal, captured thumb pixels, auto-hide, `never`/`system` config reload, key/wheel/search position sync, split independence, alternate-screen transitions, exact controlled drag, output/pane-close drag races, empty/reached-limit history, and maximize/restore tracking passed; owner confirmed real-pointer drag and auto-hide, a distinguishable high-contrast thumb, and correctly scaled overlay geometry at 125% DPI |
-| 3 | F3 | Explorer file/directory drop into a pane | [#32](https://github.com/fukuyori/ghostty/issues/32) | Done | Owner captured single/multiple PowerShell drops without Enter, `%`/`!` rejection warnings, cmd double quoting without Enter, and right-split-only delivery in development builds. Normal Explorer could not drop into an elevated test window. A real drag held over a Debug target until its scheduled shell exit confirmed clean target-window closure and cancellation without Explorer errors |
-| Independent | F4 | Taskbar progress from `progress_report` and `progress-style` | [#33](https://github.com/fukuyori/ghostty/issues/33) | Done | Win32 OSC 9;4 and ITaskbarList3 integration; aggregates every pane and tab by Windows Terminal priority; owner confirms real-taskbar acceptance complete |
-| Independent | F5 | HTML and mixed clipboard output | [#34](https://github.com/fukuyori/ghostty/issues/34) | Done | HTML-only/mixed formats and CF_HTML offsets passed; Word preserved red styling, Notepad accepted all mixed lines, and OSC 52 wrote the expected plain text |
-| Independent | F6 | Session save/restore: `window-save-state` | [#35](https://github.com/fukuyori/ghostty/issues/35) | Done | Owner confirmed two-window/per-pane PowerShell save and relaunch. Isolated Windows runtime checks covered invalid-state fallback, unavailable paths, focused-pane/active-tab/title restoration, off-screen placement clamping, and skipped restoration for configured/CLI `working-directory` and CLI `--command` overrides. Saved-state hashes were unchanged for the CLI override checks. Active top-level window selection and physical monitor disconnect were not tested |
-| Later design | F7 | Quick terminal and `global:` bindings | [#24](https://github.com/fukuyori/ghostty/issues/24) | Done | RegisterHotKey global bindings (unregistrable ones disabled and reported), captionless topmost tool window, work-area geometry. Owner-run real-key checks passed for other-app toggling, focus return, taskbar/Alt+Tab exclusion, splits/shell exit, conflict reporting, autohide, reload with `none`, mouse screen on a 125% monitor, virtual desktops, zero-window lifetime, unreachable-quit confirmation, and clean exit. Layout switching omitted by the owner; monitor disconnect not tested |
-| Later design | F8 | Desktop and command-finish notifications | [#21](https://github.com/fukuyori/ghostty/issues/21) | Done | Toasts under the current `fukuyori.Ghostty` AUMID; ConPTY transport and unpackaged toast activation were probed first. Owner-run acceptance on 2026-10-18 passed OSC 9/777 delivery and focus suppression, banner and Notification Center clicks (tab selection, split zoom cleared), `unfocused`/`always` command-finished policy with threshold and exit codes, BEL sound/flash/title prefix, literal special characters, removal on pane close and exit, turned-off notifications logged once, and exit code 0. With the installed `1.3.2-windows.16`, a toast registered the installed icon path and uninstallation removed both notification registry keys. Revalidate new-name registration/activation separately in Section 7 step 10 |
+| 1 | F1 | Command palette: `toggle_command_palette`, `command-palette-entry` | [#17](https://github.com/fukuyori/gooztty/issues/17) | Done | Controlled display, Up/Down, dismiss/focus, IME process-key suppression, config reload, and owner-window closure checks passed; owner confirmed real Up/Down, new-tab action, open-tab jump, physical Japanese IME conversion Enter without command execution, readable high contrast, and scaled unclipped controls at 125% DPI |
+| 2 | F2 | Per-pane scrollbar: `scrollbar = system / never`, `scroll_to_row` | [#23](https://github.com/fukuyori/gooztty/issues/23) | Done | Controlled reveal, captured thumb pixels, auto-hide, `never`/`system` config reload, key/wheel/search position sync, split independence, alternate-screen transitions, exact controlled drag, output/pane-close drag races, empty/reached-limit history, and maximize/restore tracking passed; owner confirmed real-pointer drag and auto-hide, a distinguishable high-contrast thumb, and correctly scaled overlay geometry at 125% DPI |
+| 3 | F3 | Explorer file/directory drop into a pane | [#32](https://github.com/fukuyori/gooztty/issues/32) | Done | Owner captured single/multiple PowerShell drops without Enter, `%`/`!` rejection warnings, cmd double quoting without Enter, and right-split-only delivery in development builds. Normal Explorer could not drop into an elevated test window. A real drag held over a Debug target until its scheduled shell exit confirmed clean target-window closure and cancellation without Explorer errors |
+| Independent | F4 | Taskbar progress from `progress_report` and `progress-style` | [#33](https://github.com/fukuyori/gooztty/issues/33) | Done | Win32 OSC 9;4 and ITaskbarList3 integration; aggregates every pane and tab by Windows Terminal priority; owner confirms real-taskbar acceptance complete |
+| Independent | F5 | HTML and mixed clipboard output | [#34](https://github.com/fukuyori/gooztty/issues/34) | Done | HTML-only/mixed formats and CF_HTML offsets passed; Word preserved red styling, Notepad accepted all mixed lines, and OSC 52 wrote the expected plain text |
+| Independent | F6 | Session save/restore: `window-save-state` | [#35](https://github.com/fukuyori/gooztty/issues/35) | Done | Owner confirmed two-window/per-pane PowerShell save and relaunch. Isolated Windows runtime checks covered invalid-state fallback, unavailable paths, focused-pane/active-tab/title restoration, off-screen placement clamping, and skipped restoration for configured/CLI `working-directory` and CLI `--command` overrides. Saved-state hashes were unchanged for the CLI override checks. Active top-level window selection and physical monitor disconnect were not tested |
+| Later design | F7 | Quick terminal and `global:` bindings | [#24](https://github.com/fukuyori/gooztty/issues/24) | Done | RegisterHotKey global bindings (unregistrable ones disabled and reported), captionless topmost tool window, work-area geometry. Owner-run real-key checks passed for other-app toggling, focus return, taskbar/Alt+Tab exclusion, splits/shell exit, conflict reporting, autohide, reload with `none`, mouse screen on a 125% monitor, virtual desktops, zero-window lifetime, unreachable-quit confirmation, and clean exit. Layout switching omitted by the owner; monitor disconnect not tested |
+| Later design | F8 | Desktop and command-finish notifications | [#21](https://github.com/fukuyori/gooztty/issues/21) | Done | Toasts under the current `fukuyori.Ghostty` AUMID; ConPTY transport and unpackaged toast activation were probed first. Owner-run acceptance on 2026-10-18 passed OSC 9/777 delivery and focus suppression, banner and Notification Center clicks (tab selection, split zoom cleared), `unfocused`/`always` command-finished policy with threshold and exit codes, BEL sound/flash/title prefix, literal special characters, removal on pane close and exit, turned-off notifications logged once, and exit code 0. With the installed `1.3.2-windows.16`, a toast registered the installed icon path and uninstallation removed both notification registry keys. Revalidate new-name registration/activation separately in Section 7 step 10 |
 
 At the 2026-09-26 checkpoint, F3's main normal-window Explorer scenarios had
 real input evidence and the elevated-window limit had been observed. F1 and F2
@@ -1430,7 +1430,7 @@ as a quoted path without Enter or command execution.
 F1 -> F2 -> F3 is the recommended initial feature order. F4 and F5 are
 independent increments. F6 design follows F5; F7 and F8 are scheduled after
 F6. This ordering is not a hard technical dependency. Rebranding
-[#31](https://github.com/fukuyori/ghostty/issues/31) is a special project
+[#31](https://github.com/fukuyori/gooztty/issues/31) is a special project
 outside the Phase 7 feature order.
 
 Each feature moves through scope/design decision, implementation, focused
@@ -1472,16 +1472,16 @@ verification status. Upstream Test CI is not Windows GUI acceptance.
 
 The rename schedule below is complete: `1.3.2-windows.17`, the first version
 under the name Gooztty, was built on 2026-10-25 and the rename
-([#31](https://github.com/fukuyori/ghostty/issues/31)) is closed.
+([#31](https://github.com/fukuyori/gooztty/issues/31)) is closed.
 `1.4.1-windows.1` followed on 2026-11-01. Open work is tracked as
-[issues](https://github.com/fukuyori/ghostty/issues); in suggested order:
+[issues](https://github.com/fukuyori/gooztty/issues); in suggested order:
 
 | Work | Issue | Notes |
 |---|---|---|
-| Window stays transparent after GPU TDR recovery until the pointer moves over it | [#74](https://github.com/fukuyori/ghostty/issues/74) | Fixed for `1.4.1-windows.3` (N26, `a43e6a78b`) |
-| `validate-config` fails with `FileTooBig` when stdout is a pipe | [#73](https://github.com/fukuyori/ghostty/issues/73) | Fixed for `1.4.1-windows.3` (N22, `12ebf8358`) |
-| `+ssh` opens the session in a new console window | [#72](https://github.com/fukuyori/ghostty/issues/72) | Documented as a known limitation with plain `ssh` use (N08, option 3); attaching to the parent console or a console helper executable remain for a later fix |
-| Intermittent parity and scrollbar timeouts | [#69](https://github.com/fukuyori/ghostty/issues/69) | Parity now requires an explicit executable (N01) |
+| Window stays transparent after GPU TDR recovery until the pointer moves over it | [#74](https://github.com/fukuyori/gooztty/issues/74) | Fixed for `1.4.1-windows.3` (N26, `a43e6a78b`) |
+| `validate-config` fails with `FileTooBig` when stdout is a pipe | [#73](https://github.com/fukuyori/gooztty/issues/73) | Fixed for `1.4.1-windows.3` (N22, `12ebf8358`) |
+| `+ssh` opens the session in a new console window | [#72](https://github.com/fukuyori/gooztty/issues/72) | Documented as a known limitation with plain `ssh` use (N08, option 3); attaching to the parent console or a console helper executable remain for a later fix |
+| Intermittent parity and scrollbar timeouts | [#69](https://github.com/fukuyori/gooztty/issues/69) | Parity now requires an explicit executable (N01) |
 | Configuration options not implemented on Windows | #51-#65 | #52 (light/dark mode) and #57 (font size inheritance) implemented on 2026-11-01; see [configuration support](windows-config-support.md) |
 | Other limitations and design questions | #11, #13, #14, #18, #25-#30, #44, #66 | |
 
@@ -1497,14 +1497,14 @@ implementation, then verify the renamed product. Branch creation is not a
 prerequisite for upstream-feature Windows support. The
 [rebranding plan](windows-rebranding-plan.md) retains
 the naming decisions, compatibility boundary and rename acceptance checks
-for [#31](https://github.com/fukuyori/ghostty/issues/31).
+for [#31](https://github.com/fukuyori/gooztty/issues/31).
 
 Phase 0 was completed on 2026-10-12: upstream through `6d53bafb1` was merged
 into `windows`, and the build, Zig tests, and window-state regression pass.
 The details are in the [port log](windows-port-log.md). Upstream's new
 `resize_window` action (`CSI 8 t`, off by default through
 `vt-window-resize-allowed`) was implemented on `windows` the same day
-([#45](https://github.com/fukuyori/ghostty/issues/45)); it started the
+([#45](https://github.com/fukuyori/gooztty/issues/45)); it started the
 incremental Win32 apprt split with `WindowState.zig`.
 
 Completed work is excluded from the remaining schedule:
@@ -1584,7 +1584,7 @@ the repository owner, and publication status remains in GitHub Releases.
 Status: **Completed** on `windows` on 2026-10-15 (final verification at
 `92d3a5d25`); it had to be completed before `gooztty` is created (decided
 2026-10-12), tracked as
-[#12](https://github.com/fukuyori/ghostty/issues/12).
+[#12](https://github.com/fukuyori/gooztty/issues/12).
 `src/apprt/win32` is fork-only (upstream has no `win32` apprt), so the
 restructuring causes no upstream conflicts. It must be complete before
 `gooztty` exists, because splitting continued afterwards would move code on
@@ -1910,7 +1910,7 @@ tests (179 passed, one skipped), window-state with palette checks, parity and
 modal-action regressions passed with synthetic messages, and the owner's
 physical keyboard and Japanese IME check passed. That check found a partial
 IME commit leaving the remaining composition over the committed text, tracked
-as [#48](https://github.com/fukuyori/ghostty/issues/48).
+as [#48](https://github.com/fukuyori/gooztty/issues/48).
 The additions to `WindowState.zig` followed: the startup show, terminal
 presentation, visibility toggling and window-state transfer moved out of App;
 `windowStateSurface` stays in App as an ownership lookup. The Debug build,
@@ -1943,7 +1943,7 @@ default shell).
 An owner-operated check on the German layout then passed AltGr symbols,
 Ctrl+Alt equivalence, dead-key composition and Ctrl shortcuts. IPC timeout
 and injected creation failures were not exercised in that pass. A subsequent
-follow-up for [#49](https://github.com/fukuyori/ghostty/issues/49) added
+follow-up for [#49](https://github.com/fukuyori/gooztty/issues/49) added
 controlled checks, fixed the observed rollback defects, and passed 33
 creation cases plus four IPC cases. Both desktop builds passed 128/128
 steps. Image inspection found a reserved strip after tab-bar creation
@@ -1990,67 +1990,67 @@ recovery with `-TestGpuRecovery` and `-TestPowerResume`), and IPC (real
 The following list retains the earlier implementation sequence and its
 completion evidence. For remaining work, use the revised schedule above.
 
-1. [#40](https://github.com/fukuyori/ghostty/issues/40): Ctrl+Space double
+1. [#40](https://github.com/fukuyori/gooztty/issues/40): Ctrl+Space double
    sending. Implemented and acceptance-verified at `5d3c06231`; the issue can
    be closed.
-2. [#43](https://github.com/fukuyori/ghostty/issues/43): implement DEC private
+2. [#43](https://github.com/fukuyori/gooztty/issues/43): implement DEC private
    mode 9001 (Win32 input mode) so ConPTY receives lossless Win32 key records,
    including the physical identity of Ctrl+Space. The design is recorded under
    "Input correctness: #40 and #43" below. Implemented on 2026-09-29; targeted,
    full-suite, and Ctrl+Space runtime verification passed, while the remaining
    physical-input acceptance cases are listed below.
-3. [#1](https://github.com/fukuyori/ghostty/issues/1): unmatched-family
+3. [#1](https://github.com/fukuyori/gooztty/issues/1): unmatched-family
    diagnostics and family-name matching. Measured and documented on
    2026-09-28; no code change was required and the issue can be closed.
-4. [#2](https://github.com/fukuyori/ghostty/issues/2): configured
+4. [#2](https://github.com/fukuyori/gooztty/issues/2): configured
    Regular/Bold/Italic/Bold Italic face selection. Implemented and verified on
    2026-09-28; the issue can be closed after commit.
-5. [#3](https://github.com/fukuyori/ghostty/issues/3): upstream font-size
+5. [#3](https://github.com/fukuyori/gooztty/issues/3): upstream font-size
    adjustment. Measured on 2026-09-28; no breakage or code change was found,
    and the issue can be closed after the documentation commit.
-6. [#42](https://github.com/fukuyori/ghostty/issues/42): Windows
+6. [#42](https://github.com/fukuyori/gooztty/issues/42): Windows
    system-font fallback. The initial DirectWrite implementation and controlled
    CLI and visual verification are complete. Unicode user-font paths and
    concurrent access to the shared DirectWrite objects are covered by targeted
    tests.
-7. [#37](https://github.com/fukuyori/ghostty/issues/37): restore the Windows
+7. [#37](https://github.com/fukuyori/gooztty/issues/37): restore the Windows
    Shift+Insert clipboard-paste default. Implemented and verified with the
    physical shortcut on 2026-09-28.
-8. [#38](https://github.com/fukuyori/ghostty/issues/38): prevent renderer
+8. [#38](https://github.com/fukuyori/gooztty/issues/38): prevent renderer
    health publication from retaining a frame permit while blocked. Implemented
    and verified with controlled GPU recovery on 2026-09-28.
-9. [#39](https://github.com/fukuyori/ghostty/issues/39): handle expected
+9. [#39](https://github.com/fukuyori/gooztty/issues/39): handle expected
    ConPTY pipe-closure errors and unexpected `ReadFile` failures without
    reaching `unreachable`. Implemented and verified with controlled process
    lifecycle checks on 2026-09-28.
-10. [#15](https://github.com/fukuyori/ghostty/issues/15): implement the scoped
+10. [#15](https://github.com/fukuyori/gooztty/issues/15): implement the scoped
    Win32 `+new-tab -e` IPC support. Implemented in `c1330c1f9`, `e575087f9`,
    and `4ce993273`, and acceptance-verified on 2026-09-28.
-11. [#46](https://github.com/fukuyori/ghostty/issues/46): keep ConPTY's
+11. [#46](https://github.com/fukuyori/gooztty/issues/46): keep ConPTY's
     console size in step with Ghostty's grid when a `CSI 8 t` resize request
     is ignored. Implemented and verified with the bundled OpenConsole on
     2026-10-12; see "ConPTY size correctness: #46" below.
-12. [#36](https://github.com/fukuyori/ghostty/issues/36): call
+12. [#36](https://github.com/fukuyori/gooztty/issues/36): call
     `ShellExecuteW` for URLs and the configuration file off the UI thread.
     Reproduced, root-caused, and fixed on 2026-10-12; see "UI-thread shell
     execution: #36" below.
-13. [#47](https://github.com/fukuyori/ghostty/issues/47): stop a Debug build
+13. [#47](https://github.com/fukuyori/gooztty/issues/47): stop a Debug build
     from panicking when a plain-text URL is Ctrl+clicked. Fixed on
     2026-10-12; see "Debug panic on plain-text URLs: #47" below.
-14. Phase 7 F4 [#33](https://github.com/fukuyori/ghostty/issues/33): taskbar
+14. Phase 7 F4 [#33](https://github.com/fukuyori/gooztty/issues/33): taskbar
    progress — implemented and accepted; closed on 2026-10-18.
-15. Phase 7 F5 [#34](https://github.com/fukuyori/ghostty/issues/34): HTML and
+15. Phase 7 F5 [#34](https://github.com/fukuyori/gooztty/issues/34): HTML and
    mixed clipboard output — implemented and accepted; closed on 2026-10-18.
-16. Phase 7 F6 [#35](https://github.com/fukuyori/ghostty/issues/35): session
+16. Phase 7 F6 [#35](https://github.com/fukuyori/gooztty/issues/35): session
    save and restore — implemented and accepted; closed on 2026-10-18. See
    Section 6 and the feature development plan for the tested scope and
    remaining untested edge cases.
-17. Phase 7 F7 [#24](https://github.com/fukuyori/ghostty/issues/24): quick
+17. Phase 7 F7 [#24](https://github.com/fukuyori/gooztty/issues/24): quick
    terminal and `global:` bindings — implemented and accepted; closed on
    2026-10-18.
-18. Phase 7 F8 [#21](https://github.com/fukuyori/ghostty/issues/21): desktop
+18. Phase 7 F8 [#21](https://github.com/fukuyori/gooztty/issues/21): desktop
     and command-finish notifications — implemented and accepted, including
-    the bell ([#22](https://github.com/fukuyori/ghostty/issues/22)); both
+    the bell ([#22](https://github.com/fukuyori/gooztty/issues/22)); both
     closed on 2026-10-18.
 
 #47 follows #36 and precedes F4. It does not affect releases (verified with a
@@ -2083,7 +2083,7 @@ read error. #15 followed these bounded fixes and completed its implementation
 and acceptance checks on 2026-09-28.
 
 Close each issue after its implementation and acceptance checks pass. Profile
-selection [#41](https://github.com/fukuyori/ghostty/issues/41) has no separate
+selection [#41](https://github.com/fukuyori/gooztty/issues/41) has no separate
 implementation: after #15 passes, record that `+new-tab -e` is the supported
 alternative rather than a profile feature, then close #41. Real-hardware
 verification and background-blur #11 remain separate from this implementation
@@ -2094,18 +2094,18 @@ Physical search IME input and mixed-DPI presentation remain unverified.
 
 Real-hardware verification in the user's environment:
 
-- [#5](https://github.com/fukuyori/ghostty/issues/5): GUI at 144 and 192 DPI (owner-reported 2026-10-18; closed)
-- [#6](https://github.com/fukuyori/ghostty/issues/6): high contrast (verified 2026-10-14; closed)
-- [#7](https://github.com/fukuyori/ghostty/issues/7): tab accessibility with a screen reader (owner-reported 2026-10-18; closed)
-- [#8](https://github.com/fukuyori/ghostty/issues/8): real sleep and resume (confirmed by the owner on 2026-10-17; closed)
-- [#9](https://github.com/fukuyori/ghostty/issues/9): multi-hour soak (passed 2026-11-01; closed)
-- [#10](https://github.com/fukuyori/ghostty/issues/10): real GPU device loss or driver failure (recovered 2026-11-01; closed; #74 fixed 2026-12-24)
+- [#5](https://github.com/fukuyori/gooztty/issues/5): GUI at 144 and 192 DPI (owner-reported 2026-10-18; closed)
+- [#6](https://github.com/fukuyori/gooztty/issues/6): high contrast (verified 2026-10-14; closed)
+- [#7](https://github.com/fukuyori/gooztty/issues/7): tab accessibility with a screen reader (owner-reported 2026-10-18; closed)
+- [#8](https://github.com/fukuyori/gooztty/issues/8): real sleep and resume (confirmed by the owner on 2026-10-17; closed)
+- [#9](https://github.com/fukuyori/gooztty/issues/9): multi-hour soak (passed 2026-11-01; closed)
+- [#10](https://github.com/fukuyori/gooztty/issues/10): real GPU device loss or driver failure (recovered 2026-11-01; closed; #74 fixed 2026-12-24)
 
 ### Detailed scopes
 
 #### Font work: #1, #2, #3, and #42
 
-- [#1](https://github.com/fukuyori/ghostty/issues/1): unmatched font family
+- [#1](https://github.com/fukuyori/gooztty/issues/1): unmatched font family
   handling. `src/font/SharedGridSet.zig` already logs
   `font-family <style> not found: <name>`. Initial scope and completion
   criteria:
@@ -2146,7 +2146,7 @@ Real-hardware verification in the user's environment:
   upstream warning text is not changed to mention `+list-fonts`; the Windows
   documentation carries that guidance instead. A mistyped name is never
   silently corrected to another face.
-- [#2](https://github.com/fukuyori/ghostty/issues/2): configured face
+- [#2](https://github.com/fukuyori/gooztty/issues/2): configured face
   selection. Make Win32 `discover()` select the Regular, Bold, Italic, and
   Bold Italic faces of a configured family using upstream descriptor/style
   semantics. Candidates within the same family are ranked, and Regular is
@@ -2176,7 +2176,7 @@ Real-hardware verification in the user's environment:
   showed distinct Regular, Bold, Italic, and Bold Italic rendering without
   missing glyphs or visible cell overflow. The test exited without a remaining
   Ghostty process.
-- [#3](https://github.com/fukuyori/ghostty/issues/3): configured/fallback font
+- [#3](https://github.com/fukuyori/gooztty/issues/3): configured/fallback font
   size adjustment. Keep the current upstream `.ic_width` adjustment (upstream
   #7840) unchanged while measuring the existing behavior. No automatic
   adjustment is added for configured families and no fork-specific setting is
@@ -2211,7 +2211,7 @@ Real-hardware verification in the user's environment:
   two-cell placement, and showed no clipping at 16 pt and 96 DPI. Screen
   captures were inspected for every reported condition. The evidence does not
   justify changing the upstream default or adding a fork-specific setting.
-- [#42](https://github.com/fukuyori/ghostty/issues/42): Windows system-font
+- [#42](https://github.com/fukuyori/gooztty/issues/42): Windows system-font
   fallback after the configured faces do not contain a requested character.
   The initial implementation uses DirectWrite `MapCharacters` with the system
   font collection, the user's Windows locale, the primary Regular family, and
@@ -2269,7 +2269,7 @@ Real-hardware verification in the user's environment:
 
 #### Windows correctness: #37, #38, and #39
 
-- [#37](https://github.com/fukuyori/ghostty/issues/37): Shift+Insert is first
+- [#37](https://github.com/fukuyori/gooztty/issues/37): Shift+Insert is first
   bound to `paste_from_clipboard`, then overwritten by
   `paste_from_selection`, which the Win32 runtime does not support. Fixed by
   retaining the standard clipboard binding on Windows while preserving the
@@ -2278,7 +2278,7 @@ Real-hardware verification in the user's environment:
   set to `SHIFT_INSERT_37_OK`, one physical Shift+Insert followed by Enter
   produced the exact token and the test displayed `PASS: clipboard text pasted
   exactly once.` on 2026-09-28.
-- [#38](https://github.com/fukuyori/ghostty/issues/38): `frameCompleted`
+- [#38](https://github.com/fukuyori/gooztty/issues/38): `frameCompleted`
   publishes a health transition with an indefinitely blocking mailbox push
   before releasing the frame permit. On Windows only, fixed by releasing the
   swap-chain frame before publishing health, so a full surface mailbox cannot
@@ -2295,7 +2295,7 @@ Real-hardware verification in the user's environment:
   can acquire the same mutex in an opposing order remains an unverified,
   separate investigation. The custom-shader double-release path also remains
   outside this issue.
-- [#39](https://github.com/fukuyori/ghostty/issues/39): the Windows ConPTY read
+- [#39](https://github.com/fukuyori/gooztty/issues/39): the Windows ConPTY read
   loop reaches `unreachable` for every `ReadFile` failure except
   `OPERATION_ABORTED`. Fixed by preserving the existing cancellation path,
   treating `BROKEN_PIPE`, `PIPE_NOT_CONNECTED`, and `INVALID_HANDLE` as normal
@@ -2436,7 +2436,7 @@ Status: **Implemented** on 2026-10-12.
 
 #### Input correctness: #40 and #43
 
-- [#40](https://github.com/fukuyori/ghostty/issues/40): Ctrl+Space sent twice.
+- [#40](https://github.com/fukuyori/gooztty/issues/40): Ctrl+Space sent twice.
   Fixed at `5d3c06231`. The Win32 surface now records a consumed or closed
   physical key's scan code and extended-key flag and suppresses matching
   translated character messages. An ignored physical event does not suppress
@@ -2491,7 +2491,7 @@ Status: **Implemented** on 2026-10-12.
   without a remaining Ghostty process. Targeted Win32 tests and `zig build`
   had already passed before the real-input checks.
 
-- [#43](https://github.com/fukuyori/ghostty/issues/43): preserve Win32 key
+- [#43](https://github.com/fukuyori/gooztty/issues/43): preserve Win32 key
   identity through ConPTY by implementing DEC private mode 9001. A JIS-layout
   Ctrl+Space currently reaches ConPTY through the legacy encoder as NUL, from
   which ConPTY reconstructs Ctrl+Shift+2 (`VK_2`, scan code 3) instead of the
@@ -2612,7 +2612,7 @@ Status: **Implemented** on 2026-10-12.
 
 #### CLI IPC and profiles: #15 and #41
 
-- [#15](https://github.com/fukuyori/ghostty/issues/15): CLI IPC, limited to
+- [#15](https://github.com/fukuyori/gooztty/issues/15): CLI IPC, limited to
   `+new-tab -e`. `+new-window`, the quick terminal, splits, and profiles are
   out of scope. Implemented in `c1330c1f9`, `e575087f9`, and `4ce993273`.
   Decisions:
@@ -2678,7 +2678,7 @@ Status: **Implemented** on 2026-10-12.
     window was being moved or resized. Two concurrent requests completed, both
     elevation combinations above succeeded, and final shutdown left no
     Ghostty or test-command processes.
-- [#41](https://github.com/fukuyori/ghostty/issues/41): per-tab profile
+- [#41](https://github.com/fukuyori/gooztty/issues/41): per-tab profile
   selection. Decided not to implement: upstream has no profile selection, and
   a fork-specific profile or launch menu is not added. The completed #15
   implementation provides `ghostty +new-tab -e <command>` as the supported
@@ -2700,14 +2700,14 @@ candidates.
 
 #### Separate product decision
 
-- [#11](https://github.com/fukuyori/ghostty/issues/11): background blur
+- [#11](https://github.com/fukuyori/gooztty/issues/11): background blur
   support or limitation. It is not part of the ordered implementation queue
   above.
 
 #### Kitten compatibility investigation: #44
 
 Status: **Under consideration**; implementation scope and priority have not
-been decided. [#44](https://github.com/fukuyori/ghostty/issues/44) tracks
+been decided. [#44](https://github.com/fukuyori/gooztty/issues/44) tracks
 `kitten icat`, `diff`, `themes`, `hints`, and `transfer`. This is a research
 and design item outside the ordered implementation queue and Phase 7 F1-F8.
 The existing graphics and keyboard protocols do not establish that the
@@ -2715,7 +2715,7 @@ individual kittens work in this Windows fork.
 
 | Kitten | Existing foundation | Investigation and remaining work |
 |---|---|---|
-| `icat` | Kitty Graphics rendering is implemented in Phase 2; recorded display verification uses `terminal-browser` only | Verify image display, placement, deletion, and resize with the actual kitten; distinguish stream, file, and memory transfer across Windows, WSL, and SSH. Shared-memory support remains tracked by [#29](https://github.com/fukuyori/ghostty/issues/29) |
+| `icat` | Kitty Graphics rendering is implemented in Phase 2; recorded display verification uses `terminal-browser` only | Verify image display, placement, deletion, and resize with the actual kitten; distinguish stream, file, and memory transfer across Windows, WSL, and SSH. Shared-memory support remains tracked by [#29](https://github.com/fukuyori/gooztty/issues/29) |
 | `diff` | Kitty Keyboard Protocol and image rendering are implemented; Ghostty has no builtin diff viewer | Verify text, directory, and image diffs, search, key input, and mouse operation; identify missing protocol support or execution-environment constraints |
 | `themes` | Ghostty has its own `theme` setting and `+list-themes` listing/preview implementation | Compare existing Ghostty functionality with kitten integration or theme conversion; distinguish temporary OSC color previews from persistent configuration and verify restoration, reload, and restart behavior |
 | `hints` | URL and OSC 8 link opening exist; keyboard selection through text labels is not implemented | Compare kitten integration with a native Ghostty feature; define screen-text acquisition, hint rendering/filtering, open/paste actions, IME, split-pane, scrollback, and cancellation behavior |
@@ -2737,9 +2737,9 @@ Investigation completion criteria:
 
 Deferred refactoring:
 
-- [#12](https://github.com/fukuyori/ghostty/issues/12): no longer deferred;
+- [#12](https://github.com/fukuyori/gooztty/issues/12): no longer deferred;
   it is the "Win32 apprt restructuring" step above
-- [#13](https://github.com/fukuyori/ghostty/issues/13): render directly to the back buffer when no custom shader is used
+- [#13](https://github.com/fukuyori/gooztty/issues/13): render directly to the back buffer when no custom shader is used
 
 Release history and evidence for already distributed builds remain in
 [release notes](windows-release-notes.md) and Section 8 of this roadmap.

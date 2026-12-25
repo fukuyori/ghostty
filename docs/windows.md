@@ -745,11 +745,11 @@ upstream configured-versus-fallback distinction, so the Windows fork does not
 add a separate adjustment setting.
 
 Related work is tracked separately: unmatched configured names
-([1](https://github.com/fukuyori/ghostty/issues/1)), configured style selection
-([2](https://github.com/fukuyori/ghostty/issues/2)), the measured size
-adjustment behavior ([3](https://github.com/fukuyori/ghostty/issues/3)), and
+([1](https://github.com/fukuyori/gooztty/issues/1)), configured style selection
+([2](https://github.com/fukuyori/gooztty/issues/2)), the measured size
+adjustment behavior ([3](https://github.com/fukuyori/gooztty/issues/3)), and
 Windows system fallback selection
-([42](https://github.com/fukuyori/ghostty/issues/42)).
+([42](https://github.com/fukuyori/gooztty/issues/42)).
 
 ## Keyboard Layouts
 

@@ -100,7 +100,7 @@ Add-Component 'Kitty shell integration (`bash` and `zsh` scripts)' 'https://gith
 ) @"
 The shell integration scripts for ``bash`` and ``zsh`` are based on Kitty's and
 are distributed under the GPL. The scripts are installed in source form, and
-their history is at <https://github.com/fukuyori/ghostty>. They are separate
+their history is at <https://github.com/fukuyori/gooztty>. They are separate
 programs that run in the shell. The text of the GPL version 3 is in the
 section "GNU General Public License version 3" at the end.
 "@

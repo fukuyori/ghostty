@@ -30,7 +30,8 @@ repository and GitHub before relying on any of it.
 | Version | `dist/windows/version.txt` holds `1.4.1-windows.3` on `gooztty`; `windows` keeps the value it had at the cutover |
 | Themes | Not bundled after `1.4.1-windows.1`, following upstream; the release scripts no longer require a `themes` directory. The [user guide](windows.md#themes) tells users where to put theme files |
 | Artifacts | `gooztty-<version>-x64-setup.exe` (Inno Setup) and `gooztty-<version>-x64-portable.zip`, both signed by the owner |
-| Rename | Complete; #31 is closed. `windows..gooztty` differs in code only in `src/brand.zig` |
+| Rename | Complete; #31 is closed. `windows..gooztty` differs in code only in `src/brand.zig`, and in the repository URLs of `dist/windows` and `scripts/update-third-party-notices.ps1` |
+| Repository | `fukuyori/gooztty`, renamed from `fukuyori/ghostty` on 2026-12-25. Never create a repository with the old name; that ends the redirects |
 
 Publication status lives in GitHub Releases, not in these documents.
 
@@ -57,7 +58,7 @@ Publication status lives in GitHub Releases, not in these documents.
   and push after each verified task; a new session needs that permission
   again. Tags and releases always need their own request. Installers and
   archives are built and signed by the owner, never by an agent. Never post
-  issues or pull requests to `ghostty-org/ghostty`; use `gh -R fukuyori/ghostty`.
+  issues or pull requests to `ghostty-org/ghostty`; use `gh -R fukuyori/gooztty`.
 
 ## 3. Build, Verify, Distribute
 

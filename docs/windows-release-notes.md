@@ -764,7 +764,7 @@ hooks). Installer installation, upgrade, and uninstallation were not rerun.
 
 This release retains the current product name. Renaming and rebranding are
 the highest priority starting with the next release, tracked in
-[#31](https://github.com/fukuyori/ghostty/issues/31).
+[#31](https://github.com/fukuyori/gooztty/issues/31).
 
 This release does not change the distributed `1.3.2-windows.10`
 installer or its source tag.
@@ -1272,9 +1272,9 @@ related to Alt+Tab, the taskbar, or Snap.
 
 Unchanged from `1.3.2-windows.1`; see that section below. The font behavior
 described in the user guide is tracked as issues
-[1](https://github.com/fukuyori/ghostty/issues/1),
-[2](https://github.com/fukuyori/ghostty/issues/2), and
-[3](https://github.com/fukuyori/ghostty/issues/3).
+[1](https://github.com/fukuyori/gooztty/issues/1),
+[2](https://github.com/fukuyori/gooztty/issues/2), and
+[3](https://github.com/fukuyori/gooztty/issues/3).
 
 ## 1.3.2-windows.2
 

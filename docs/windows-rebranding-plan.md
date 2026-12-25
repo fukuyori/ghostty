@@ -2,9 +2,9 @@
 
 - Created: 2026-09-23
 - Last updated: 2026-10-25
-- Scope: the `windows` and `gooztty` branches of `fukuyori/ghostty`; this plan is maintained on `gooztty` since its creation on 2026-10-25
+- Scope: the `windows` and `gooztty` branches of `fukuyori/gooztty` (named `fukuyori/ghostty` until 2026-12-25); this plan is maintained on `gooztty` since its creation on 2026-10-25
 - Status: Completed on 2026-10-25 with `1.3.2-windows.17`, the first version under the name Gooztty; #31 is closed. The product name is Gooztty (initially selected as Gozitty on 2026-10-11; changed to Gooztty on 2026-10-13), and [the ghoultty image](../dist/windows/ghoultty-icon-candidate.png) was selected as the Gooztty application icon on 2026-10-13. Production icon generation and display validation remain. On 2026-10-11 the coexistence and shared-configuration requirement was dropped: the renamed application keeps no `ghostty` name in its files, configuration, environment, or terminal identifiers. Smooth upstream synchronization after the rename takes priority (Section 1.1). On 2026-10-12 the branch structure changed to three tiers: `main` mirrors upstream, `windows` keeps the Windows port in step with upstream, and a new long-lived `gooztty` branch carries the rename and Gooztty's own features (Section 1.2). Implementation starts only after `windows` has been synchronized with upstream (Phase 0) and the incremental restructuring of `src/apprt/win32` has been completed (Phase 1). Phase 0 was completed on 2026-10-12. Phase 1 started the same day with `WindowState.zig` and was completed on 2026-10-15, with final verification at `92d3a5d25` and subsequent owner-operated checks recorded in the [port log](windows-port-log.md#2026-10-15-win32-apprt-restructuring-final-verification-12). The 2026-10-16 schedule advances name-independent fixes, verification, F4-F8 and preparation before the rename (Section 5). F4-F8 are assigned to `windows`; Phase 2 (branch workflow) moved to immediately before rename implementation. The name indirection was completed on `windows` with unchanged Ghostty values, and Phase 2 was completed on 2026-10-25: `gooztty` was created from `windows` at `842825597` and is the GitHub default branch. The provisional `rebrand/gozitty` branch still exists locally, has not been pushed, and is superseded by `gooztty`. Rename implementation (roadmap step 9) and acceptance with the renamed application (step 10) were completed on 2026-10-25: `src/brand.zig` carries the Gooztty values, the ghoultty artwork is the application icon, the README and user documentation describe Gooztty, and the signed installer and portable ZIP passed their checks.
-- Tracking: [Issue #31](https://github.com/fukuyori/ghostty/issues/31), [Windows roadmap](windows-roadmap.md)
+- Tracking: [Issue #31](https://github.com/fukuyori/gooztty/issues/31), [Windows roadmap](windows-roadmap.md)
 
 ## 1. Purpose and Boundaries
 
@@ -72,7 +72,7 @@ Gozitty to Gooztty; the Gooztty spelling was not selected on 2026-10-11.
 | Executable | Rename to `gooztty.exe` | Align builds, CLI, signing, installer, and verification scripts |
 | CLI | Keep existing options and subcommands available through the new executable. `+version` prints `Gooztty <version>` on its first line; the version numbering continues the current `X.Y.Z-windows.N` scheme (decided 2026-10-11) | Keep the first-line format that the release script parses. Remove the OSC 8 commit link that `+version` adds to its first line on a terminal; it points to the upstream repository (decided 2026-10-11) |
 | Icon and logo | Selected the ghoultty image as the Gooztty application icon (2026-10-13) | Generate the production icon resources and required sizes for EXE, installer, README, and shortcuts; inspect small-size legibility |
-| Repository name and URL | Keep `fukuyori/ghostty` for now (decided 2026-10-11). The rebrand does not include a repository rename | If a rename is decided later, choose the destination; update `origin`, issues, user links, and installer URLs; verify access from the old URL |
+| Repository name and URL | `fukuyori/gooztty`, renamed by the owner on 2026-12-25 after `1.4.1-windows.3`. The decision of 2026-10-11 had kept `fukuyori/ghostty` for the rebrand itself | Never create another repository named `fukuyori/ghostty`; that ends the redirects from the old URLs. On 2026-12-25 the old URLs of the repository, releases, downloads, files and `git` redirected, but those of single issues returned 404, so issue links use the new name |
 | Official Windows Ghostty coexistence | Dropped (2026-10-11); the configuration is no longer shared | None |
 | Configuration location | Move away from `ghostty`: a `gooztty` directory under `%LOCALAPPDATA%` (decided 2026-10-11) | The file name is `config.gooztty` (decided 2026-10-11); with `XDG_CONFIG_HOME` the path is `$XDG_CONFIG_HOME/gooztty/config.gooztty`. Existing `ghostty/config.ghostty` and `ghostty/config` settings are not migrated: users copy them themselves (decided 2026-10-11); document the copy step. The installer and uninstaller leave `%LOCALAPPDATA%\ghostty` untouched so the old settings remain available for the manual copy (decided 2026-10-11) |
 | `TERM` and terminfo | Rename `xterm-ghostty` to `xterm-gooztty` (decided 2026-10-11) | Use one branded terminfo definition for the generated entry, the `+ssh` route, and the XTGETTCAP `TN` response, and change the installed source file name together with the resource-detection sentinel in `src/os/resourcesdir.zig` (`terminfo/ghostty.terminfo` on Windows). Create the new user entry under `%USERPROFILE%\.terminfo` beside the old `xterm-ghostty` entry; never rename, overwrite, or delete the old entry. Remote hosts and WSL: rename the existing routes (`+ssh` with `ssh-terminfo` / `ssh-env`, and the documented WSL `tic` step); redesign them if they do not work on Windows. Verify during implementation |
@@ -117,7 +117,7 @@ Icon selection (2026-10-13). The selected Gooztty application icon is the [ghoul
 | Historical release notes and changelog entries | Records of the name used at the time |
 | Source identifiers shared with upstream | Synchronization with upstream (decided 2026-10-11); not installed or shown to users |
 | Configuration values defined upstream, such as `window-theme = ghostty` | Synchronization with upstream (decided 2026-10-11); excluded from help rewriting |
-| Repository URLs under `fukuyori/ghostty`, including installer URL fields | The repository is not renamed (decided 2026-10-11) |
+| Repository URLs under `fukuyori/ghostty` in records and in installers up to `1.4.1-windows.3` | Written before the repository was renamed on 2026-12-25 |
 | File names of the upstream-shared resources `dist/windows/ghostty.rc`, `ghostty.manifest`, and `ghostty.ico` | Synchronization with upstream (Section 1.1); their contents carry the new name and icon, and they are not installed under these names |
 
 Old-name occurrences are classified one by one rather than replaced in bulk. Config keys, values, defaults, and actions keep upstream syntax and semantics unless separately decided; only the names above change.
@@ -140,11 +140,11 @@ Old-name occurrences are classified one by one rather than replaced in bulk. Con
 | Release tooling | `scripts/build-release.ps1`, `scripts/test-windows-context-menu.ps1`, `scripts/test-windows-parity.ps1`, and related scripts | Update output EXE, resources, version handling, and default test EXE paths |
 | Installer | `dist/windows/ghostty.iss`, `scripts/build-installer.ps1` | Align display, files, icons, PATH, signing targets, output name, new AppId, and removal |
 | Documentation | `README.md`, `docs/windows.md`, `docs/version-update-checklist.md`, related Windows docs | Update current instructions, configuration paths, and attribution; state in the README's upstream relationship section that this is an unaffiliated fork. Add a migration section to the README (decided 2026-10-11): copy the old settings to the new location and rename them (for example `%LOCALAPPDATA%\ghostty\config.ghostty` to `%LOCALAPPDATA%\gooztty\config.gooztty`), then delete folders that are no longer needed. Do not rewrite historical release records |
-| Distribution URLs | Installer `AppPublisherURL` and related fields, README, docs | Keep the current `fukuyori/ghostty` URLs; verify that links still work after the rebrand |
+| Distribution URLs | Installer `AppPublisherURL` and related fields, README, docs | Use `fukuyori/gooztty` since the repository rename on 2026-12-25 |
 
 ## 5. Work Sequence and Exit Criteria
 
-Synchronize with upstream first (decided 2026-10-11), restructure `src/apprt/win32` on `windows` incrementally until it is complete, then advance the remaining Windows support on `windows`. Under the clarified 2026-10-16 schedule, create the long-lived `gooztty` branch immediately before implementing the rename; it is not a prerequisite for F4-F8. The GitHub repository keeps the name `fukuyori/ghostty` for now. A provisional `rebrand/gozitty` branch was created locally from `windows` at `d440594ab` on 2026-10-11 and has not been pushed; it predates the synchronization and is replaced by `gooztty` in Phase 2.
+Synchronize with upstream first (decided 2026-10-11), restructure `src/apprt/win32` on `windows` incrementally until it is complete, then advance the remaining Windows support on `windows`. Under the clarified 2026-10-16 schedule, create the long-lived `gooztty` branch immediately before implementing the rename; it is not a prerequisite for F4-F8. The GitHub repository kept the name `fukuyori/ghostty` until 2026-12-25. A provisional `rebrand/gozitty` branch was created locally from `windows` at `d440594ab` on 2026-10-11 and has not been pushed; it predates the synchronization and is replaced by `gooztty` in Phase 2.
 
 Workload is a relative estimate based on the number and difficulty of changes, not a time measurement.
 Phase numbers below identify the existing rebranding work packages; they
@@ -207,14 +207,14 @@ reclassified as name-dependent work.
 | 6. Configuration and terminal identity | Done | Completed 2026-10-25: configuration location, TERM/terminfo, XTVERSION, environment variables, shell integration, CLI help, template and generated files verified on release builds, including SSH to a Linux host |
 | 7. Distribution | Done | Release, installer and new ZIP scripts take every name from `brand.json`; the new AppId installs beside the old Ghostty; signed installer and portable ZIP verified |
 | 8. Documentation and development checks | Done | README migration section, user guide, checklist, changelog and release notes updated; leftover `ghostty` names limited to the approved exceptions |
-| 9. Repository name | None | Out of scope |
+| 9. Repository name | None | Outside the rebrand; renamed on 2026-12-25 |
 | 10. Pre-release acceptance | Done | Owner checks on 2026-10-25 on `gooztty`, recorded in the release notes for `1.3.2-windows.17` |
 | Icon | Done | ghoultty artwork, with a crop around the hood and face for sizes up to 48 px; verified in the taskbar, Alt+Tab, Explorer and at 150% |
 
 Phase 1 completion follows the roadmap's restructuring definition; it does
 not close every verification item. A later follow-up added IPC UI timeout
 and injected creation-failure checks
-([#49](https://github.com/fukuyori/ghostty/issues/49)): 37 automated cases
+([#49](https://github.com/fukuyori/gooztty/issues/49)): 37 automated cases
 passed, and the discovered rollback defects were fixed. The verification used working-tree changes based on `653033b4c`. Image inspection found a reserved strip after tab-bar creation
 failure; after correction, both desktop builds passed 128/128 steps, all 37
 cases passed again and four captures passed inspection. Verification of
@@ -228,7 +228,7 @@ The earlier extraction records also retain limits for OpenGL,
 forced Acrylic fallback, terminal/divider capture loss and broader
 COM/WinEvent/screen-reader acceptance. The ISO-only AltGr+< key was not
 tested. The separate partial IME commit defect
-[#48](https://github.com/fukuyori/ghostty/issues/48) was corrected and passed
+[#48](https://github.com/fukuyori/gooztty/issues/48) was corrected and passed
 automated and owner-operated Japanese IME acceptance on 2026-10-16.
 These other limits and the
 distinction between logged results and owner reports remain in the port log.
@@ -248,7 +248,7 @@ This schedule revision does not create the branch or start implementation.
 6. **Change configuration and terminal identity:** On `gooztty`, select new identity values through the mechanisms already implemented on `windows`, then verify configuration location, `TERM`/terminfo, environment variables, shell integration, resource layout and terminal-reported names. Build/output rewriting infrastructure belongs to the pre-cutover work on `windows`, not this step. Do not add automatic settings migration.
 7. **Change distribution and migration:** Update Release and Inno scripts, signing targets, layout, the new AppId, and removal. Do not reuse the old Ghostty directory. Do not delete the old installation's files or shortcuts; the README covers manual removal.
 8. **Document and verify during development:** Update current instructions, configuration paths, attribution, and migration differences on `gooztty`. Record results and open checks in #31, the roadmap, and changelog. Record actual distribution verification results in release notes when the checks are completed; keep publication status in GitHub Releases.
-9. **Repository name:** Keep `fukuyori/ghostty` for now (decided 2026-10-11). A repository rename is outside this rebrand; if one is decided later, verify old and new URLs, issues, and `origin` fetch/push targets, and update documentation and installer URLs. Keep accidental pushes to `upstream` and `mattn` disabled.
+9. **Repository name:** `fukuyori/gooztty` since 2026-12-25, renamed by the owner. It was kept as `fukuyori/ghostty` during the rebrand (decided 2026-10-11). Keep accidental pushes to `upstream` and `mattn` disabled.
 10. **Pre-release acceptance:** On the final `gooztty` candidate, perform one real-machine pass for fresh install, install alongside an existing Ghostty preview, and uninstall. Do not repeat these at every development step.
 
 Small review increments are fine, but do not treat a distribution with mixed old and new names as complete.
@@ -264,7 +264,7 @@ During development, verify the source, UI, and CLI affected by each change. Fres
 | Actual UI | Title, taskbar, errors, accessibility names, multiple windows, DPI; legibility of 16/32/48-pixel icons |
 | Configuration | New `gooztty` location, `XDG_CONFIG_HOME` precedence, reload; the old `ghostty` location is not read, and a manually copied configuration loads |
 | Terminal identity | `TERM`, terminfo, `TERM_PROGRAM`, XTVERSION, shell integration, renamed environment variables, SSH to a host without the new terminfo entry |
-| No `ghostty` residue | Gooztty-owned artifacts and writes (its install tree, file names, registry entries, shortcuts, PATH entry, environment it sets, configuration it creates, window classes, IPC pipes, and terminal responses) contain no `ghostty` name, except the approved exceptions in Section 3: license and attribution notices, upstream configuration values such as `window-theme = ghostty`, and the repository URLs under `fukuyori/ghostty` (for example installer URL fields). An old Ghostty installation and its state are checked separately and must be left untouched |
+| No `ghostty` residue | Gooztty-owned artifacts and writes (its install tree, file names, registry entries, shortcuts, PATH entry, environment it sets, configuration it creates, window classes, IPC pipes, and terminal responses) contain no `ghostty` name, except the approved exceptions in Section 3: license and attribution notices, upstream configuration values such as `window-theme = ghostty`, and, up to `1.4.1-windows.3`, the repository URLs under `fukuyori/ghostty` (for example installer URL fields). An old Ghostty installation and its state are checked separately and must be left untouched |
 | Command resolution | PowerShell, cmd, PATH, explicit EXE paths; `gooztty` reaches Gooztty, and `ghostty` reaches only an old installation that is still present |
 | Distribution | Release tree and ZIP contents including generated completions and editor files, staged EXE, signatures on Inno installer and uninstaller, displayed name and version |
 

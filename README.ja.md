@@ -135,7 +135,7 @@ Gooztty はプレビュー版です。Windows 11 で、144/192 DPI、ハイコ�
 ### 作業フェーズ
 
 現在の計画は、残りの Windows 対応から、Ghostty の名前からの名称変更
-([#31](https://github.com/fukuyori/ghostty/issues/31))までです。それ以前の
+([#31](https://github.com/fukuyori/gooztty/issues/31))までです。それ以前の
 開発フェーズは[ロードマップ](docs/windows-roadmap.md#5-overall-progress)に
 記録しています。
 
@@ -153,7 +153,7 @@ Gooztty はプレビュー版です。Windows 11 で、144/192 DPI、ハイコ�
 | 10 | 名前を変えたアプリの受け入れ: 名前、パス、通知の識別子、署名付きインストーラー、インストールと削除 | `gooztty` | 完了 |
 
 残っている実機での検証、未決定の事項、先送りしたリファクタリングは
-[issue](https://github.com/fukuyori/ghostty/issues) で管理しています。
+[issue](https://github.com/fukuyori/gooztty/issues) で管理しています。
 
 設定、既定のキーバインド、診断、既知の制限は[ユーザーガイド](docs/windows.md)に、
 実装済みの項目と残りの作業は[ロードマップ](docs/windows-roadmap.md)にあります。
@@ -203,7 +203,7 @@ Windows で効くわけではありません。`1.4.1-windows.3` 時点で、ups
 主な未対応の点:
 
 - 未実装: カスタムシェーダー
-  ([#14](https://github.com/fukuyori/ghostty/issues/14))、`undo-timeout`、
+  ([#14](https://github.com/fukuyori/gooztty/issues/14))、`undo-timeout`、
   `window-step-resize`、`window-colorspace`、`window-title-font-family`、
   Quick terminal のアニメーション。
 - 一部だけ: `copy-on-select = primary` と中クリックの貼り付けに使う選択範囲用の

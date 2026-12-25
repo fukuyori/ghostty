@@ -171,6 +171,6 @@ These rules are about the upstream repository, `ghostty-org/ghostty`:
 - Never create an issue upstream.
 - Never create a PR upstream.
 
-Issues on this fork, `fukuyori/ghostty`, are fine when the repository owner
+Issues on this fork, `fukuyori/gooztty`, are fine when the repository owner
 asks for them. The fork does not use pull requests.
 

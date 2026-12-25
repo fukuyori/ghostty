@@ -136,7 +136,7 @@ is recommended for now.
 
 The current plan runs from the remaining Windows support through the rename
 away from the Ghostty name
-([#31](https://github.com/fukuyori/ghostty/issues/31)). The earlier
+([#31](https://github.com/fukuyori/gooztty/issues/31)). The earlier
 development phases are recorded in the
 [roadmap](docs/windows-roadmap.md#5-overall-progress).
 
@@ -155,7 +155,7 @@ development phases are recorded in the
 
 Remaining real-hardware verification, open decisions, and deferred
 refactoring are tracked as
-[issues](https://github.com/fukuyori/ghostty/issues).
+[issues](https://github.com/fukuyori/gooztty/issues).
 
 Configuration, default keybindings, diagnostics, and known limitations are in
 the [user guide](docs/windows.md); implemented items and remaining work are in
@@ -206,7 +206,7 @@ on Windows. As of `1.4.1-windows.3`, 155 of the 214 upstream options (72%,
 Notable gaps:
 
 - Not implemented: custom shaders
-  ([#14](https://github.com/fukuyori/ghostty/issues/14)), `undo-timeout`,
+  ([#14](https://github.com/fukuyori/gooztty/issues/14)), `undo-timeout`,
   `window-step-resize`, `window-colorspace`, `window-title-font-family` and
   the quick terminal animation.
 - Partial: there is no selection clipboard for `copy-on-select = primary` or
