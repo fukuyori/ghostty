@@ -5,6 +5,30 @@ evidence for port fixes made on `windows`. Only `windows` edits this file;
 `gooztty` takes it unchanged through merges (see Section 1.2 of the
 [rebranding plan](windows-rebranding-plan.md)). Newest entries come first.
 
+## 2026-12-25: Font grid left when a window closes early (N76, #78)
+
+- A window that closed while its renderer thread still had messages queued kept
+  what those messages owned. A `font_grid` message holds the reference to the
+  old font grid, so the grid stayed until the process ended, and a Debug build
+  stopped with exit code 3 at the `font_grid_set` assertion in `App.zig`. It
+  happened on a monitor with another DPI, where the grid is replaced during
+  startup, and right after font size changes.
+- Confirmed with a temporary log before the change: closed at once on the 150%
+  monitor, 10 of 10 runs left one `font_grid` message and two grids; closed
+  after two seconds, or at once on the 96 DPI primary monitor, none did.
+- The renderer thread now frees the messages left in its mailbox before it
+  destroys the mailbox, as the IO thread already did. `change_config` and the
+  search results had the same gap, found by reading the code.
+- `scripts/test-windows-early-close.ps1` closes a window at once on every
+  monitor and right after font size changes, 10 times each. Before the change
+  14 of 50 runs failed on a Debug build (10 at 144 DPI, 4 after font size
+  changes); after it 50 of 50 passed on Debug and on Release builds.
+- `scripts/test-windows-window-state.ps1` passed on both builds;
+  `scripts/test-windows-window-position.ps1` and
+  `scripts/test-windows-lifetime.ps1` passed on Debug.
+- Full tests: 4,582 passed, 94 skipped. Win32 tests with hooks: 213 passed, one
+  skipped.
+
 ## 2026-12-24: Window size on scaled monitors (N75)
 
 - With `window-width` and `window-height` set, a window on a monitor at 150%

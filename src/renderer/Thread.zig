@@ -203,6 +203,10 @@ pub fn deinit(self: *Thread) void {
         self.compression.deinit();
     self.loop.deinit();
 
+    // The thread may have stopped with messages left in its mailbox. Free
+    // what they own, such as the reference to a font grid being replaced.
+    while (self.mailbox.pop(global.io())) |msg| msg.deinit();
+
     // Nothing can possibly access the mailbox anymore, destroy it.
     self.mailbox.destroy(self.alloc);
 }
