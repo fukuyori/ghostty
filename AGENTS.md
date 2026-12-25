@@ -84,6 +84,9 @@ the ones it refers to.
 - **GPU recovery and power resume:** add `-TestGpuRecovery` and
   `-TestPowerResume`, and point `-Executable` at a `-TestHooks` build.
 - **Endurance:** `.\scripts\test-windows-soak.ps1 -Iterations 20`.
+- **Early close:** `.\scripts\test-windows-early-close.ps1 -Executable <exe>`
+  closes windows at once on each monitor and right after font size changes.
+  Use a Debug build; only that detects font data that is not released.
 - **Windows shell integration:** `.\scripts\test-windows-shell.ps1` records
   manual Alt+Tab, taskbar, and snap results.
 - **Startup diagnostics:** `.\scripts\run-windows-diagnostics.ps1` captures
