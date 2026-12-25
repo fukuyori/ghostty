@@ -65,6 +65,34 @@ See the [changelog](windows-changelog.md#141-windows3) for the commits and the
 Each change was checked on Debug builds of `windows` and `gooztty`; the
 [roadmap](windows-roadmap.md) lists the results under the 2026-12 plan.
 
+Acceptance of the fixed candidate `5f939c360` (ledger
+`docs/windows-december-candidate-5f939c3.json`), unsigned Release SHA-256
+`A3C9B24A4A8230BAB51DEDF9B47F3199F3F3051F0499E034681A61E383EA0A8E`:
+
+- Full Zig suite: 4,580 passed, 94 skipped. `test-lib-vt`: 7,514 passed, 68
+  skipped. Hook Win32 tests: 213 passed, one skipped.
+- GUI scripts: 24 of 24 runs passed. The IPC lifecycle cases ran on a Debug
+  build of the same source, because the owner's running Gooztty held the
+  endpoint.
+- High contrast, and a theme change while no window was open, passed.
+- Owner checks on 2026-12-24: keyboard, Japanese IME, pane rearranging, link
+  previews and a monitor at 150%, no problems.
+- 180-minute soak on 2026-12-25: 1734 of 1734 runs passed, each with a
+  graceful exit, and no candidate process was left.
+
+Distribution checks of the artifacts the owner built with `-Sign` on
+2026-12-25 (ledger `docs/windows-december-n67-artifacts.json`):
+
+- The release tree matches the candidate in all 28 files.
+- `gooztty-1.4.1-windows.3-x64-setup.exe` (SHA-256
+  `6923B1ECD4C1668A9E33D240223ACF45FFD900C01D43625E99C4C0EBE379B010`): the
+  installer and the executable staged for it are signed (`Valid`,
+  timestamped); the other staged files match the release tree.
+- `gooztty-1.4.1-windows.3-x64-portable.zip` (SHA-256
+  `D6EA4DDD52D410D2A5FD3FFFF99105F2DF6E108727AB7F669DBAE0B7E0468742`): 30
+  files under one folder. Apart from the signed executable and the added
+  `LICENSE` and third-party notices, it matches the release tree.
+
 ### Known Issues
 
 - The known limitations are in the [user guide](windows.md#known-limitations).

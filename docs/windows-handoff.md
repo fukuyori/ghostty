@@ -5,7 +5,8 @@
   the three synchronizations, the fixed candidate of `1.4.1-windows.2` and
   the work waiting on `windows` (Section 5); 2026-12-24, with the candidate
   of `1.4.1-windows.3` and the remaining release work ("Next step");
-  2026-12-25, with the result of the soak (N66)
+  2026-12-25, with the results of the soak (N66)
+  and of the signed artifacts (N67)
 - Audience: whoever continues this work, people or coding agents
 - Read with: [`AGENTS.md`](../AGENTS.md) (rules and commands), the
   [roadmap](windows-roadmap.md) (status and open work), the
@@ -220,8 +221,8 @@ comments on those issues.
 
 Done: P0 to P8 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
 `fad902850`. The second release candidate, `1.4.1-windows.3`, is fixed at
-`5f939c360` (N64); later commits on `gooztty` must not change a source of the
-executable before N67, or N64 to N66 start again.
+`5f939c360` (N64); the signed artifacts were built from it. Commits that change
+a source of the executable wait until the release is tagged.
 
 | Candidate build (unsigned, main checkout) | SHA-256 |
 |---|---|
@@ -239,21 +240,16 @@ closes while its font changes, comes after this release.
 N65 is complete on this candidate (2026-12-24): 24 of 24 GUI runs, the full,
 `lib-vt` and Win32 tests, high contrast, a theme change without a window, and
 the owner's physical operation, all recorded in the roadmap. The remaining
-work starts at item 2:
+work starts at item 3:
 
 1. **N66 (tque #1654), the 180-minute soak, is done** (2026-12-25): 1734 of
    1734 runs passed, each with a graceful exit, no candidate process was left
    and the hash above is unchanged. The result is in the ledger.
-2. **N67 (tque #1655), acceptance of the signed artifacts.**
-   - `zig-out\release` still holds `1.4.1-windows.2`. Before the owner packages,
-     rebuild it with `.\scripts\build-release.ps1` and compare it with the
-     candidate: 28 files, no difference. The packaging scripts stop on a
-     version that does not match `dist\windows\version.txt`.
-   - The owner runs `.\scripts\build-installer.ps1 -Sign` and
-     `.\scripts\build-zip.ps1 -Sign`.
-   - Check the files, hashes, signatures and versions without running the
-     installer, and record them as in the
-     [N59 ledger](windows-december-n59-artifacts.json).
+2. **N67 (tque #1655), acceptance of the signed artifacts, is done**
+   (2026-12-25). `zig-out\release` was rebuilt and matches the candidate in all
+   28 files; the installer and ZIP the owner built are signed and match it
+   ([ledger](windows-december-n67-artifacts.json)). Do not rebuild them: the
+   ledger and the release notes hold their hashes.
 3. **Tag and release `v1.4.1-windows.3`** only when the owner asks for it.
 4. **N76 (tque #3840)**, after the release, on `windows` first.
 5. **N60 (tque #1657)**, the report that closes the plan.

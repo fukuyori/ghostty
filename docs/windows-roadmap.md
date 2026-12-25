@@ -3062,3 +3062,5 @@ N71 (2026-12-24): appending the output of command line actions keeps the existin
 2026-12 plan, P9, N65 (2026-12-24), physical operation of the candidate `5f939c360` by the owner: asked to try keyboard input, Japanese IME, pane rearranging, a split after a click, link previews, and the last two pointer operations on the 150% monitor; the owner reported no problems. With `initial-window = false` and no window open, the Windows app mode was changed from dark to light; the next window opened with the light theme, and the process exited with code 0. N65 is complete.
 
 2026-12 plan, P9, N66 (2026-12-25), 180-minute soak on the candidate `5f939c360`: 1734 of 1734 runs passed, each with a graceful exit, no candidate process was left, and the hash of the executable is unchanged (`zig-out/logs/n66-soak-5f939c3.json`). N66 is complete.
+
+2026-12 plan, P9, N67 (2026-12-25): signed installer and ZIP of `1.4.1-windows.3` built by the owner; signatures valid and timestamped, contents match the candidate `5f939c360` ([ledger](windows-december-n67-artifacts.json)). N67 is complete.

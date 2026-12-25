@@ -1,0 +1,72 @@
+{
+  "Recorded": "2026-12-25",
+  "Task": "N67 (tque #1655), signed artifact acceptance of 1.4.1-windows.3",
+  "Status": "Artifacts built by the owner in the main checkout and verified against the candidate 5f939c360",
+  "Candidate": {
+    "Commit": "5f939c360",
+    "Ledger": "docs/windows-december-candidate-5f939c3.json",
+    "Version": "1.4.1-windows.3"
+  },
+  "BuildSource": {
+    "Checkout": "main checkout (D:/home/source/zig/ghostty)",
+    "Branch": "gooztty",
+    "Commit": "ffd96f357",
+    "ChangesSinceCandidate": "Documentation only (six files under docs)"
+  },
+  "ReleaseBuild": {
+    "BuiltBy": "agent",
+    "Command": "scripts/build-release.ps1 (Zig 0.17.0 first on PATH, ZIG_GLOBAL_CACHE_DIR=zig-out/n50-cache, ZIG_LOCAL_PKG_DIR=zig-out/n50-pkg-gooztty)",
+    "Log": "zig-out/logs/n67-release-build.log",
+    "Prefix": "zig-out/release",
+    "Files": 28,
+    "DifferencesFromCandidate": 0,
+    "ExecutableBytes": 27235840,
+    "ExecutableSha256": "A3C9B24A4A8230BAB51DEDF9B47F3199F3F3051F0499E034681A61E383EA0A8E",
+    "FileVersion": "1.4.1-windows.3",
+    "NumericVersion": "1.4.1.3",
+    "UnsignedAfterBuild": true,
+    "ThirdPartyNoticesCheck": "scripts/update-third-party-notices.ps1 -Check: up to date"
+  },
+  "Installer": {
+    "BuiltBy": "owner",
+    "Command": "scripts/build-installer.ps1 -Sign",
+    "File": "zig-out/installer/gooztty-1.4.1-windows.3-x64-setup.exe",
+    "Built": "2026-12-25T14:38:58+09:00",
+    "Bytes": 18059240,
+    "Sha256": "6923B1ECD4C1668A9E33D240223ACF45FFD900C01D43625E99C4C0EBE379B010",
+    "Signature": "Valid",
+    "Timestamped": true,
+    "FileVersion": "1.4.1-windows.3",
+    "NumericVersion": "1.4.1.3",
+    "StagedFiles": "15 files; only bin/gooztty.exe differs from the release build, by its signature",
+    "StagedExecutableSha256": "7054728EBB512E41F2C9C1541BF2DCEA25C5BFEE50FB13D6AD8701F19138E63A",
+    "Uninstaller": "Configured to be signed during compilation (SignedUninstaller=yes with the same sign tool); its signature was not read, because the installer was not run",
+    "Note": "Not run by the agent"
+  },
+  "PortableZip": {
+    "BuiltBy": "owner",
+    "Command": "scripts/build-zip.ps1 -Sign",
+    "File": "zig-out/zip/gooztty-1.4.1-windows.3-x64-portable.zip",
+    "Built": "2026-12-25T14:39:10+09:00",
+    "Bytes": 18348920,
+    "Sha256": "D6EA4DDD52D410D2A5FD3FFFF99105F2DF6E108727AB7F669DBAE0B7E0468742",
+    "TopFolder": "gooztty-1.4.1-windows.3-x64-portable",
+    "Files": 30,
+    "DifferencesFromRelease": "bin/gooztty.exe (signed) and the added LICENSE and THIRD-PARTY-NOTICES.md; the other 27 files are identical",
+    "LicenseMatches": "LICENSE",
+    "ThirdPartyNoticesMatches": "dist/windows/THIRD-PARTY-NOTICES.md",
+    "SignedExecutable": {
+      "Bytes": 27246960,
+      "Sha256": "9AEFCD2C5B1FD83D2499EB1E0A6532B0C86F697969972C8A40F2FF32F720827E",
+      "Signature": "Valid",
+      "Timestamped": true,
+      "DifferenceFromUnsigned": "Within the unsigned length only the PE checksum (0xD0-0xD3) and the security directory entry (0x121-0x125) differ; 11,120 signature bytes are appended",
+      "VersionOutput": "Gooztty 1.4.1-windows.3",
+      "Commands": "--version and +list-keybinds --default exit 0"
+    },
+    "OtherBinSignatures": "conpty.dll and OpenConsole.exe Valid, unchanged from the release build"
+  },
+  "NotIncluded": [
+    "tag, GitHub release and publication"
+  ]
+}
