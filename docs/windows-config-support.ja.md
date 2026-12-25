@@ -53,7 +53,7 @@ upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
 | `adjust-icon-height` | フォント | ○ | Nerd Font アイコンの最大の高さの調整値。 |
 | `grapheme-width-method` | ターミナル | ○ | 書記素クラスタのセル幅の算出方法（`unicode` または `legacy`）。 |
 | `freetype-load-flags` | フォント | ○ | ヒンティング、オートヒント、モノクロ描画など、FreeType のグリフ読み込みフラグ。 |
-| `theme` | 色 | ◎ | 名前またはパスで読み込むカラーテーマ（ライト／ダークモード別の指定も可）。 |
+| `theme` | 色 | ◎ | 名前またはパスで読み込むカラーテーマ（ライト／ダークモード別の指定も可）。`1.4.1-windows.2` からテーマは同梱していない。[Themes](windows.md#themes)を参照。 |
 | `background` | 色 | ◎ | ウィンドウの背景色。 |
 | `foreground` | 色 | ○ | ウィンドウの前景色（文字色）。 |
 | `background-image` | 背景 | ○ | ターミナルの背景に表示する PNG または JPEG 画像のパス。 |
@@ -180,7 +180,7 @@ upstream の Ghostty の全設定項目(`src/config/Config.zig`)について、
 | `command-palette-entry` | コマンドパレット | ◎ | コマンドパレットに追加する独自項目(タイトル、アクション、任意の説明)。 |
 | `osc-color-report-format` | ターミナル | ○ | OSC 4/10/11 の色問い合わせに返す形式(`16-bit`、`8-bit`、`none`)。 |
 | `vt-kam-allowed` | ターミナル | ○ | プログラムが KAM(ANSI モード 2)でキーボード入力を無効化することを許可するかどうか。 |
-| `vt-window-resize-allowed` | ターミナル | ◎ | プログラムが xterm の `CSI 8 ; rows ; columns t` シーケンスでウィンドウサイズを変更することを許可するかどうか。 |
+| `vt-window-resize-allowed` | ターミナル | ◎ | プログラムが xterm の `CSI 8 ; rows ; columns t` シーケンスや、DECCOLM（DEC モード 3、80 桁または 132 桁）でウィンドウサイズを変更することを許可するかどうか。 |
 | `vt-xt-checksum-report` | ターミナル | ○ | プログラムが DECRQCRA で画面領域のチェックサムを要求することを許可するかどうか。 |
 | `vt-xt-checksum-extension` | ターミナル | ○ | リセット後の DECRQCRA チェックサムの計算方法(xterm の `checksumExtension` 相当)。 |
 | `custom-shader` | 描画 | ✕ | 既定のシェーダーの後に実行する、Shadertoy 互換の GLSL シェーダーのパス。 |

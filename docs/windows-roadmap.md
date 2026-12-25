@@ -1,7 +1,7 @@
 # Ghostty Windows Production-Readiness Roadmap
 
-- Last updated: 2026-11-01
-- Current state: `1.4.1-windows.1`, based on upstream 1.4.1 with Zig 0.17, was released on 2026-11-01 after the November acceptance (N06, N11, N13, N18); the rename is complete. Open work is listed in Section 7, and [`windows-handoff.md`](windows-handoff.md) summarizes how to continue
+- Last updated: 2026-12-25
+- Current state: `1.4.1-windows.3`, based on upstream `d898337d1` (`1.4.1-dev`) with Zig 0.17.0, was released on 2026-12-25. The plan started in 2026-12 is complete; see its [report](windows-december-report.md). Open work is listed in Section 7, and [`windows-handoff.md`](windows-handoff.md) summarizes how to continue
 - Target branch: `gooztty` (maintained there since the 2026-10-25 cutover; see Section 2)
 - Baseline commit: `132a5d078` (`docs: add Windows implementation roadmap`)
 - Phase breakdown basis: the six phases agreed in the conversation as of 2026-09-14
@@ -47,7 +47,7 @@ order, or status changes.
 
 | Remote | Purpose | push |
 |---|---|---|
-| `origin` (`fukuyori/ghostty`; the name is kept for now) | Keep upstream history on `main`; maintain the Windows port on `windows`; develop and publish Gooztty on `gooztty`, the default branch since 2026-10-25. Pull requests are not used; their creation is limited to collaborators | Enabled |
+| `origin` (`fukuyori/gooztty`; named `fukuyori/ghostty` until 2026-12-25) | Keep upstream history on `main`; maintain the Windows port on `windows`; develop and publish Gooztty on `gooztty`, the default branch since 2026-10-25. Pull requests are not used; their creation is limited to collaborators | Enabled |
 | `upstream` (`ghostty-org/ghostty`) | Source for continuous merges from the official build | Disabled |
 | `mattn` (`mattn/ghostty`) | Reference for the earlier Windows implementation | Disabled |
 
@@ -174,7 +174,9 @@ and the release notes. The signed installer is available on
 This preview retains the current product name;
 rebranding remains tracked separately in [#31](https://github.com/fukuyori/gooztty/issues/31).
 
-The latest Windows preview is `1.3.2-windows.16` (tag `v1.3.2-windows.16`),
+The latest preview is `1.4.1-windows.3` (tag `v1.4.1-windows.3`); the
+[release notes](windows-release-notes.md) cover every version. The last
+preview under the name Ghostty is `1.3.2-windows.16` (tag `v1.3.2-windows.16`),
 including F4-F8 and the #48 IME correction before the Gooztty rename, for the
 owner-run release after F8 (Section 7 step 7). See the
 [release notes](windows-release-notes.md#132-windows16).
@@ -1454,7 +1456,7 @@ scope must be reassessed after F1-F8; they are not part of Phase 7 completion.
 
 ## 7. Next Steps
 
-### November 2026 plan
+### Plan started in 2026-11 (completed)
 
 The [November work plan, revision 3](windows-plan-2026-11.md) has seven
 phases: baseline, Zig 0.17 migration at `3d07ef9e2`, synchronization through
@@ -1462,28 +1464,29 @@ phases: baseline, Zig 0.17 migration at `3d07ef9e2`, synchronization through
 integration audit, acceptance/endurance, and month-end reporting. Each
 integration stage flows through `main` → `windows` → `gooztty` with checks.
 After the 2026-11-01 revision (plan Section 10), the November work items are
-tracked under `Gooztty > 2026-11` in tque. All technical items are complete
-and `1.4.1-windows.1` was released on 2026-11-01; the month-end report (N14)
-remains, and N22 (#73), N23 (#72) and N26 (#74) are December candidates. This calendar takes precedence
-over the suggested order below; it does not change implementation or
-verification status. Upstream Test CI is not Windows GUI acceptance.
+tracked under `Gooztty > 2026-11` in tque. The plan is complete:
+`1.4.1-windows.1` was released on 2026-11-01, and the
+[report](windows-november-report.md) lists every task. Upstream Test CI is
+not Windows GUI acceptance.
 
-### After 1.4.1-windows.1
+### After 1.4.1-windows.3
 
-The rename schedule below is complete: `1.3.2-windows.17`, the first version
-under the name Gooztty, was built on 2026-10-25 and the rename
-([#31](https://github.com/fukuyori/gooztty/issues/31)) is closed.
-`1.4.1-windows.1` followed on 2026-11-01. Open work is tracked as
-[issues](https://github.com/fukuyori/gooztty/issues); in suggested order:
+The [plan started in 2026-12](windows-plan-2026-12.md) is complete, with
+`1.4.1-windows.2` and `1.4.1-windows.3` released; its
+[report](windows-december-report.md) lists every task. There is no plan for
+the next version yet. It already has one fix, N76 (#78). Open work is tracked
+as [issues](https://github.com/fukuyori/gooztty/issues):
 
 | Work | Issue | Notes |
 |---|---|---|
-| Window stays transparent after GPU TDR recovery until the pointer moves over it | [#74](https://github.com/fukuyori/gooztty/issues/74) | Fixed for `1.4.1-windows.3` (N26, `a43e6a78b`) |
-| `validate-config` fails with `FileTooBig` when stdout is a pipe | [#73](https://github.com/fukuyori/gooztty/issues/73) | Fixed for `1.4.1-windows.3` (N22, `12ebf8358`) |
-| `+ssh` opens the session in a new console window | [#72](https://github.com/fukuyori/gooztty/issues/72) | Documented as a known limitation with plain `ssh` use (N08, option 3); attaching to the parent console or a console helper executable remain for a later fix |
-| Intermittent parity and scrollbar timeouts | [#69](https://github.com/fukuyori/gooztty/issues/69) | Parity now requires an explicit executable (N01) |
-| Configuration options not implemented on Windows | #51-#65 | #52 (light/dark mode) and #57 (font size inheritance) implemented on 2026-11-01; see [configuration support](windows-config-support.md) |
-| Other limitations and design questions | #11, #13, #14, #18, #25-#30, #44, #66 | |
+| "Notify on Next Command Finish" in the context menu | [#77](https://github.com/fukuyori/gooztty/issues/77) | Small; the notification itself exists (F8) |
+| `+ssh` opens the session in a new console window | [#72](https://github.com/fukuyori/gooztty/issues/72) | Documented as a known limitation with plain `ssh` use (N08); attaching to the parent console or a console helper executable remain |
+| Moving panes between tabs and windows, and undo | [#75](https://github.com/fukuyori/gooztty/issues/75), [#64](https://github.com/fukuyori/gooztty/issues/64) | Share the history and lifetime of panes. Rearranging within a tab is done (#62) |
+| Remainders of partly done issues | [#25](https://github.com/fukuyori/gooztty/issues/25), [#51](https://github.com/fukuyori/gooztty/issues/51), [#56](https://github.com/fukuyori/gooztty/issues/56) | Smaller actions and indicators, the bell border, `window-step-resize` |
+| Other configuration options | #54, #58, #59 | See [configuration support](windows-config-support.md) |
+| Test reliability | [#66](https://github.com/fukuyori/gooztty/issues/66), [#69](https://github.com/fukuyori/gooztty/issues/69) | N69 and N70 fixed causes in the scripts; both issues stay open |
+| Other limitations and design questions | #11, #13, #14, #18, #26, #28, #29, #44 | |
+| Kitty drag and drop (OSC 72) | N55 | Starts after upstream connects it to the shared application layer |
 
 [`windows-handoff.md`](windows-handoff.md) summarizes the current state,
 procedures and known pitfalls for whoever continues the work.
@@ -2803,6 +2806,8 @@ pass. The partial IME commit correction (#48) has its own verification row.
 | Release | `1.3.2-windows.14` | Source: `v1.3.2-windows.14` (`cdfeab50c`) for Win32 input mode (#43). Source verification passed targeted/libghostty-vt/full tests and physical input through bundled and OS ConPTY. ReleaseFast passed 128/128 steps and reports `1.3.2-windows.14`, numeric `1.3.2.14`, x64 WindowsGui, ReleaseFast. CLI checks exited 0. The staged executable and installer signatures are Valid and timestamped; the uninstaller was signed during compilation. The published installer was downloaded again with matching size and SHA-256 and a Valid timestamped signature. The owner confirmed installation, upgrade, installed-runtime execution, and uninstallation on real hardware |
 | Release | `1.3.2-windows.15` | Final full Zig suite: 4040 passed, 62 skipped, 91/91 steps, exit 0. ReleaseFast build passed 128/128 steps; unsigned distribution passed CLI, hook rejection, window-state/palette, parity, modal/config-diagnostic/context-menu checks and 20/20 soak. Local staged executable and installer signatures were Valid and timestamped; signed CLI and hook rejection passed. Owner confirmed upgrade, uninstall/install, terminal display, keyboard, mouse and Japanese IME. #48 was present in this build; the subsequent correction is recorded in the separate input row. See the release notes for capture limitations and evidence |
 | Release | `1.4.1-windows.1` | Source: `v1.4.1-windows.1` (`a993a4ef8`); candidate `dfe142a76`, distribution built at `badab046a` with no `src` change. Full Zig suite 4262 passed, 67 skipped; hook Win32 tests 200 with one skipped; window-state, controlled GPU/power recovery, parity, config diagnostics 8/8, 37 lifecycle cases and IME verification 7/7 passed. 180-minute soak 1803/1803. Real `dxcap -forcetdr` recovery passed with delayed redraw (#74). Release tree identical to the candidate; installer, installed executable and uninstaller signatures Valid and timestamped; the published asset hashes match; owner upgrade, uninstall and new install. See the release notes and the [N18 ledger](windows-november-n18-artifacts.json) |
+| Release | `1.4.1-windows.2` | Source: `v1.4.1-windows.2` (`70a82d8b0`); candidate `391ad3016`. Full Zig suite 4562 passed, 94 skipped; `test-lib-vt` 7514 passed, 68 skipped; hook Win32 tests 197 with one skipped. GUI checks passed; four IPC lifecycle cases ran on a Debug build. Owner checks passed. 180-minute soak 1764/1764. Release tree identical to the candidate; signatures Valid and timestamped. See the [candidate](windows-december-candidate-391ad30.json) and [artifact](windows-december-n59-artifacts.json) ledgers |
+| Release | `1.4.1-windows.3` | Source: `v1.4.1-windows.3` (`36a996956`); candidate `5f939c360`. Full Zig suite 4580 passed, 94 skipped; `test-lib-vt` 7514 passed, 68 skipped; hook Win32 tests 213 with one skipped. GUI scripts 24/24; IPC lifecycle cases ran on a Debug build. High contrast and owner checks passed. 180-minute soak 1734/1734. Release tree identical to the candidate; signatures Valid and timestamped; the published asset hashes match. See the [candidate](windows-december-candidate-5f939c3.json) and [artifact](windows-december-n67-artifacts.json) ledgers |
 | Fonts | Configured family matching (#1) | 2026-09-28: missing-family warnings reached diagnostic stderr; English family names, localized Yu Gothic records, typographic family records, full-name rejection, and agreement between `+list-fonts --family` and configured discovery were measured. The Windows guide documents exact-name checking. No code change was required |
 | Fonts | Configured style selection (#2) | 2026-09-28: targeted Windows tests selected Arial Regular/Bold/Italic/Bold Italic and rejected a missing explicit style; Moralerspace Neon selected separate Regular/Bold files and synthesized missing italic styles. Captured Latin and Japanese output showed the four distinct styles without missing glyphs or visible cell overflow. System fallback remains unchanged |
 | Fonts | Fallback size adjustment (#3) | 2026-09-28: Cascadia Code NF with automatic/explicit BIZ UDGothic passed at 12/16/24 pt and 96/120/144/192 DPI; Noto Sans JP passed at 16 pt and 96 DPI. Moralerspace Neon supplied the real primary `ic_width` glyph `水` while missing `龘` exercised a separate `微軟正黑體` fallback. Two-cell placement, baseline, and clipping were normal. The configured/fallback size asymmetry remains the upstream `.none`/`.ic_width` behavior, so no code or setting was added |
@@ -2828,7 +2833,7 @@ pass. The partial IME commit correction (#48) has its own verification row.
 | Rendering | D3D11 display | Verified |
 | Rendering | Copied IOCP wakeups and full renderer mailbox | 2026-09-17: old preview reproduced a focus hang after 70 spaced output batches; fixed Debug test build passed output, split/focus/close, subsequent input, screenshot inspection, and clean exit. Win32 tests: 144 passed, 1 skipped; ordinary window regression: 20/20 clean exits |
 | Rendering | Frame permit before health publication (#38) | 2026-09-28: Windows/D3D11 `frameCompleted` releases the swap-chain frame before a potentially blocking health notification; non-Windows platforms retain upstream ordering for callback-lifetime safety. Renderer-targeted tests passed. A test-hook Debug build completed five recovery cycles plus one cycle after two injected failures, preserving the terminal session and exiting normally. The exact full-mailbox stall was not injected; a possible `draw_mutex` interaction remains a separate investigation |
-| Rendering | GPU resource recreation | 100 consecutive controlled recreations and finite retries automatically verified with the Release build, real failure not verified |
+| Rendering | GPU resource recreation | 100 consecutive controlled recreations and finite retries automatically verified with the Release build. Recovery from a real GPU timeout (`dxcap -forcetdr`) passed for `1.4.1-windows.1` (N13); the delayed redraw it found (#74) is fixed in `1.4.1-windows.3` |
 | Rendering | Background transparency | Verified |
 | Rendering | Variable blur | On hold |
 | Window | Multiple windows | Create, move, cycle, hide-all/restore, individual close, and close-all automatically verified with the Release build |
@@ -2885,6 +2890,10 @@ git diff --check
   establish them. Never distribute a hook build.
 - Window lifecycle changes are verified for leftover processes and exit
   codes.
+- For changes to closing windows, the renderer thread's messages or font
+  changes, also run
+  `./scripts/test-windows-early-close.ps1 -Executable <debug-build>`. Only a
+  Debug build detects font data that is not released.
 - For creation rollback or IPC request lifetime changes, build with
   `-Dwin32-test-hooks=true --prefix zig-out/lifecycle-hooks` and run
   `./scripts/test-windows-lifecycle.ps1`. It enables the lifecycle environment
@@ -3066,3 +3075,5 @@ N71 (2026-12-24): appending the output of command line actions keeps the existin
 2026-12 plan, P9, N67 (2026-12-25): signed installer and ZIP of `1.4.1-windows.3` built by the owner; signatures valid and timestamped, contents match the candidate `5f939c360` ([ledger](windows-december-n67-artifacts.json)). N67 is complete.
 
 2026-12 plan, P9, N76 (#78, 2026-12-25): messages left when a window closes early are freed, among them the old font grid; Windows `a0b746ad5`, Gooztty `43c39d3e3`. `scripts/test-windows-early-close.ps1` failed 14 of 50 runs on a Debug build before the change. After it 50 of 50 passed on Debug builds of both branches and on a Release build of Windows, and `scripts/test-windows-window-state.ps1` passed on the same builds. Full Zig tests on both: 4,582 passed, 94 skipped; Win32 hook tests on Windows: 213 passed, one skipped. The change is not in `1.4.1-windows.3`.
+
+2026-12 plan, P10, N60 (2026-12-25): the [report](windows-december-report.md) closes the plan.

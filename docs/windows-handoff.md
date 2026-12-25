@@ -4,10 +4,10 @@
 - Updated: 2026-12-05, with the plan started in 2026-12; 2026-12-23, with
   the three synchronizations, the fixed candidate of `1.4.1-windows.2` and
   the work waiting on `windows` (Section 5); 2026-12-24, with the candidate
-  of `1.4.1-windows.3` and the remaining release work ("Next step");
+  of `1.4.1-windows.3`;
   2026-12-25, with the results of the soak (N66)
-  and of the signed artifacts (N67), the release of `1.4.1-windows.3` and the
-  new repository name
+  and of the signed artifacts (N67), the release of `1.4.1-windows.3`, the
+  new repository name and the end of the plan (N60)
 - Audience: whoever continues this work, people or coding agents
 - Read with: [`AGENTS.md`](../AGENTS.md) (rules and commands), the
   [roadmap](windows-roadmap.md) (status and open work), the
@@ -159,12 +159,10 @@ them run an old build (see #69).
 
 ## 5. Open Work
 
-State on 2026-12-25. Start with "Next step" below.
-The [plan started in 2026-12](windows-plan-2026-12.md) (in
-Japanese) sets the scope, phases and order; tque holds it under
-`Gooztty > 2026-12` (#1616). The `Next` and `Current` groups from the 2026-11 plan were
-deleted by the owner on 2026-12-05. The stage and task added on 2026-12-23
-are P2b (#3624) and N68 (#3625).
+State on 2026-12-25. The [plan started in 2026-12](windows-plan-2026-12.md) (in
+Japanese) is complete; its [report](windows-december-report.md) has the
+outcome, every task and what remains. The sections below keep what the next
+plan needs. Start with "Next step".
 
 ### Upstream synchronization
 
@@ -221,44 +219,35 @@ comments on those issues.
 
 ### Next step
 
-Done: P0 to P8 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`a0b746ad5`. The second release candidate, `1.4.1-windows.3`, is fixed at
-`5f939c360` (N64); the signed artifacts were built from it.
+There is no plan for the next version yet; the owner decides its scope. The
+[roadmap](windows-roadmap.md), Section 7, lists the open work.
+
+- `main` is at `d898337d1` (D3) and `windows` at `a0b746ad5`. On 2026-12-25
+  upstream was two commits further, neither of them code, without a new
+  release.
+- The fix of N76 (#78) is merged and waits for the next version. The changelog
+  has it under "Unreleased"; `dist/windows/version.txt` still holds the
+  released `1.4.1-windows.3`.
+- Ask the owner about a defect found while a candidate is checked before the
+  candidate is fixed. N76 was put off without asking.
 
 | Candidate build (unsigned, main checkout) | SHA-256 |
 |---|---|
 | `zig-out\n64-candidate-normal\bin\gooztty.exe` | `A3C9B24A4A8230BAB51DEDF9B47F3199F3F3051F0499E034681A61E383EA0A8E` |
 | `zig-out\n64-candidate-hooks\bin\gooztty.exe` | `9BB32FE7177E0778BFD3CBE21FC45F5A4BFA7A318E0812BAD4B90B0276CB153A` |
 
-The [ledger](windows-december-candidate-5f939c3.json) has the rest. Do not
-rebuild into these directories. The first candidate, `1.4.1-windows.2`, was
-fixed at `391ad3016` ([ledger](windows-december-candidate-391ad30.json)).
+These are the builds of `1.4.1-windows.3`
+([ledger](windows-december-candidate-5f939c3.json)); do not rebuild into these
+directories. The signed artifacts are in `zig-out\installer` and `zig-out\zip`
+([ledger](windows-december-n67-artifacts.json)).
 
-A first candidate at `846adb1f7` was dropped because of N75 (window size on
-scaled monitors, tque #3839). N76 (tque #3840), a Debug assertion when a window
-closes while its font changes, was fixed after this release.
+### Finished tasks and what they taught
 
-N65 is complete on this candidate (2026-12-24): 24 of 24 GUI runs, the full,
-`lib-vt` and Win32 tests, high contrast, a theme change without a window, and
-the owner's physical operation, all recorded in the roadmap. The remaining
-work starts at item 5:
-
-1. **N66 (tque #1654), the 180-minute soak, is done** (2026-12-25): 1734 of
-   1734 runs passed, each with a graceful exit, no candidate process was left
-   and the hash above is unchanged. The result is in the ledger.
-2. **N67 (tque #1655), acceptance of the signed artifacts, is done**
-   (2026-12-25). `zig-out\release` was rebuilt and matches the candidate in all
-   28 files; the installer and ZIP the owner built are signed and match it
-   ([ledger](windows-december-n67-artifacts.json)). Do not rebuild them: the
-   ledger and the release notes hold their hashes.
-3. **The release of `1.4.1-windows.3` is done** (2026-12-25): tagged at
-   `36a996956`, with the installer and ZIP of N67 attached.
-4. **N76 (tque #3840, #78) is done** (2026-12-25, `windows` `a0b746ad5`, merged
-   at `43c39d3e3`), for the version after `1.4.1-windows.3`: the renderer thread
-   frees the messages left in its mailbox when a window closes.
-   `scripts\test-windows-early-close.ps1` covers it; only a Debug build detects
-   the defect.
-5. **N60 (tque #1657)**, the report that closes the plan.
+**N76 (tque #3840, #78) is done** (2026-12-25, `windows` `a0b746ad5`, merged at
+`43c39d3e3`), for the version after `1.4.1-windows.3`: the renderer thread frees
+the messages left in its mailbox when a window closes.
+`scripts\test-windows-early-close.ps1` covers it; only a Debug build detects the
+defect.
 
 R1 is finished: N58 and N59 were done on 2026-12-24, and `1.4.1-windows.2` was
 tagged at `70a82d8b0`. The finished tasks of `1.4.1-windows.3` follow.
@@ -457,7 +446,7 @@ Worktrees under `.worktrees` (do not reset or clean them without the owner):
 
 | Worktree | Use |
 |---|---|
-| `windows-nov` | `windows` branch, at `fad902850`; work for `windows` happens here |
+| `windows-nov` | `windows` branch, at `a0b746ad5`; work for `windows` happens here |
 | `n51-d1-opengl` | Detached at `500e73182`; the D1 OpenGL build used for comparison in N51, evidence only |
 | `main-nov` | `main` branch, at `d898337d1` (D3); the next synchronization starts here |
 | `upstream-preflight-d1/d2/d3` | Detached at the three fixed points of the 2026-12 plan; N48 evidence only |
@@ -465,8 +454,9 @@ Worktrees under `.worktrees` (do not reset or clean them without the owner):
 | `n17-candidate-0a7cba0` | The first candidate, superseded |
 | `n04-gooztty`, `n05-gooztty`, `n15-gooztty`, `n16-gooztty`, `p0-a`, `upstream-preflight-a/b/c` | 2026-11 plan stage snapshots and fixed points; evidence only |
 
-The published `1.4.1-windows.1` artifacts are in the main checkout's
-`zig-out/installer` and `zig-out/zip`, built from `zig-out/release`.
+The published artifacts from `1.4.1-windows.1` on are in the main checkout's
+`zig-out/installer` and `zig-out/zip`. `zig-out/release` holds the build of
+`1.4.1-windows.3`.
 
 ## 7. Summary of the 2026-11 Plan
 

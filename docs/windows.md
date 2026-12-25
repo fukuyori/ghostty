@@ -1158,7 +1158,8 @@ OSC 9, OSC 777, and BEL reach Gooztty only through the bundled
 - Restoring from maximized and minimized, the 20-iteration soak baseline,
   controlled recreation of GPU resources with terminal sessions preserved,
   and the controlled resume test are automatically verified. A 180-minute
-  soak and recovery from a real GPU timeout (TDR) were verified for
+  soak was passed by each version from `1.4.1-windows.1` to
+  `1.4.1-windows.3`; recovery from a real GPU timeout (TDR) was verified for
   `1.4.1-windows.1`. Up to `1.4.1-windows.2`, a window without focus stays
   transparent below the title bar after a real GPU recovery until the mouse
   pointer moves over it (#74); later versions redraw it. D3D11
@@ -1196,6 +1197,9 @@ OSC 9, OSC 777, and BEL reach Gooztty only through the bundled
 - Appending the output of a command line action to an existing file, as in
   `gooztty +version >> file`, replaces the existing text in
   `1.4.1-windows.2` and earlier. Write the output to a new file instead.
+- Closing a window right after a font size change, or right after it opened on
+  a monitor with another scale, leaves the old font data in memory until
+  Gooztty exits, in `1.4.1-windows.3` and earlier (#78).
 
 Features that upstream Ghostty has and Gooztty does not yet provide on
 Windows. Each is tracked as an issue and is a gap to close, not a design
@@ -1221,8 +1225,13 @@ decision, unless the issue says otherwise:
   the diagnostic log says so at startup (#14).
 - Support for the kittens (`icat`, `diff`, `themes`, `hints`, `transfer`) is
   undecided (#44).
-- Configuration options that are accepted but have no effect on Windows are
-  listed in [configuration support](windows-config-support.md) (#51, #53-#65).
+- The context menu has no "Notify on Next Command Finish" (#77); the
+  `notify-on-command-finish` settings work.
+- Closed panes, tabs and windows cannot be brought back with undo (#64), and
+  panes cannot be moved to another window or into a new one (#75).
+- Configuration options that have no effect or only part of their effect on
+  Windows are listed in [configuration support](windows-config-support.md)
+  (#51, #54, #56, #58, #59).
 
 Deliberate differences from upstream Ghostty:
 

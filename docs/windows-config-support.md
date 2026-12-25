@@ -180,7 +180,7 @@ recorded. △ and ✕ are also judged from the code.
 | `command-palette-entry` | Command palette | ◎ | Custom entries added to the command palette, each with a title, action, and optional description. |
 | `osc-color-report-format` | Terminal | ○ | Format used to reply to OSC 4/10/11 color queries: `16-bit`, `8-bit`, or `none`. |
 | `vt-kam-allowed` | Terminal | ○ | Whether programs may use KAM (ANSI mode 2) to disable keyboard input. |
-| `vt-window-resize-allowed` | Terminal | ◎ | Whether programs may resize the window with the xterm `CSI 8 ; rows ; columns t` sequence. |
+| `vt-window-resize-allowed` | Terminal | ◎ | Whether programs may resize the window with the xterm `CSI 8 ; rows ; columns t` sequence, or to 80 or 132 columns with DECCOLM (DEC mode 3). |
 | `vt-xt-checksum-report` | Terminal | ○ | Whether programs may request checksums of screen areas with DECRQCRA. |
 | `vt-xt-checksum-extension` | Terminal | ○ | How the DECRQCRA checksum is calculated after a reset, like xterm's `checksumExtension`. |
 | `custom-shader` | Rendering | ✕ | Paths to Shadertoy-compatible GLSL shaders run after the default shaders. |

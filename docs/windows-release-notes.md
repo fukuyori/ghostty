@@ -95,6 +95,10 @@ Distribution checks of the artifacts the owner built with `-Sign` on
 
 ### Known Issues
 
+- Closing a window right after a font size change, or right after it opened on
+  a monitor with another scale, leaves the old font data in memory until
+  Gooztty exits. No abnormal exit was seen on Release builds. Earlier versions
+  should be affected too; it is fixed for the next version (#78).
 - The known limitations are in the [user guide](windows.md#known-limitations).
 
 ## 1.4.1-windows.2
