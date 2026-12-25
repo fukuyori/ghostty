@@ -222,7 +222,7 @@ comments on those issues.
 There is no plan for the next version yet; the owner decides its scope. The
 [roadmap](windows-roadmap.md), Section 7, lists the open work.
 
-- `main` is at `d898337d1` (D3) and `windows` at `a0b746ad5`. On 2026-12-25
+- `main` is at `d898337d1` (D3) and `windows` at `d90bd984c`. On 2026-12-25
   upstream was two commits further, neither of them code, without a new
   release.
 - The fix of N76 (#78) is merged and waits for the next version. The changelog
@@ -446,7 +446,7 @@ Worktrees under `.worktrees` (do not reset or clean them without the owner):
 
 | Worktree | Use |
 |---|---|
-| `windows-nov` | `windows` branch, at `a0b746ad5`; work for `windows` happens here |
+| `windows-nov` | `windows` branch, at `d90bd984c`; work for `windows` happens here |
 | `n51-d1-opengl` | Detached at `500e73182`; the D1 OpenGL build used for comparison in N51, evidence only |
 | `main-nov` | `main` branch, at `d898337d1` (D3); the next synchronization starts here |
 | `upstream-preflight-d1/d2/d3` | Detached at the three fixed points of the 2026-12 plan; N48 evidence only |
