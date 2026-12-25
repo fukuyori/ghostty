@@ -108,8 +108,22 @@
     "Scale150": "window position and size, resize overlay; pointer checks were not possible there because another program covers that monitor with a transparent window",
     "Summary": "zig-out/logs/n65b-20261224-195416/summary.json"
   },
+  "Soak": {
+    "Task": "N66",
+    "Command": "scripts/test-windows-soak.ps1 -Executable zig-out/n64-candidate-normal/bin/gooztty.exe -DurationMinutes 180",
+    "StartedAt": "2026-12-25T08:11:41+09:00",
+    "ElapsedSeconds": 10803,
+    "Completed": true,
+    "TotalRuns": 1734,
+    "PassedRuns": 1734,
+    "FailedRuns": 0,
+    "NonGracefulExits": 0,
+    "LeftoverCandidateProcesses": 0,
+    "ExecutableSha256": "A3C9B24A4A8230BAB51DEDF9B47F3199F3F3051F0499E034681A61E383EA0A8E",
+    "Summary": "zig-out/logs/n66-soak-5f939c3.json",
+    "SummarySha256": "938D88CC587B6A7EF96BF968A67783962C9AB2665098AC8FFEE26A104C789D0A"
+  },
   "NotIncluded": [
-    "180-minute soak: N66",
     "Signed installer and ZIP made by the owner: N67"
   ]
 }

@@ -4,7 +4,8 @@
 - Updated: 2026-12-05, with the plan started in 2026-12; 2026-12-23, with
   the three synchronizations, the fixed candidate of `1.4.1-windows.2` and
   the work waiting on `windows` (Section 5); 2026-12-24, with the candidate
-  of `1.4.1-windows.3` and the remaining release work ("Next step")
+  of `1.4.1-windows.3` and the remaining release work ("Next step");
+  2026-12-25, with the result of the soak (N66)
 - Audience: whoever continues this work, people or coding agents
 - Read with: [`AGENTS.md`](../AGENTS.md) (rules and commands), the
   [roadmap](windows-roadmap.md) (status and open work), the
@@ -155,7 +156,7 @@ them run an old build (see #69).
 
 ## 5. Open Work
 
-State on 2026-12-24. Start with "Next step" below.
+State on 2026-12-25. Start with "Next step" below.
 The [plan started in 2026-12](windows-plan-2026-12.md) (in
 Japanese) sets the scope, phases and order; tque holds it under
 `Gooztty > 2026-12` (#1616). The `Next` and `Current` groups from the 2026-11 plan were
@@ -237,24 +238,12 @@ closes while its font changes, comes after this release.
 
 N65 is complete on this candidate (2026-12-24): 24 of 24 GUI runs, the full,
 `lib-vt` and Win32 tests, high contrast, a theme change without a window, and
-the owner's physical operation, all recorded in the roadmap. What remains, in
-order:
+the owner's physical operation, all recorded in the roadmap. The remaining
+work starts at item 2:
 
-1. **N66 (tque #1654), the 180-minute soak: to be run from the start.** The run
-   started at 20:45 on 2026-12-24 was stopped after about two minutes at the
-   owner's request, with 18 of 18 runs passed; no process was left. It does not
-   count. The owner chooses the time: the screen is in use for three hours, and
-   nobody may touch the mouse or keyboard, lock the machine or let it sleep.
-
-   ```powershell
-   .\scripts\test-windows-soak.ps1 -Executable zig-out\n64-candidate-normal\bin\gooztty.exe -DurationMinutes 180 -SummaryPath zig-out\logs\n66-soak-5f939c3.json
-   ```
-
-   This replaces the summary of the stopped run. Remove `GHOSTTY_*` and
-   `GOOZTTY_*` from the environment first. Accept it when no run failed, no
-   candidate process is left and the hash above is unchanged. Then record it in
-   the ledger, the roadmap, the plan and tque. The first candidate passed 1764
-   of 1764 runs (N58).
+1. **N66 (tque #1654), the 180-minute soak, is done** (2026-12-25): 1734 of
+   1734 runs passed, each with a graceful exit, no candidate process was left
+   and the hash above is unchanged. The result is in the ledger.
 2. **N67 (tque #1655), acceptance of the signed artifacts.**
    - `zig-out\release` still holds `1.4.1-windows.2`. Before the owner packages,
      rebuild it with `.\scripts\build-release.ps1` and compare it with the
