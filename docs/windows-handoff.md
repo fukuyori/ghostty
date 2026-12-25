@@ -6,7 +6,8 @@
   the work waiting on `windows` (Section 5); 2026-12-24, with the candidate
   of `1.4.1-windows.3` and the remaining release work ("Next step");
   2026-12-25, with the results of the soak (N66)
-  and of the signed artifacts (N67)
+  and of the signed artifacts (N67), the release of `1.4.1-windows.3` and the
+  new repository name
 - Audience: whoever continues this work, people or coding agents
 - Read with: [`AGENTS.md`](../AGENTS.md) (rules and commands), the
   [roadmap](windows-roadmap.md) (status and open work), the
@@ -20,9 +21,9 @@ repository and GitHub before relying on any of it.
 
 ## 1. Current State
 
-| Item | State on 2026-12-24 |
+| Item | State on 2026-12-25 |
 |---|---|
-| Product | Gooztty, a native Windows terminal built from Ghostty. `1.3.2-windows.17` is the first version under this name; `1.3.2-windows.16` and earlier used the name Ghostty. The latest tag is `v1.4.1-windows.2` (`70a82d8b0`); `1.4.1-windows.3` is a fixed candidate without a tag (Section 5) |
+| Product | Gooztty, a native Windows terminal built from Ghostty. `1.3.2-windows.17` is the first version under this name; `1.3.2-windows.16` and earlier used the name Ghostty. The latest tag is `v1.4.1-windows.3` (`36a996956`) |
 | Default branch | `gooztty` |
 | `windows` | Windows port in step with upstream; merged into `gooztty` after every change |
 | `main` | Mirror of upstream `ghostty-org/ghostty`; advanced on 2026-12-23 from `fbed180a5` (stage C of the 2026-11 plan) to `d898337d1`, stage D3 and the last of the 2026-12 plan (Section 5) |
@@ -30,7 +31,7 @@ repository and GitHub before relying on any of it.
 | Version | `dist/windows/version.txt` holds `1.4.1-windows.3` on `gooztty`; `windows` keeps the value it had at the cutover |
 | Themes | Not bundled after `1.4.1-windows.1`, following upstream; the release scripts no longer require a `themes` directory. The [user guide](windows.md#themes) tells users where to put theme files |
 | Artifacts | `gooztty-<version>-x64-setup.exe` (Inno Setup) and `gooztty-<version>-x64-portable.zip`, both signed by the owner |
-| Rename | Complete; #31 is closed. `windows..gooztty` differs in code only in `src/brand.zig`, and in the repository URLs of `dist/windows` and `scripts/update-third-party-notices.ps1` |
+| Rename | Complete; #31 is closed. `windows..gooztty` differs in code only in `src/brand.zig` |
 | Repository | `fukuyori/gooztty`, renamed from `fukuyori/ghostty` on 2026-12-25. Never create a repository with the old name; that ends the redirects |
 
 Publication status lives in GitHub Releases, not in these documents.
@@ -214,16 +215,15 @@ sequences for a program that reads VT input.
 | P10 | Report (N60) |
 
 Open issues outside this plan (#11, #13, #14, #18, #26, #28, #29, #44, #54,
-#58, #59, #64, #66, #69, #72, #75) are tracked on GitHub only, not in tque.
+#58, #59, #64, #66, #69, #72, #75, #77) are tracked on GitHub only, not in tque.
 The scope decisions for #25, #51, #56, #62, #64, #72 and #75 are recorded as
 comments on those issues.
 
 ### Next step
 
 Done: P0 to P8 and R1 (N56 to N59). `main` is at `d898337d1` (D3), `windows` at
-`fad902850`. The second release candidate, `1.4.1-windows.3`, is fixed at
-`5f939c360` (N64); the signed artifacts were built from it. Commits that change
-a source of the executable wait until the release is tagged.
+`94c0203ce`. The second release candidate, `1.4.1-windows.3`, is fixed at
+`5f939c360` (N64); the signed artifacts were built from it.
 
 | Candidate build (unsigned, main checkout) | SHA-256 |
 |---|---|
@@ -236,12 +236,12 @@ fixed at `391ad3016` ([ledger](windows-december-candidate-391ad30.json)).
 
 A first candidate at `846adb1f7` was dropped because of N75 (window size on
 scaled monitors, tque #3839). N76 (tque #3840), a Debug assertion when a window
-closes while its font changes, comes after this release.
+closes while its font changes, was left for the next version.
 
 N65 is complete on this candidate (2026-12-24): 24 of 24 GUI runs, the full,
 `lib-vt` and Win32 tests, high contrast, a theme change without a window, and
 the owner's physical operation, all recorded in the roadmap. The remaining
-work starts at item 3:
+work starts at item 4:
 
 1. **N66 (tque #1654), the 180-minute soak, is done** (2026-12-25): 1734 of
    1734 runs passed, each with a graceful exit, no candidate process was left
@@ -251,8 +251,11 @@ work starts at item 3:
    28 files; the installer and ZIP the owner built are signed and match it
    ([ledger](windows-december-n67-artifacts.json)). Do not rebuild them: the
    ledger and the release notes hold their hashes.
-3. **Tag and release `v1.4.1-windows.3`** only when the owner asks for it.
-4. **N76 (tque #3840)**, after the release, on `windows` first.
+3. **The release of `1.4.1-windows.3` is done** (2026-12-25): tagged at
+   `36a996956`, with the installer and ZIP of N67 attached.
+4. **N76 (tque #3840, #78)**, on `windows` first. The cause is suspected, not
+   confirmed: confirm it with a log before changing the code. The release notes
+   of `1.4.1-windows.3` do not list this defect.
 5. **N60 (tque #1657)**, the report that closes the plan.
 
 R1 is finished: N58 and N59 were done on 2026-12-24, and `1.4.1-windows.2` was
